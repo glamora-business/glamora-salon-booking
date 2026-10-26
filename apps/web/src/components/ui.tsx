@@ -17,7 +17,8 @@ const variants: Record<Variant, string> = {
   danger: "bg-red-600 text-white hover:bg-red-700",
 };
 const sizes: Record<Size, string> = {
-  sm: "h-8 px-3 text-sm",
+  // Touch-sized (40px) on phones, compact from sm up.
+  sm: "h-10 px-3 text-sm sm:h-8",
   md: "h-10 px-4 text-sm",
   lg: "h-12 px-6 text-base",
 };
@@ -40,6 +41,22 @@ export function Button({
   return <button className={buttonClass(variant, size, className)} {...props} />;
 }
 
+/** Square icon-only button; 40px tap target on phones, 32px from sm up. */
+export function IconButton({ className, label, ...props }: ComponentProps<"button"> & { label: string }) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      className={cn(
+        "inline-grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-full text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900 disabled:pointer-events-none disabled:opacity-50 sm:h-8 sm:w-8",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
 export function ButtonLink({
   variant,
   size,
@@ -50,7 +67,7 @@ export function ButtonLink({
 }
 
 const field =
-  "w-full rounded-lg border border-neutral-300 bg-white px-3 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100";
+  "w-full rounded-lg border border-neutral-300 bg-white px-3 text-base text-neutral-900 sm:text-sm placeholder:text-neutral-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100";
 
 export function Input({ className, ...props }: ComponentProps<"input">) {
   return <input className={cn(field, "h-10", className)} {...props} />;
@@ -79,6 +96,17 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
   );
 }
 
+const containers = {
+  narrow: "max-w-3xl",
+  default: "max-w-6xl",
+  wide: "max-w-6xl xl:max-w-7xl 3xl:max-w-[96rem]",
+};
+
+/** Centered page column with gutters that grow with the screen. */
+export function Container({ size = "default", className, ...props }: ComponentProps<"div"> & { size?: keyof typeof containers }) {
+  return <div className={cn("mx-auto w-full px-4 sm:px-6 lg:px-8", containers[size], className)} {...props} />;
+}
+
 export function Card({ className, ...props }: ComponentProps<"div">) {
   return <div className={cn("rounded-2xl border border-neutral-200 bg-white", className)} {...props} />;
 }
@@ -97,11 +125,11 @@ export function Badge({ className, tone = "neutral", ...props }: ComponentProps<
 export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: ReactNode }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div>
+      <div className="min-w-0">
         <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
         {description && <p className="mt-1 text-sm text-neutral-500">{description}</p>}
       </div>
-      {actions && <div className="flex gap-2">{actions}</div>}
+      {actions && <div className="flex w-full flex-wrap gap-2 sm:w-auto">{actions}</div>}
     </div>
   );
 }

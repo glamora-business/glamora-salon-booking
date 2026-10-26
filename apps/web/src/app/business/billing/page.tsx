@@ -15,7 +15,7 @@ export default async function BillingPage() {
   const trialOver = status === "trialing" && !usable;
 
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="mx-auto max-w-3xl space-y-6">
       <PageHeader title="Billing" description="Manage your subscription." />
 
       {!usable && (
@@ -24,7 +24,7 @@ export default async function BillingPage() {
         </Alert>
       )}
 
-      <Card className="p-6">
+      <Card className="p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="text-sm text-neutral-500">Current plan</p>

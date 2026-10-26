@@ -33,7 +33,7 @@ export function BusinessForm({ mode, defaults }: { mode: "create" | "edit"; defa
       <Field label="Street address">
         <Input name="address" defaultValue={d("address")} placeholder="Shop no., building, street" />
       </Field>
-      <div className="grid gap-5 sm:grid-cols-3">
+      <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-3">
         <Field label="Area / locality">
           <Input name="area" defaultValue={d("area")} placeholder="e.g. Koramangala" />
         </Field>

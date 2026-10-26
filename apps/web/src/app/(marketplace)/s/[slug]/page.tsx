@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import { SalonCover } from "@/components/salon-card";
 import { ButtonLink, Card, Stars } from "@/components/ui";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
+import { SectionTabs } from "./section-tabs";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -45,13 +46,23 @@ export default async function SalonPage({ params }: Props) {
     ...categories.map((c) => ({ name: c.name, items: services.filter((s) => s.category_id === c.id && s.online_booking) })),
     { name: "Other", items: services.filter((s) => !s.category_id && s.online_booking) },
   ].filter((g) => g.items.length);
+  const bookable = grouped.flatMap((g) => g.items);
+  const fromPrice = bookable.length ? Math.min(...bookable.map((s) => s.price)) : null;
+  const tabs = [
+    { id: "services", label: "Services" },
+    ...(staff.length ? [{ id: "team", label: "Team" }] : []),
+    { id: "reviews", label: "Reviews" },
+    { id: "about", label: "About" },
+  ];
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6">
-      <div className="mb-4 text-sm text-neutral-500">
+    <div className="mx-auto max-w-6xl px-4 pb-28 sm:px-6 sm:pt-6 lg:px-8 lg:pb-6">
+      {/* Phones: full-bleed photo first, then the name (Fresha's order). */}
+      <div className="flex flex-col">
+      <div className="mb-3 hidden truncate text-sm text-neutral-500 sm:mb-4 sm:block">
         <Link href="/">Home</Link> · <Link href={`/search?city=${b.city}`}>{b.city}</Link> · {b.name}
       </div>
-      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{b.name}</h1>
+      <h1 className="mt-4 text-[1.75rem] font-bold leading-tight tracking-tight sm:mt-0 sm:text-3xl lg:text-4xl">{b.name}</h1>
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
         {rating ? (
           <span className="flex items-center gap-1">
@@ -66,29 +77,41 @@ export default async function SalonPage({ params }: Props) {
         <span className="text-neutral-600">{[b.address, b.area, b.city].filter(Boolean).join(", ")}</span>
       </div>
 
-      <div className="mt-6 aspect-[21/9] overflow-hidden rounded-3xl bg-neutral-100">
+      <div className="order-first -mx-4 aspect-[7/5] overflow-hidden bg-neutral-100 sm:order-none sm:mx-0 sm:mt-6 sm:aspect-[2/1] sm:rounded-3xl lg:aspect-[21/9]">
         <SalonCover name={b.name} url={b.cover_url} />
       </div>
+      </div>
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_340px]">
-        <div className="space-y-12">
-          <section>
-            <h2 className="mb-4 text-2xl font-bold">Services</h2>
+      <SectionTabs sections={tabs} />
+
+      <div className="mt-6 grid gap-10 sm:mt-10 lg:grid-cols-[1fr_340px] xl:grid-cols-[1fr_380px]">
+        <div className="min-w-0 space-y-10 sm:space-y-12">
+          <section id="services" className="scroll-mt-36">
+            <h2 className="mb-4 text-xl font-bold sm:text-2xl">Services</h2>
             {grouped.length === 0 && <p className="text-neutral-500">This venue hasn’t added services yet.</p>}
+            {grouped.length > 1 && (
+              <div className="no-scrollbar -mx-4 mb-5 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
+                {grouped.map((g, i) => (
+                  <a key={g.name} href={`#cat-${i}`} className="shrink-0 rounded-full border border-neutral-200 px-4 py-2 text-sm font-medium hover:border-neutral-400">
+                    {g.name}
+                  </a>
+                ))}
+              </div>
+            )}
             <div className="space-y-8">
-              {grouped.map((g) => (
-                <div key={g.name}>
+              {grouped.map((g, i) => (
+                <div key={g.name} id={`cat-${i}`} className="scroll-mt-36">
                   <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-neutral-500">{g.name}</h3>
                   <div className="divide-y divide-neutral-200 rounded-2xl border border-neutral-200">
                     {g.items.map((s) => (
-                      <div key={s.id} className="flex items-center justify-between gap-4 p-4">
-                        <div>
+                      <div key={s.id} className="flex items-center justify-between gap-3 p-4 sm:gap-4">
+                        <div className="min-w-0 flex-1">
                           <p className="font-semibold">{s.name}</p>
                           <p className="text-sm text-neutral-500">{formatDuration(s.duration_min)}</p>
-                          {s.description && <p className="mt-1 text-sm text-neutral-500">{s.description}</p>}
+                          {s.description && <p className="mt-1 line-clamp-2 text-sm text-neutral-500 sm:line-clamp-none">{s.description}</p>}
                           <p className="mt-1 text-sm font-semibold">{formatINR(s.price)}</p>
                         </div>
-                        <ButtonLink href={`/s/${b.slug}/book?service=${s.id}`} variant="outline" size="sm">
+                        <ButtonLink href={`/s/${b.slug}/book?service=${s.id}`} variant="outline" size="sm" className="shrink-0">
                           Book
                         </ButtonLink>
                       </div>
@@ -100,15 +123,15 @@ export default async function SalonPage({ params }: Props) {
           </section>
 
           {staff.length > 0 && (
-            <section>
-              <h2 className="mb-4 text-2xl font-bold">Team</h2>
-              <div className="flex flex-wrap gap-6">
+            <section id="team" className="scroll-mt-36">
+              <h2 className="mb-4 text-xl font-bold sm:text-2xl">Team</h2>
+              <div className="no-scrollbar scroll-snap-x -mx-4 flex scroll-px-4 gap-4 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:gap-6 sm:px-0">
                 {staff.map((m) => (
-                  <div key={m.id} className="w-24 text-center">
+                  <div key={m.id} className="w-24 shrink-0 text-center">
                     <div className="mx-auto grid h-20 w-20 place-items-center rounded-full text-2xl font-bold text-white" style={{ background: m.color }}>
                       {m.name[0]}
                     </div>
-                    <p className="mt-2 text-sm font-semibold">{m.name}</p>
+                    <p className="mt-2 truncate text-sm font-semibold">{m.name}</p>
                     {m.title && <p className="text-xs text-neutral-500">{m.title}</p>}
                   </div>
                 ))}
@@ -116,8 +139,8 @@ export default async function SalonPage({ params }: Props) {
             </section>
           )}
 
-          <section>
-            <h2 className="mb-4 text-2xl font-bold">Reviews</h2>
+          <section id="reviews" className="scroll-mt-36">
+            <h2 className="mb-4 text-xl font-bold sm:text-2xl">Reviews</h2>
             {reviews.length === 0 ? (
               <p className="text-neutral-500">No reviews yet.</p>
             ) : (
@@ -133,27 +156,32 @@ export default async function SalonPage({ params }: Props) {
             )}
           </section>
 
-          {b.description && (
-            <section>
-              <h2 className="mb-4 text-2xl font-bold">About</h2>
+          <section id="about" className="scroll-mt-36">
+            <h2 className="mb-4 text-xl font-bold sm:text-2xl">About</h2>
+            {b.description ? (
               <p className="whitespace-pre-line text-neutral-700">{b.description}</p>
-            </section>
-          )}
+            ) : (
+              <p className="text-neutral-500">{[b.address, b.area, b.city].filter(Boolean).join(", ")}</p>
+            )}
+          </section>
         </div>
 
-        <aside className="lg:sticky lg:top-24 lg:self-start">
-          <Card className="p-6">
+        <aside className="lg:sticky lg:top-40 lg:self-start">
+          <Card className="p-5 sm:p-6">
             <h2 className="text-xl font-bold">{b.name}</h2>
             {rating && (
               <p className="mt-1 text-sm">
                 <strong>{rating.toFixed(1)}</strong> <Stars rating={rating} /> ({reviews.length})
               </p>
             )}
-            <ButtonLink href={`/s/${b.slug}/book`} size="lg" className="mt-5 w-full">
-              Book now
-            </ButtonLink>
+            {/* Wrapper carries `hidden`: the button's own inline-flex would override it. */}
+            <div className="mt-5 hidden lg:block">
+              <ButtonLink href={`/s/${b.slug}/book`} size="lg" className="w-full">
+                Book now
+              </ButtonLink>
+            </div>
             <div className="mt-6 space-y-3 text-sm">
-              <p className="flex gap-2">
+              <p className="flex gap-2 break-words">
                 <MapPin className="h-4 w-4 shrink-0 text-neutral-400" />
                 {[b.address, b.area, b.city, b.pincode].filter(Boolean).join(", ")}
               </p>
@@ -185,6 +213,19 @@ export default async function SalonPage({ params }: Props) {
             </a>
           </Card>
         </aside>
+      </div>
+
+      {/* Phones and tablets: keep "Book now" in reach like Fresha's sticky bar. */}
+      <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-neutral-200 bg-white/95 px-4 pt-3 backdrop-blur lg:hidden">
+        <div className="mx-auto flex max-w-3xl items-center justify-between gap-4">
+          <div className="min-w-0 text-sm">
+            <p className="truncate font-semibold">{bookable.length} services available</p>
+            {fromPrice != null && <p className="text-neutral-500">from {formatINR(fromPrice)}</p>}
+          </div>
+          <ButtonLink href={`/s/${b.slug}/book`} size="lg" className="shrink-0">
+            Book now
+          </ButtonLink>
+        </div>
       </div>
     </div>
   );

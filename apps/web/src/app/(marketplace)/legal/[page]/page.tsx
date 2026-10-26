@@ -60,8 +60,8 @@ export default async function LegalPage({ params }: { params: Promise<{ page: st
   const content = pages[(await params).page];
   if (!content) notFound();
   return (
-    <article className="mx-auto max-w-3xl px-4 py-12">
-      <h1 className="text-3xl font-bold tracking-tight">{content.title}</h1>
+    <article className="mx-auto max-w-3xl break-words px-4 py-8 sm:px-6 sm:py-12">
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{content.title}</h1>
       <p className="mt-2 text-sm text-neutral-500">Last updated: {new Date().getFullYear()}</p>
       <div className="mt-8 space-y-4 text-neutral-700">
         {content.body.map((p, i) => (

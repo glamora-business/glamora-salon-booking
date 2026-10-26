@@ -24,17 +24,18 @@ const faqs = [
 export default function ForBusinessPage() {
   return (
     <>
-      <section className="bg-neutral-950 text-white">
-        <div className="mx-auto max-w-6xl px-4 py-20 sm:py-28">
-          <p className="text-sm font-semibold uppercase tracking-wider text-brand-200">{site.name} for business</p>
-          <h1 className="mt-3 max-w-3xl text-4xl font-extrabold tracking-tight sm:text-6xl">
+      {/* Fresha: centred hero at every size, CTAs stacked on phones. */}
+      <section className="bg-gradient-to-b from-white via-brand-50/60 to-white">
+        <div className="mx-auto flex max-w-6xl flex-col items-center px-4 pb-14 pt-12 text-center sm:px-6 sm:pb-20 sm:pt-20 lg:px-8 lg:pb-24 lg:pt-24">
+          <p className="text-sm font-semibold uppercase tracking-wider text-brand-700">{site.name} for business</p>
+          <h1 className="mt-3 max-w-3xl text-[2.5rem] font-bold leading-[1.1] tracking-tight lg:text-[3.5rem]">
             The simplest way to run your salon
           </h1>
-          <p className="mt-5 max-w-xl text-lg text-neutral-300">
+          <p className="mt-5 max-w-xl text-lg text-neutral-700">
             Bookings, calendar, clients and reminders in one place — and new customers from the {site.name} marketplace.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <ButtonLink href="/signup?next=/business/onboarding" variant="secondary" size="lg">
+          <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row">
+            <ButtonLink href="/signup?next=/business/onboarding" size="lg">
               Start free trial
             </ButtonLink>
             <ButtonLink href="#pricing" variant="outline" size="lg">
@@ -44,11 +45,11 @@ export default function ForBusinessPage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-20">
-        <h2 className="max-w-xl text-3xl font-bold tracking-tight">Everything you need to grow</h2>
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <section id="features" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+        <h2 className="max-w-xl text-2xl font-bold tracking-tight sm:text-3xl">Everything you need to grow</h2>
+        <div className="mt-8 grid gap-4 sm:mt-10 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
           {features.map(({ icon: Icon, title, text }) => (
-            <Card key={title} className="p-6">
+            <Card key={title} className="p-5 sm:p-6">
               <Icon className="h-6 w-6 text-brand-600" />
               <h3 className="mt-4 font-semibold">{title}</h3>
               <p className="mt-1 text-sm text-neutral-600">{text}</p>
@@ -57,14 +58,14 @@ export default function ForBusinessPage() {
         </div>
       </section>
 
-      <section id="pricing" className="bg-brand-50">
-        <div className="mx-auto max-w-6xl px-4 py-20 text-center">
-          <h2 className="text-3xl font-bold tracking-tight">Simple, honest pricing</h2>
+      <section id="pricing" className="scroll-mt-16 bg-brand-50">
+        <div className="mx-auto max-w-6xl px-4 py-14 text-center sm:px-6 sm:py-20 lg:px-8">
+          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Simple, honest pricing</h2>
           <p className="mt-2 text-neutral-600">One plan. Every feature. No commission.</p>
-          <Card className="mx-auto mt-10 max-w-md p-8 text-left shadow-xl shadow-brand-600/10">
+          <Card className="mx-auto mt-10 max-w-md p-6 text-left shadow-xl sm:p-8 shadow-brand-600/10">
             <p className="font-semibold text-brand-700">{site.plan.name}</p>
             <p className="mt-2">
-              <span className="text-5xl font-extrabold">{formatINR(site.plan.priceInr)}</span>
+              <span className="text-4xl font-extrabold sm:text-5xl">{formatINR(site.plan.priceInr)}</span>
               <span className="text-neutral-500"> / month per salon</span>
             </p>
             <p className="mt-1 text-sm text-neutral-500">+ GST · {site.plan.trialDays}-day free trial</p>
@@ -82,13 +83,13 @@ export default function ForBusinessPage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-3xl px-4 py-20">
-        <h2 className="text-3xl font-bold tracking-tight">Questions</h2>
+      <section className="mx-auto max-w-3xl px-4 py-14 sm:px-6 sm:py-20">
+        <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Questions</h2>
         <div className="mt-8 divide-y divide-neutral-200">
           {faqs.map((f) => (
-            <details key={f.q} className="group py-4">
-              <summary className="cursor-pointer list-none font-semibold">{f.q}</summary>
-              <p className="mt-2 text-neutral-600">{f.a}</p>
+            <details key={f.q} className="group">
+              <summary className="cursor-pointer list-none py-4 font-semibold">{f.q}</summary>
+              <p className="-mt-1 pb-4 text-neutral-600">{f.a}</p>
             </details>
           ))}
         </div>

@@ -21,9 +21,9 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   const past = appointments.filter((a) => !upcoming.includes(a));
 
   return (
-    <div className="mx-auto grid max-w-6xl gap-10 px-4 py-10 lg:grid-cols-[1fr_320px]">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">My bookings</h1>
+    <div className="mx-auto grid max-w-6xl gap-8 px-4 py-6 sm:px-6 sm:py-10 lg:grid-cols-[1fr_320px] lg:gap-10 lg:px-8">
+      <div className="min-w-0">
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">My bookings</h1>
         {booked && (
           <div className="mt-4">
             <Alert tone="green">Your booking is confirmed! We’ve sent the details to your email.</Alert>
@@ -54,9 +54,9 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
       </div>
 
       <aside>
-        <Card className="p-6">
+        <Card className="p-5 sm:p-6">
           <h2 className="font-semibold">Profile</h2>
-          <p className="mt-1 text-sm text-neutral-500">{profile?.email}</p>
+          <p className="mt-1 break-all text-sm text-neutral-500">{profile?.email}</p>
           <ProfileForm fullName={profile?.full_name ?? ""} phone={profile?.phone ?? ""} />
         </Card>
       </aside>
@@ -69,10 +69,10 @@ function AppointmentCard({ a, upcoming, userId }: { a: CustomerAppointment; upco
   const canReview = !upcoming && userId && !a.review && !["cancelled", "no_show"].includes(a.status);
   return (
     <Card className="flex flex-col gap-4 p-4 sm:flex-row">
-      <Link href={`/s/${a.business?.slug}`} className="h-24 w-full shrink-0 overflow-hidden rounded-xl sm:w-32">
+      <Link href={`/s/${a.business?.slug}`} className="aspect-[2/1] w-full shrink-0 overflow-hidden rounded-xl sm:aspect-auto sm:h-24 sm:w-32">
         <SalonCover name={a.business?.name ?? ""} url={a.business?.cover_url ?? null} />
       </Link>
-      <div className="flex-1">
+      <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <Link href={`/s/${a.business?.slug}`} className="font-semibold">
             {a.business?.name}

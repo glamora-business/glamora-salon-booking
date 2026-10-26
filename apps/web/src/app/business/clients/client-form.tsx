@@ -4,7 +4,8 @@ import type { Client } from "@app/core";
 import { Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
-import { Alert, Button, Card, Field, Input, Textarea } from "@/components/ui";
+import { Sheet } from "@/components/sheet";
+import { Alert, Button, Field, Input, Textarea } from "@/components/ui";
 import { saveClient } from "../actions";
 
 export function ClientForm({ client, onDone }: { client?: Client; onDone?: (id: string) => void }) {
@@ -46,12 +47,9 @@ export function NewClientButton() {
         <Plus className="h-4 w-4" /> Add client
       </Button>
       {open && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-black/30 p-4" onClick={() => setOpen(false)}>
-          <Card className="w-full max-w-lg p-6" onClick={(e) => e.stopPropagation()}>
-            <h2 className="mb-4 text-xl font-bold">New client</h2>
-            <ClientForm onDone={(id) => router.push(`/business/clients/${id}`)} />
-          </Card>
-        </div>
+        <Sheet title="New client" onClose={() => setOpen(false)}>
+          <ClientForm onDone={(id) => router.push(`/business/clients/${id}`)} />
+        </Sheet>
       )}
     </>
   );

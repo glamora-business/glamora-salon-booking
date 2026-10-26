@@ -16,7 +16,7 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
   ]);
 
   return (
-    <div className="max-w-4xl">
+    <div className="mx-auto max-w-4xl">
       {welcome && (
         <div className="mb-6">
           <Alert tone="green">

@@ -10,7 +10,7 @@ export default async function SettingsPage() {
   const { business } = await requireBusiness();
   const bookingUrl = `${site.url}/s/${business.slug}`;
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="mx-auto max-w-3xl space-y-6">
       <PageHeader title="Business settings" />
       <Card className="p-6">
         <h2 className="font-semibold">Your booking link</h2>

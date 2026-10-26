@@ -16,7 +16,7 @@ export default async function TeamPage() {
   ]);
 
   return (
-    <div className="max-w-4xl">
+    <div className="mx-auto max-w-4xl">
       <PageHeader title="Team" description="Your staff, their working hours and the services they offer." />
       <TeamManager
         staff={(staff.data ?? []) as Staff[]}

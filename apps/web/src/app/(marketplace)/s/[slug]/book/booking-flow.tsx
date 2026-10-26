@@ -113,19 +113,19 @@ export function BookingFlow(props: {
   };
 
   return (
-    <div className="mx-auto grid max-w-6xl gap-8 px-4 py-8 lg:grid-cols-[1fr_360px]">
+    <div className={cn("mx-auto grid max-w-6xl gap-8 px-4 py-6 sm:px-6 sm:py-8 lg:grid-cols-[1fr_360px] lg:px-8 lg:pb-8", service && "pb-28")}>
       <div className="min-w-0">
-        <div className="mb-6 flex items-center gap-3">
+        <div className="mb-5 flex items-center gap-3 sm:mb-6">
           {back[step] ? (
-            <button onClick={() => setStep(back[step]!)} className="grid h-10 w-10 place-items-center rounded-full border border-neutral-200 hover:bg-neutral-50" aria-label="Back">
+            <button onClick={() => setStep(back[step]!)} className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-neutral-200 hover:bg-neutral-50" aria-label="Back">
               <ArrowLeft className="h-5 w-5" />
             </button>
           ) : (
-            <Link href={`/s/${business.slug}`} className="grid h-10 w-10 place-items-center rounded-full border border-neutral-200 hover:bg-neutral-50" aria-label="Back to salon">
+            <Link href={`/s/${business.slug}`} className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-neutral-200 hover:bg-neutral-50" aria-label="Back to salon">
               <ArrowLeft className="h-5 w-5" />
             </Link>
           )}
-          <div>
+          <div className="min-w-0">
             <p className="text-xs font-medium text-neutral-500">
               Step {["service", "staff", "time", "confirm"].indexOf(step) + 1} of 4
             </p>
@@ -149,16 +149,16 @@ export function BookingFlow(props: {
                         setStep("staff");
                       }}
                       className={cn(
-                        "flex w-full items-center justify-between rounded-2xl border p-4 text-left transition hover:border-neutral-400",
+                        "flex w-full items-center justify-between gap-3 rounded-2xl border p-4 text-left transition hover:border-neutral-400",
                         s.id === serviceId ? "border-brand-600 ring-2 ring-brand-100" : "border-neutral-200",
                       )}
                     >
-                      <div>
+                      <div className="min-w-0">
                         <p className="font-semibold">{s.name}</p>
                         <p className="text-sm text-neutral-500">{formatDuration(s.duration_min)}</p>
                         <p className="mt-1 text-sm font-semibold">{formatINR(s.price)}</p>
                       </div>
-                      <span className="rounded-full border border-neutral-300 px-3 py-1 text-sm font-medium">Select</span>
+                      <span className="shrink-0 rounded-full border border-neutral-300 px-3 py-1.5 text-sm font-medium">Select</span>
                     </button>
                   ))}
                 </div>
@@ -168,7 +168,7 @@ export function BookingFlow(props: {
         )}
 
         {step === "staff" && (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
             <StaffTile
               label="Any professional"
               sub="for maximum availability"
@@ -199,7 +199,7 @@ export function BookingFlow(props: {
 
         {step === "time" && (
           <div>
-            <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-2">
+            <div className="no-scrollbar scroll-snap-x -mx-4 flex scroll-px-4 gap-2 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">
               {Array.from({ length: 21 }, (_, i) => addDays(today, i)).map((d) => (
                 <button
                   key={d}
@@ -227,7 +227,7 @@ export function BookingFlow(props: {
                   </Button>
                 </Card>
               ) : (
-                <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+                <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-4 xl:grid-cols-5">
                   {uniqueSlots.map((s) => (
                     <button
                       key={s.slot_start}
@@ -257,14 +257,14 @@ export function BookingFlow(props: {
         )}
       </div>
 
-      <aside className="lg:sticky lg:top-24 lg:self-start">
+      <aside className={cn("lg:sticky lg:top-24 lg:block lg:self-start", step !== "confirm" && "hidden")}>
         <Card className="overflow-hidden">
           <div className="flex items-center gap-3 border-b border-neutral-200 p-4">
-            <div className="h-14 w-14 overflow-hidden rounded-xl">
+            <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl">
               <SalonCover name={business.name} url={business.cover_url} />
             </div>
-            <div>
-              <p className="font-semibold">{business.name}</p>
+            <div className="min-w-0">
+              <p className="truncate font-semibold">{business.name}</p>
               <p className="text-sm text-neutral-500">{[business.area, business.city].filter(Boolean).join(", ")}</p>
             </div>
           </div>
@@ -290,7 +290,7 @@ export function BookingFlow(props: {
             </div>
           </div>
           {step === "confirm" && (
-            <div className="p-4 pt-0">
+            <div className="hidden p-4 pt-0 lg:block">
               <Button size="lg" className="w-full" onClick={onConfirm} disabled={pending}>
                 {pending ? "Booking…" : isLoggedIn ? "Confirm booking" : "Log in to confirm"}
               </Button>
@@ -298,6 +298,30 @@ export function BookingFlow(props: {
           )}
         </Card>
       </aside>
+
+      {service && (
+        <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-neutral-200 bg-white/95 px-4 pt-3 backdrop-blur lg:hidden">
+          <div className="mx-auto flex max-w-3xl items-center justify-between gap-4">
+            <div className="min-w-0 text-sm">
+              <p className="font-bold">{formatINR(service.price)}</p>
+              <p className="truncate text-neutral-500">
+                {service.name} · {formatDuration(service.duration_min)}
+              </p>
+            </div>
+            {step === "confirm" ? (
+              <Button size="lg" className="shrink-0" onClick={onConfirm} disabled={pending}>
+                {pending ? "Booking…" : isLoggedIn ? "Confirm" : "Log in to confirm"}
+              </Button>
+            ) : (
+              slot && (
+                <Button size="lg" variant="outline" className="shrink-0" onClick={() => setStep("confirm")}>
+                  Continue
+                </Button>
+              )
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -321,7 +345,7 @@ function StaffTile({
     <button
       onClick={onClick}
       className={cn(
-        "relative flex flex-col items-center rounded-2xl border p-5 text-center hover:border-neutral-400",
+        "relative flex min-w-0 flex-col items-center rounded-2xl border p-4 text-center hover:border-neutral-400 sm:p-5",
         selected ? "border-brand-600 ring-2 ring-brand-100" : "border-neutral-200",
       )}
     >
@@ -329,7 +353,7 @@ function StaffTile({
       <div className="grid h-16 w-16 place-items-center rounded-full bg-brand-50 text-xl font-bold text-white" style={color ? { background: color } : undefined}>
         {icon ?? label[0]}
       </div>
-      <p className="mt-3 font-semibold">{label}</p>
+      <p className="mt-3 w-full truncate font-semibold">{label}</p>
       <p className="text-xs text-neutral-500">{sub}</p>
     </button>
   );

@@ -3,7 +3,8 @@
 import { formatDuration, formatINR, type Service, type ServiceCategory, type Staff } from "@app/core";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useActionState, useEffect, useState, useTransition } from "react";
-import { Alert, Button, Card, EmptyState, Field, Input, Select, Textarea } from "@/components/ui";
+import { Sheet } from "@/components/sheet";
+import { Alert, Button, Card, EmptyState, Field, IconButton, Input, Select, Textarea } from "@/components/ui";
 import { archiveService, deleteCategory, saveCategory, saveService } from "../actions";
 
 type Link = { staff_id: string; service_id: string };
@@ -24,9 +25,9 @@ export function ServicesManager({ services, categories, staff, links }: { servic
         <Button onClick={() => setEditing("new")}>
           <Plus className="h-4 w-4" /> Add service
         </Button>
-        <form action={catAction} className="flex gap-2">
-          <Input name="name" placeholder="New category" className="w-44" />
-          <Button variant="outline" disabled={catPending}>
+        <form action={catAction} className="flex w-full gap-2 sm:w-auto">
+          <Input name="name" placeholder="New category" className="min-w-0 flex-1 sm:w-44 sm:flex-none" />
+          <Button variant="outline" className="shrink-0" disabled={catPending}>
             Add category
           </Button>
         </form>
@@ -47,7 +48,7 @@ export function ServicesManager({ services, categories, staff, links }: { servic
             <div className="mb-2 flex items-center justify-between">
               <h2 className="font-semibold">{category?.name ?? "Uncategorised"}</h2>
               {category && items.length === 0 && (
-                <button className="text-xs text-neutral-500 hover:text-red-600" onClick={() => start(() => deleteCategory(category.id))}>
+                <button className="px-2 py-2 text-xs text-neutral-500 hover:text-red-600" onClick={() => start(() => deleteCategory(category.id))}>
                   Remove category
                 </button>
               )}
@@ -57,9 +58,9 @@ export function ServicesManager({ services, categories, staff, links }: { servic
               {items.map((s) => {
                 const assigned = links.filter((l) => l.service_id === s.id).length;
                 return (
-                  <div key={s.id} className="flex items-center gap-4 p-4">
-                    <div className="h-10 w-1 rounded-full bg-brand-500" />
-                    <div className="flex-1">
+                  <div key={s.id} className="flex items-center gap-2 p-4 sm:gap-4">
+                    <div className="h-10 w-1 shrink-0 rounded-full bg-brand-500" />
+                    <div className="min-w-0 flex-1">
                       <p className="font-medium">{s.name}</p>
                       <p className="text-sm text-neutral-500">
                         {formatDuration(s.duration_min)}
@@ -67,18 +68,15 @@ export function ServicesManager({ services, categories, staff, links }: { servic
                         {!s.online_booking && " · not bookable online"}
                       </p>
                       {assigned === 0 && <p className="text-xs text-amber-700">Assign at least one team member so clients can book this.</p>}
+                      <p className="mt-1 font-semibold sm:hidden">{formatINR(s.price)}</p>
                     </div>
-                    <p className="font-semibold">{formatINR(s.price)}</p>
-                    <button className="rounded-full p-2 hover:bg-neutral-100" onClick={() => setEditing(s)} aria-label="Edit">
+                    <p className="hidden shrink-0 font-semibold sm:block">{formatINR(s.price)}</p>
+                    <IconButton label="Edit" className="text-neutral-700" onClick={() => setEditing(s)}>
                       <Pencil className="h-4 w-4" />
-                    </button>
-                    <button
-                      className="rounded-full p-2 text-neutral-500 hover:bg-neutral-100 hover:text-red-600"
-                      onClick={() => confirm(`Remove ${s.name}?`) && start(() => archiveService(s.id))}
-                      aria-label="Remove"
-                    >
+                    </IconButton>
+                    <IconButton label="Remove" className="hover:text-red-600" onClick={() => confirm(`Remove ${s.name}?`) && start(() => archiveService(s.id))}>
                       <Trash2 className="h-4 w-4" />
-                    </button>
+                    </IconButton>
                   </div>
                 );
               })}
@@ -119,9 +117,7 @@ function ServiceDialog({
   }, [state, onClose]);
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/30 p-4" onClick={onClose}>
-      <Card className="max-h-[90vh] w-full max-w-lg overflow-y-auto p-6" onClick={(e) => e.stopPropagation()}>
-        <h2 className="mb-4 text-xl font-bold">{service ? "Edit service" : "New service"}</h2>
+    <Sheet title={service ? "Edit service" : "New service"} onClose={onClose}>
         <form action={action} className="space-y-4">
           {service && <input type="hidden" name="id" value={service.id} />}
           <Field label="Service name">
@@ -137,7 +133,7 @@ function ServiceDialog({
               ))}
             </Select>
           </Field>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <Field label="Duration (min)">
               <Input name="duration_min" type="number" min={5} step={5} defaultValue={service?.duration_min ?? 30} required />
             </Field>
@@ -155,7 +151,7 @@ function ServiceDialog({
             <p className="mb-2 text-sm font-medium">Team members who do this service</p>
             <div className="flex flex-wrap gap-2">
               {staff.map((s) => (
-                <label key={s.id} className="flex items-center gap-2 rounded-full border border-neutral-200 px-3 py-1.5 text-sm">
+                <label key={s.id} className="flex items-center gap-2 rounded-full border border-neutral-200 px-3 py-2 text-sm sm:py-1.5">
                   <input type="checkbox" name="staff_ids" value={s.id} defaultChecked={assigned.includes(s.id)} className="accent-brand-600" />
                   {s.name}
                 </label>
@@ -174,7 +170,6 @@ function ServiceDialog({
             </Button>
           </div>
         </form>
-      </Card>
-    </div>
+    </Sheet>
   );
 }

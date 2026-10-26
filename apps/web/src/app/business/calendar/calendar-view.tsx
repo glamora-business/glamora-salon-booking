@@ -18,11 +18,13 @@ import {
   type TimeOff,
 } from "@app/core";
 import type { CalendarAppointment } from "@app/db";
-import { ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState, useTransition } from "react";
+import { Sheet } from "@/components/sheet";
 import { Alert, Badge, Button, buttonClass, cn, EmptyState, Field, Input, Select, Textarea } from "@/components/ui";
+import { useMediaQuery } from "@/components/use-media-query";
 import { createAppointment, rescheduleAppointment, updateAppointment } from "../actions";
 
 const START_HOUR = 7;
@@ -44,7 +46,10 @@ type Props = {
 type Draft = { date: string; time: string; staffId: string } | null;
 
 export function CalendarView(props: Props) {
-  const { view, date, from, appointments, staff } = props;
+  const { date, from, appointments, staff } = props;
+  // A 7-day grid can't fit a phone, so below `md` the calendar always shows a single day.
+  const wide = useMediaQuery("(min-width: 768px)");
+  const view = wide ? props.view : "day";
   const router = useRouter();
   const [selected, setSelected] = useState<CalendarAppointment | null>(null);
   const [draft, setDraft] = useState<Draft>(null);
@@ -67,27 +72,30 @@ export function CalendarView(props: Props) {
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        <Link href={href(istDateString())} className={buttonClass("outline", "sm")}>
-          Today
-        </Link>
-        <div className="flex">
-          <Link href={href(addDays(date, -step))} className="grid h-8 w-8 place-items-center rounded-l-full border border-neutral-300 bg-white hover:bg-neutral-50" aria-label="Previous">
-            <ChevronLeft className="h-4 w-4" />
+      <div className="mb-4 flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <h1 className="order-first w-full truncate text-lg font-bold md:order-none md:w-auto md:max-w-[40vw] lg:max-w-none">{title}</h1>
+          <Link href={href(istDateString())} className={buttonClass("outline", "sm")}>
+            Today
           </Link>
-          <Link href={href(addDays(date, step))} className="grid h-8 w-8 place-items-center rounded-r-full border border-l-0 border-neutral-300 bg-white hover:bg-neutral-50" aria-label="Next">
-            <ChevronRight className="h-4 w-4" />
-          </Link>
+          <div className="flex md:order-first">
+            <Link href={href(addDays(date, -step))} className="grid h-10 w-10 place-items-center rounded-l-full border border-neutral-300 bg-white hover:bg-neutral-50 sm:h-8 sm:w-8" aria-label="Previous">
+              <ChevronLeft className="h-4 w-4" />
+            </Link>
+            <Link href={href(addDays(date, step))} className="grid h-10 w-10 place-items-center rounded-r-full border border-l-0 border-neutral-300 bg-white hover:bg-neutral-50 sm:h-8 sm:w-8" aria-label="Next">
+              <ChevronRight className="h-4 w-4" />
+            </Link>
+          </div>
+          <input
+            type="date"
+            value={date}
+            onChange={(e) => e.target.value && router.push(href(e.target.value))}
+            className="h-10 min-w-0 flex-1 rounded-full border border-neutral-300 bg-white px-3 text-base sm:h-8 sm:flex-none sm:text-sm"
+          />
         </div>
-        <input
-          type="date"
-          value={date}
-          onChange={(e) => e.target.value && router.push(href(e.target.value))}
-          className="h-8 rounded-full border border-neutral-300 bg-white px-3 text-sm"
-        />
-        <h1 className="mr-auto text-lg font-bold">{title}</h1>
+        <div className="flex items-center gap-2">
         {view === "week" && (
-          <Select value={staffFilter} onChange={(e) => setStaffFilter(e.target.value)} className="h-8 w-auto! rounded-full">
+          <Select value={staffFilter} onChange={(e) => setStaffFilter(e.target.value)} className="h-10 w-auto! rounded-full sm:h-8">
             <option value="all">All team</option>
             {staff.map((s) => (
               <option key={s.id} value={s.id}>
@@ -96,16 +104,17 @@ export function CalendarView(props: Props) {
             ))}
           </Select>
         )}
-        <div className="flex rounded-full border border-neutral-300 bg-white p-0.5 text-sm">
+        <div className="hidden rounded-full border border-neutral-300 bg-white p-0.5 text-sm md:flex">
           {(["day", "week"] as const).map((v) => (
             <Link key={v} href={href(date, v)} className={cn("rounded-full px-3 py-1 capitalize", view === v ? "bg-neutral-950 text-white" : "")}>
               {v}
             </Link>
           ))}
         </div>
-        <Button size="sm" onClick={() => setDraft({ date, time: "10:00", staffId: staff[0]?.id ?? "" })}>
-          <Plus className="h-4 w-4" /> Add
+        <Button size="sm" className="flex-1 md:flex-none" onClick={() => setDraft({ date, time: "10:00", staffId: staff[0]?.id ?? "" })}>
+          <Plus className="h-4 w-4" /> New appointment
         </Button>
+        </div>
       </div>
 
       <p className="mb-3 text-sm text-neutral-500">
@@ -130,7 +139,7 @@ export function CalendarView(props: Props) {
 
 function TimeGutter() {
   return (
-    <div className="sticky left-0 z-10 w-14 shrink-0 border-r border-neutral-200 bg-white">
+    <div className="sticky left-0 z-20 w-12 shrink-0 border-r border-neutral-200 bg-white sm:w-14">
       <div className="h-12 border-b border-neutral-200" />
       {Array.from({ length: END_HOUR - START_HOUR }, (_, i) => (
         <div key={i} className="relative text-right text-[11px] text-neutral-400" style={{ height: 60 * PX_PER_MIN }}>
@@ -171,7 +180,7 @@ function Column({
   const nowMin = istMinutesOfDay(new Date()) - START_HOUR * 60;
 
   return (
-    <div className="min-w-36 flex-1 border-r border-neutral-200 last:border-r-0">
+    <div className="min-w-[7.5rem] flex-1 border-r border-neutral-200 last:border-r-0 sm:min-w-36">
       <div className={cn("sticky top-0 z-10 flex h-12 items-center justify-center border-b border-neutral-200 bg-white px-2 text-center text-sm font-semibold", isToday && "text-brand-700")}>
         {header}
       </div>
@@ -216,7 +225,7 @@ function Column({
               className={cn("absolute inset-x-1 z-[6] overflow-hidden rounded-md border-l-4 px-1.5 py-1 text-left text-xs shadow-sm", muted && "opacity-50 line-through")}
               style={{
                 top: (start - START_HOUR * 60) * PX_PER_MIN,
-                height: Math.max(dur * PX_PER_MIN, 22),
+                height: Math.max(dur * PX_PER_MIN, 26),
                 background: `${colorOf(a)}1f`,
                 borderColor: colorOf(a),
               }}
@@ -252,18 +261,18 @@ function blocksFor(timeOff: TimeOff[], staffId: string, date: string) {
 function DayGrid({ date, staff, hours, timeOff, appointments, onSelect, onEmptyClick }: Props & { onSelect: (a: CalendarAppointment) => void; onEmptyClick: (d: Draft) => void }) {
   const colorOf = (a: CalendarAppointment) => staff.find((s) => s.id === a.staff_id)?.color ?? "#7c3aed";
   return (
-    <div className="max-h-[75vh] overflow-auto rounded-2xl border border-neutral-200 bg-white">
+    <div className="max-h-[calc(100dvh-14rem)] overflow-auto overscroll-contain rounded-2xl border border-neutral-200 bg-white lg:max-h-[75vh]">
       <div className="flex min-w-max">
         <TimeGutter />
         {staff.map((s) => (
           <Column
             key={s.id}
             header={
-              <span className="flex items-center gap-2">
-                <span className="grid h-7 w-7 place-items-center rounded-full text-xs text-white" style={{ background: s.color }}>
+              <span className="flex min-w-0 items-center gap-2">
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs text-white" style={{ background: s.color }}>
                   {s.name[0]}
                 </span>
-                {s.name}
+                <span className="truncate">{s.name}</span>
               </span>
             }
             date={date}
@@ -295,7 +304,7 @@ function WeekGrid({
   const filtered = staffFilter === "all" ? appointments : appointments.filter((a) => a.staff_id === staffFilter);
   const staffForWorking = staffFilter === "all" ? staff : staff.filter((s) => s.id === staffFilter);
   return (
-    <div className="max-h-[75vh] overflow-auto rounded-2xl border border-neutral-200 bg-white">
+    <div className="max-h-[calc(100dvh-14rem)] overflow-auto overscroll-contain rounded-2xl border border-neutral-200 bg-white lg:max-h-[75vh]">
       <div className="flex min-w-max">
         <TimeGutter />
         {Array.from({ length: 7 }, (_, i) => addDays(from, i)).map((d) => (
@@ -321,17 +330,9 @@ function WeekGrid({
 
 function Drawer({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/30" onClick={onClose}>
-      <div className="h-full w-full max-w-md overflow-y-auto bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
-        <div className="mb-6 flex items-center justify-between">
-          <h2 className="text-xl font-bold">{title}</h2>
-          <button onClick={onClose} className="grid h-9 w-9 place-items-center rounded-full hover:bg-neutral-100" aria-label="Close">
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-        {children}
-      </div>
-    </div>
+    <Sheet title={title} placement="right" onClose={onClose}>
+      {children}
+    </Sheet>
   );
 }
 
@@ -396,7 +397,7 @@ function AppointmentPanel({ appt, staff, onClose }: { appt: CalendarAppointment;
             )}
             <div className="grid grid-cols-3 gap-2">
               {["cash", "upi", "card"].map((m) => (
-                <Button key={m} disabled={pending} onClick={() => run({ status: "completed", paid: true, payment_method: m })}>
+                <Button key={m} className="px-2" disabled={pending} onClick={() => run({ status: "completed", paid: true, payment_method: m })}>
                   Paid {m.toUpperCase()}
                 </Button>
               ))}
@@ -423,7 +424,7 @@ function AppointmentPanel({ appt, staff, onClose }: { appt: CalendarAppointment;
         {rescheduling && (
           <form action={action} className="space-y-3 rounded-xl border border-neutral-200 p-4">
             <input type="hidden" name="id" value={appt.id} />
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid gap-3 sm:grid-cols-2">
               <Field label="Date">
                 <Input type="date" name="date" defaultValue={istDateString(appt.starts_at)} required />
               </Field>
@@ -483,10 +484,10 @@ function NewAppointmentDialog({ draft, staff, services, clients, onClose }: Prop
         <form action={action} className="space-y-4">
           <div>
             <div className="mb-2 flex gap-2 text-sm">
-              <button type="button" onClick={() => setClientMode("existing")} className={cn("rounded-full px-3 py-1", clientMode === "existing" ? "bg-neutral-950 text-white" : "bg-neutral-100")}>
+              <button type="button" onClick={() => setClientMode("existing")} className={cn("rounded-full px-4 py-2 sm:px-3 sm:py-1", clientMode === "existing" ? "bg-neutral-950 text-white" : "bg-neutral-100")}>
                 Existing client
               </button>
-              <button type="button" onClick={() => setClientMode("new")} className={cn("rounded-full px-3 py-1", clientMode === "new" ? "bg-neutral-950 text-white" : "bg-neutral-100")}>
+              <button type="button" onClick={() => setClientMode("new")} className={cn("rounded-full px-4 py-2 sm:px-3 sm:py-1", clientMode === "new" ? "bg-neutral-950 text-white" : "bg-neutral-100")}>
                 New client
               </button>
             </div>
@@ -527,7 +528,7 @@ function NewAppointmentDialog({ draft, staff, services, clients, onClose }: Prop
               ))}
             </Select>
           </Field>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Date">
               <Input type="date" name="date" defaultValue={draft.date} required />
             </Field>

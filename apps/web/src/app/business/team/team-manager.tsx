@@ -3,7 +3,8 @@
 import { formatClock, formatDateTime, WEEKDAYS, type Service, type Staff, type StaffHours, type TimeOff } from "@app/core";
 import { CalendarOff, Pencil, Plus, Trash2 } from "lucide-react";
 import { useActionState, useEffect, useState, useTransition } from "react";
-import { Alert, Badge, Button, Card, Field, Input, Select } from "@/components/ui";
+import { Sheet } from "@/components/sheet";
+import { Alert, Badge, Button, Card, Field, IconButton, Input, Select } from "@/components/ui";
 import { addTimeOff, deleteTimeOff, saveStaff, setStaffActive } from "../actions";
 
 const COLORS = ["#7c3aed", "#db2777", "#0891b2", "#16a34a", "#ea580c", "#ca8a04", "#4f46e5", "#0f766e"];
@@ -40,7 +41,7 @@ export function TeamManager({
       <Card className="divide-y divide-neutral-200">
         {staff.map((s) => (
           <div key={s.id} className={`flex flex-wrap items-center gap-4 p-4 ${s.is_active ? "" : "opacity-50"}`}>
-            <div className="grid h-11 w-11 place-items-center rounded-full font-bold text-white" style={{ background: s.color }}>
+            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full font-bold text-white" style={{ background: s.color }}>
               {s.name[0]}
             </div>
             <div className="min-w-0 flex-1">
@@ -51,15 +52,18 @@ export function TeamManager({
               <p className="truncate text-xs text-neutral-500">{summary(s.id)}</p>
               <p className="text-xs text-neutral-500">{links.filter((l) => l.staff_id === s.id).length} services</p>
             </div>
-            <Button variant="ghost" size="sm" onClick={() => setTimeOffFor(s)}>
-              <CalendarOff className="h-4 w-4" /> Time off
-            </Button>
-            <Button variant="ghost" size="sm" onClick={() => setEditing(s)}>
-              <Pencil className="h-4 w-4" /> Edit
-            </Button>
-            <Button variant="ghost" size="sm" onClick={() => start(() => setStaffActive(s.id, !s.is_active))}>
-              {s.is_active ? "Deactivate" : "Activate"}
-            </Button>
+            {/* Phones: actions sit in an even row under the member; inline from sm up. */}
+            <div className="grid w-full grid-cols-3 gap-1 sm:flex sm:w-auto">
+              <Button variant="ghost" size="sm" className="px-2" onClick={() => setTimeOffFor(s)}>
+                <CalendarOff className="h-4 w-4" /> Time off
+              </Button>
+              <Button variant="ghost" size="sm" className="px-2" onClick={() => setEditing(s)}>
+                <Pencil className="h-4 w-4" /> Edit
+              </Button>
+              <Button variant="ghost" size="sm" className="px-2" onClick={() => start(() => setStaffActive(s.id, !s.is_active))}>
+                {s.is_active ? "Deactivate" : "Activate"}
+              </Button>
+            </div>
           </div>
         ))}
       </Card>
@@ -70,13 +74,15 @@ export function TeamManager({
           <Card className="divide-y divide-neutral-200">
             {timeOff.map((t) => (
               <div key={t.id} className="flex items-center gap-3 p-3 text-sm">
-                <span className="font-medium">{staff.find((s) => s.id === t.staff_id)?.name}</span>
-                <span className="flex-1 text-neutral-600">
+                <div className="min-w-0 flex-1 sm:flex sm:gap-3">
+                <span className="block font-medium">{staff.find((s) => s.id === t.staff_id)?.name}</span>
+                <span className="block text-neutral-600">
                   {formatDateTime(t.starts_at)} → {formatDateTime(t.ends_at)} {t.reason && `· ${t.reason}`}
                 </span>
-                <button onClick={() => start(() => deleteTimeOff(t.id))} className="rounded-full p-2 text-neutral-500 hover:bg-neutral-100 hover:text-red-600" aria-label="Delete">
+                </div>
+                <IconButton label="Delete" className="hover:text-red-600" onClick={() => start(() => deleteTimeOff(t.id))}>
                   <Trash2 className="h-4 w-4" />
-                </button>
+                </IconButton>
               </div>
             ))}
           </Card>
@@ -99,12 +105,9 @@ export function TeamManager({
 
 function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/30 p-4" onClick={onClose}>
-      <Card className="max-h-[90vh] w-full max-w-xl overflow-y-auto p-6" onClick={(e) => e.stopPropagation()}>
-        <h2 className="mb-4 text-xl font-bold">{title}</h2>
-        {children}
-      </Card>
-    </div>
+    <Sheet title={title} size="lg" onClose={onClose}>
+      {children}
+    </Sheet>
   );
 }
 
@@ -141,7 +144,7 @@ function StaffDialog({
         </div>
         <div>
           <p className="mb-2 text-sm font-medium">Calendar colour</p>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-3">
             {COLORS.map((c) => (
               <label key={c} className="cursor-pointer">
                 <input type="radio" name="color" value={c} defaultChecked={(member?.color ?? COLORS[0]) === c} className="peer sr-only" />
@@ -157,14 +160,14 @@ function StaffDialog({
               const h = hours.find((x) => x.weekday === d);
               const on = h ? true : isNew ? d !== 0 : false;
               return (
-                <div key={day} className="flex items-center gap-3 text-sm">
-                  <label className="flex w-32 items-center gap-2">
+                <div key={day} className="grid grid-cols-[1fr_auto_1fr] items-center gap-x-2 gap-y-1 text-sm sm:grid-cols-[8rem_1fr_auto_1fr] sm:gap-x-3">
+                  <label className="col-span-3 flex items-center gap-2 py-1 sm:col-span-1">
                     <input type="checkbox" name={`day_${d}_on`} defaultChecked={on} className="accent-brand-600" />
                     {day}
                   </label>
-                  <Input type="time" name={`day_${d}_start`} defaultValue={h?.start_time.slice(0, 5) ?? "10:00"} className="h-9 w-32" />
+                  <Input type="time" name={`day_${d}_start`} defaultValue={h?.start_time.slice(0, 5) ?? "10:00"} className="min-w-0" />
                   <span>–</span>
-                  <Input type="time" name={`day_${d}_end`} defaultValue={h?.end_time.slice(0, 5) ?? "20:00"} className="h-9 w-32" />
+                  <Input type="time" name={`day_${d}_end`} defaultValue={h?.end_time.slice(0, 5) ?? "20:00"} className="min-w-0" />
                 </div>
               );
             })}
@@ -175,7 +178,7 @@ function StaffDialog({
             <p className="mb-2 text-sm font-medium">Services</p>
             <div className="flex flex-wrap gap-2">
               {services.map((s) => (
-                <label key={s.id} className="flex items-center gap-2 rounded-full border border-neutral-200 px-3 py-1.5 text-sm">
+                <label key={s.id} className="flex items-center gap-2 rounded-full border border-neutral-200 px-3 py-2 text-sm sm:py-1.5">
                   <input type="checkbox" name="service_ids" value={s.id} defaultChecked={assigned.includes(s.id)} className="accent-brand-600" />
                   {s.name}
                 </label>
@@ -209,7 +212,7 @@ function TimeOffDialog({ member, onClose }: { member: Staff; onClose: () => void
           <input type="checkbox" name="all_day" checked={allDay} onChange={(e) => setAllDay(e.target.checked)} className="accent-brand-600" />
           All day
         </label>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid gap-3 sm:grid-cols-2">
           <Field label="From">
             <Input type="date" name="date" required />
           </Field>

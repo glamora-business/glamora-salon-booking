@@ -1,30 +1,46 @@
 import { MapPin, Search } from "lucide-react";
 import { site } from "@/config/site";
+import { cn } from "./ui";
+
+// Hero search follows Fresha: a glowing card of stacked fields until `xl`, then one pill.
+// The compact bar (search results page) switches to the pill from `sm`.
+const layouts = {
+  hero: {
+    form: "flex-col gap-3 rounded-3xl p-4 ring-8 ring-brand-100/70 xl:flex-row xl:items-center xl:gap-0 xl:rounded-full xl:p-2 xl:ring-0",
+    field: "rounded-xl border border-neutral-200 px-4 xl:rounded-none xl:border-0",
+    divider: "hidden xl:block",
+    button: "h-12 w-full xl:h-11 xl:w-auto",
+  },
+  compact: {
+    form: "flex-col gap-2 rounded-3xl p-2 sm:flex-row sm:items-center sm:gap-0 sm:rounded-full sm:p-1.5",
+    field: "px-3",
+    divider: "hidden sm:block",
+    button: "h-11 w-full sm:w-auto",
+  },
+};
 
 export function SearchBar({ query = "", city = "", compact = false }: { query?: string; city?: string; compact?: boolean }) {
+  const l = layouts[compact ? "compact" : "hero"];
   return (
-    <form
-      action="/search"
-      className={`flex w-full flex-col gap-2 rounded-3xl border border-neutral-200 bg-white p-2 shadow-lg shadow-neutral-900/5 sm:flex-row sm:items-center sm:rounded-full ${compact ? "max-w-3xl" : "max-w-3xl"}`}
-    >
-      <label className="flex flex-1 items-center gap-2 px-3">
-        <Search className="h-5 w-5 shrink-0 text-neutral-400" />
+    <form action="/search" className={cn("flex w-full max-w-3xl border border-neutral-200 bg-white shadow-lg shadow-brand-900/5", l.form)}>
+      <label className={cn("flex flex-1 items-center gap-3", l.field)}>
+        <Search className="h-5 w-5 shrink-0 text-neutral-500" />
         <input
           name="q"
           defaultValue={query}
-          placeholder="Haircut, facial, salon name…"
-          className="h-11 w-full bg-transparent text-sm outline-none placeholder:text-neutral-400"
+          placeholder="All treatments"
+          className="h-12 w-full bg-transparent text-base outline-none placeholder:text-neutral-800 sm:text-sm xl:h-11"
         />
       </label>
-      <div className="hidden h-8 w-px bg-neutral-200 sm:block" />
-      <label className="flex flex-1 items-center gap-2 px-3">
-        <MapPin className="h-5 w-5 shrink-0 text-neutral-400" />
+      <div className={cn("h-8 w-px bg-neutral-200", l.divider)} />
+      <label className={cn("flex flex-1 items-center gap-3", l.field)}>
+        <MapPin className="h-5 w-5 shrink-0 text-neutral-500" />
         <input
           name="city"
           defaultValue={city}
           list="cities"
           placeholder="City or area"
-          className="h-11 w-full bg-transparent text-sm outline-none placeholder:text-neutral-400"
+          className="h-12 w-full bg-transparent text-base outline-none placeholder:text-neutral-800 sm:text-sm xl:h-11"
         />
         <datalist id="cities">
           {site.cities.map((c) => (
@@ -32,7 +48,9 @@ export function SearchBar({ query = "", city = "", compact = false }: { query?: 
           ))}
         </datalist>
       </label>
-      <button className="h-11 rounded-full bg-neutral-950 px-6 text-sm font-semibold text-white hover:bg-neutral-800">Search</button>
+      <button className={cn("shrink-0 rounded-full bg-neutral-950 px-6 text-sm font-semibold text-white hover:bg-neutral-800", l.button)}>
+        Search
+      </button>
     </form>
   );
 }

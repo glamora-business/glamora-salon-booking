@@ -37,9 +37,9 @@ export function ReviewForm({ appointmentId, businessId }: { appointmentId: strin
       <input type="hidden" name="business_id" value={businessId} />
       <input type="hidden" name="rating" value={rating} />
       <p className="text-sm font-medium">How was your visit?</p>
-      <div className="flex gap-1">
+      <div className="-ml-1 flex gap-0.5">
         {[1, 2, 3, 4, 5].map((n) => (
-          <button type="button" key={n} onClick={() => setRating(n)} className={`text-2xl ${n <= rating ? "text-amber-500" : "text-neutral-300"}`} aria-label={`${n} stars`}>
+          <button type="button" key={n} onClick={() => setRating(n)} className={`p-1 text-3xl leading-none sm:text-2xl ${n <= rating ? "text-amber-500" : "text-neutral-300"}`} aria-label={`${n} stars`}>
             ★
           </button>
         ))}

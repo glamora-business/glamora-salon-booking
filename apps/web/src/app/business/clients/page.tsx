@@ -18,7 +18,7 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
   const { count } = await supabase.from("clients").select("*", { count: "exact", head: true }).eq("business_id", business.id);
 
   return (
-    <div className="max-w-4xl">
+    <div className="mx-auto max-w-4xl">
       <PageHeader title="Clients" description={`${count ?? 0} clients`} actions={<NewClientButton />} />
       <form className="mb-4">
         <Input name="q" defaultValue={q} placeholder="Search by name, mobile or email" />
@@ -28,13 +28,13 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
       ) : (
         <Card className="divide-y divide-neutral-200">
           {clients.map((c) => (
-            <Link key={c.id} href={`/business/clients/${c.id}`} className="flex items-center gap-4 p-4 hover:bg-neutral-50">
-              <div className="grid h-10 w-10 place-items-center rounded-full bg-brand-100 font-semibold text-brand-700">{c.full_name[0]}</div>
-              <div className="flex-1">
-                <p className="font-medium">{c.full_name}</p>
-                <p className="text-sm text-neutral-500">{[c.phone, c.email].filter(Boolean).join(" · ") || "No contact details"}</p>
+            <Link key={c.id} href={`/business/clients/${c.id}`} className="flex items-center gap-3 p-4 hover:bg-neutral-50 sm:gap-4">
+              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-100 font-semibold text-brand-700">{c.full_name[0]}</div>
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-medium">{c.full_name}</p>
+                <p className="truncate text-sm text-neutral-500">{[c.phone, c.email].filter(Boolean).join(" · ") || "No contact details"}</p>
               </div>
-              <p className="hidden text-xs text-neutral-400 sm:block">Added {formatDate(c.created_at, { day: "numeric", month: "short", year: "numeric" })}</p>
+              <p className="hidden shrink-0 text-xs text-neutral-400 sm:block">Added {formatDate(c.created_at, { day: "numeric", month: "short", year: "numeric" })}</p>
             </Link>
           ))}
         </Card>

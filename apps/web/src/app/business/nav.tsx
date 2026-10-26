@@ -1,8 +1,11 @@
 "use client";
 
-import { BarChart3, CalendarDays, CreditCard, ExternalLink, Scissors, Settings, UserRound, Users } from "lucide-react";
+import { BarChart3, CalendarDays, CreditCard, ExternalLink, Menu, Scissors, Settings, UserRound, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { Logo } from "@/components/logo";
+import { Sheet } from "@/components/sheet";
 import { cn } from "@/components/ui";
 
 const items = [
@@ -18,25 +21,67 @@ const items = [
 export function BusinessNav({ slug }: { slug: string }) {
   const path = usePathname();
   return (
-    <nav className="no-scrollbar flex gap-1 overflow-x-auto px-2 pb-2 lg:flex-col lg:px-3">
+    <nav className="flex flex-col gap-1 px-3 pb-3">
       {items.map(({ href, label, icon: Icon }) => (
         <Link
           key={href}
           href={href}
           className={cn(
-            "flex shrink-0 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium",
+            "flex items-center gap-3 rounded-lg px-3 py-3 text-base font-medium lg:py-2 lg:text-sm",
             path.startsWith(href) ? "bg-brand-50 text-brand-700" : "text-neutral-700 hover:bg-neutral-100",
           )}
         >
-          <Icon className="h-4 w-4" /> {label}
+          <Icon className="h-5 w-5 lg:h-4 lg:w-4" /> {label}
         </Link>
       ))}
-      <Link href={`/s/${slug}`} target="_blank" className="flex shrink-0 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-neutral-500 hover:bg-neutral-100 lg:mt-4">
-        <ExternalLink className="h-4 w-4" /> Booking page
+      <Link
+        href={`/s/${slug}`}
+        target="_blank"
+        className="mt-4 flex items-center gap-3 rounded-lg px-3 py-3 text-base font-medium text-neutral-500 hover:bg-neutral-100 lg:py-2 lg:text-sm"
+      >
+        <ExternalLink className="h-5 w-5 lg:h-4 lg:w-4" /> Booking page
       </Link>
-      <form action="/auth/signout" method="post" className="shrink-0">
-        <button className="w-full rounded-lg px-3 py-2 text-left text-sm text-neutral-500 hover:bg-neutral-100">Log out</button>
+      <form action="/auth/signout" method="post">
+        <button className="w-full rounded-lg px-3 py-3 text-left text-base text-neutral-500 hover:bg-neutral-100 lg:py-2 lg:text-sm">Log out</button>
       </form>
     </nav>
+  );
+}
+
+/** Below `lg`: sticky top bar with the current section and a slide-in drawer for the full nav. */
+export function BusinessMobileBar({ slug, name }: { slug: string; name: string }) {
+  const [open, setOpen] = useState(false);
+  const path = usePathname();
+  useEffect(() => setOpen(false), [path]);
+  const current = items.find((i) => path.startsWith(i.href))?.label ?? "Dashboard";
+
+  return (
+    <>
+      <div className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-neutral-200 bg-white/95 px-2 backdrop-blur sm:px-4 lg:hidden">
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-neutral-100"
+          aria-label="Open navigation"
+        >
+          <Menu className="h-5 w-5" />
+        </button>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-base font-semibold leading-tight">{current}</p>
+          <p className="truncate text-xs text-neutral-500">{name}</p>
+        </div>
+      </div>
+      {open && (
+        <Sheet title="Navigation" placement="left" hideTitle onClose={() => setOpen(false)}>
+          <div className="mb-4 px-0">
+            <Logo href="/business/calendar" />
+            <p className="mt-3 truncate text-sm font-medium text-neutral-600">{name}</p>
+          </div>
+          <div className="-mx-3">
+            <BusinessNav slug={slug} />
+          </div>
+        </Sheet>
+      )}
+    </>
   );
 }

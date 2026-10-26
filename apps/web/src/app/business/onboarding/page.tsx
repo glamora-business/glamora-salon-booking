@@ -10,11 +10,11 @@ export default async function OnboardingPage() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 pb-16">
-      <h1 className="text-3xl font-bold tracking-tight">Tell us about your business</h1>
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Tell us about your business</h1>
       <p className="mt-2 text-neutral-500">
         This is what customers will see on your booking page{profile?.full_name ? `, ${profile.full_name.split(" ")[0]}` : ""}. You can change it later.
       </p>
-      <div className="mt-8 rounded-2xl border border-neutral-200 bg-white p-6">
+      <div className="mt-6 rounded-2xl border border-neutral-200 bg-white p-4 sm:mt-8 sm:p-6">
         <BusinessForm mode="create" defaults={{ email: profile?.email ?? "", phone: profile?.phone ?? "" }} />
       </div>
     </div>

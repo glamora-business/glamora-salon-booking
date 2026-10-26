@@ -28,7 +28,7 @@ export function CoverUpload({ businessId, current }: { businessId: string; curre
 
   return (
     <div className="space-y-3">
-      <div className="aspect-[21/9] overflow-hidden rounded-xl bg-neutral-100">
+      <div className="aspect-[2/1] overflow-hidden rounded-xl bg-neutral-100 lg:aspect-[21/9]">
         <SalonCover name="Cover" url={url} />
       </div>
       <div className="flex gap-2">

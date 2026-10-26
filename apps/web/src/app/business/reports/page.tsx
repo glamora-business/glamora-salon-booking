@@ -1,7 +1,8 @@
-import { addDays, formatDay, formatINR, istDateString, istToDate } from "@app/core";
+import { addDays, formatINR, istDateString, istToDate } from "@app/core";
 import Link from "next/link";
 import { Card, cn, PageHeader } from "@/components/ui";
 import { requireBusiness } from "@/lib/auth";
+import { DailyChart } from "./daily-chart";
 
 export const metadata = { title: "Reports" };
 
@@ -40,7 +41,6 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
     d,
     v: done.filter((r) => r.paid && istDateString(r.starts_at) === d).reduce((s, r) => s + Number(r.price), 0),
   }));
-  const max = Math.max(1, ...byDay.map((x) => x.v));
 
   const tally = (key: (r: (typeof rows)[number]) => string | undefined) => {
     const m = new Map<string, { count: number; revenue: number }>();
@@ -53,49 +53,40 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   };
 
   return (
-    <div className="max-w-5xl">
+    <div className="mx-auto max-w-5xl xl:max-w-6xl">
       <PageHeader
         title="Reports"
         actions={
-          <div className="flex rounded-full border border-neutral-300 bg-white p-0.5 text-sm">
+          <div className="flex w-full rounded-full border border-neutral-300 bg-white p-0.5 text-sm sm:w-auto">
             {Object.entries(RANGES).map(([k, label]) => (
-              <Link key={k} href={`/business/reports?days=${k}`} className={cn("rounded-full px-3 py-1", Number(k) === days ? "bg-neutral-950 text-white" : "")}>
-                {label}
+              <Link
+                key={k}
+                href={`/business/reports?days=${k}`}
+                className={cn("flex-1 rounded-full px-3 py-2 text-center sm:flex-none sm:py-1", Number(k) === days ? "bg-neutral-950 text-white" : "")}
+              >
+                <span className="sm:hidden">{k} days</span>
+                <span className="hidden sm:inline">{label}</span>
               </Link>
             ))}
           </div>
         }
       />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {[
           ["Sales collected", formatINR(revenue)],
           ["Completed visits", String(done.length)],
           ["Online bookings", `${online} of ${rows.length}`],
           ["No-shows / cancelled", `${noShows} / ${cancelled}`],
         ].map(([k, v]) => (
-          <Card key={k} className="p-5">
-            <p className="text-sm text-neutral-500">{k}</p>
-            <p className="mt-1 text-2xl font-bold">{v}</p>
+          <Card key={k} className="min-w-0 p-4 sm:p-5">
+            <p className="text-xs text-neutral-500 sm:text-sm">{k}</p>
+            <p className="mt-1 truncate text-xl font-bold sm:text-2xl">{v}</p>
           </Card>
         ))}
       </div>
 
-      <Card className="mt-6 p-5">
-        <p className="mb-4 font-semibold">Daily sales</p>
-        <div className="flex h-48 items-end gap-[2px]">
-          {byDay.map((x) => (
-            <div key={x.d} className="group relative flex h-full flex-1 items-end">
-              <div className="w-full rounded-t bg-brand-500 transition-colors group-hover:bg-brand-700" style={{ height: `${(x.v / max) * 100}%`, minHeight: x.v ? 2 : 0 }} />
-              <div className="pointer-events-none absolute -top-8 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded bg-neutral-900 px-2 py-1 text-xs text-white group-hover:block">
-                {formatDay(x.d, { day: "numeric", month: "short" })}: {formatINR(x.v)}
-              </div>
-            </div>
-          ))}
-        </div>
-        <div className="mt-2 flex justify-between text-xs text-neutral-400">
-          <span>{formatDay(from, { day: "numeric", month: "short" })}</span>
-          <span>{formatDay(today, { day: "numeric", month: "short" })}</span>
-        </div>
+      <Card className="mt-6 p-4 sm:p-5">
+        <DailyChart data={byDay} from={from} to={today} />
       </Card>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
@@ -103,16 +94,16 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
           { title: "Top services", rows: tally((r) => r.service?.name) },
           { title: "Team performance", rows: tally((r) => r.staff?.name) },
         ].map((t) => (
-          <Card key={t.title} className="p-5">
+          <Card key={t.title} className="min-w-0 p-4 sm:p-5">
             <p className="mb-3 font-semibold">{t.title}</p>
             {t.rows.length === 0 && <p className="text-sm text-neutral-500">No completed appointments in this period.</p>}
-            <table className="w-full text-sm">
+            <table className="w-full table-fixed text-sm">
               <tbody>
                 {t.rows.map(([name, v]) => (
                   <tr key={name} className="border-t border-neutral-100">
-                    <td className="py-2">{name}</td>
-                    <td className="py-2 text-right text-neutral-500">{v.count}</td>
-                    <td className="py-2 text-right font-medium">{formatINR(v.revenue)}</td>
+                    <td className="truncate py-2 pr-2">{name}</td>
+                    <td className="w-12 py-2 text-right text-neutral-500">{v.count}</td>
+                    <td className="w-24 py-2 text-right font-medium">{formatINR(v.revenue)}</td>
                   </tr>
                 ))}
               </tbody>

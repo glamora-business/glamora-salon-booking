@@ -1,0 +1,84 @@
+"use client";
+
+// One overlay for every screen size: a bottom sheet on phones, then a centred
+// dialog or a side drawer from `sm` up (the pattern Fresha uses).
+import { X } from "lucide-react";
+import { useEffect, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { cn } from "./ui";
+
+type Placement = "dialog" | "right" | "left" | "full";
+
+const panel: Record<Placement, string> = {
+  dialog:
+    "mt-auto max-h-[92dvh] w-full rounded-t-3xl sm:m-auto sm:max-h-[90dvh] sm:rounded-2xl",
+  right: "mt-auto max-h-[92dvh] w-full rounded-t-3xl sm:mt-0 sm:ml-auto sm:h-full sm:max-h-none sm:max-w-md sm:rounded-none",
+  left: "h-full w-[85vw] max-w-xs",
+  full: "h-full w-full",
+};
+
+const widths = { md: "sm:max-w-lg", lg: "sm:max-w-xl" };
+
+export function Sheet({
+  title,
+  onClose,
+  children,
+  placement = "dialog",
+  size = "md",
+  hideTitle = false,
+}: {
+  title: string;
+  onClose: () => void;
+  children: ReactNode;
+  placement?: Placement;
+  size?: keyof typeof widths;
+  hideTitle?: boolean;
+}) {
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [onClose]);
+
+  // Portal to <body>: a parent with backdrop-filter (e.g. the sticky header) would
+  // otherwise become the containing block and clip this fixed overlay.
+  return createPortal(
+    <div
+      className={cn("fixed inset-0 z-50 flex bg-black/40", placement === "dialog" && "sm:p-4")}
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+    >
+      <div
+        className={cn(
+          "safe-bottom flex flex-col overflow-y-auto px-5 pt-5 shadow-xl sm:px-6 sm:pt-6",
+          placement === "full" ? "bg-neutral-100" : "bg-white",
+          panel[placement],
+          placement === "dialog" && widths[size],
+        )}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {(placement === "dialog" || placement === "right") && <div className="mx-auto -mt-2 mb-3 h-1 w-10 shrink-0 rounded-full bg-neutral-200 sm:hidden" />}
+        <div className={cn("mb-5 flex items-center justify-between gap-3", hideTitle && "mb-2")}>
+          <h2 className={cn("text-xl font-bold", hideTitle && "sr-only")}>{title}</h2>
+          <button
+            type="button"
+            onClick={onClose}
+            className="-mr-2 ml-auto grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-neutral-100"
+            aria-label="Close"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+        <div className="pb-2">{children}</div>
+      </div>
+    </div>,
+    document.body,
+  );
+}
