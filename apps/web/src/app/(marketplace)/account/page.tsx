@@ -1,0 +1,99 @@
+import { APPOINTMENT_STATUS_LABEL, formatDateTime, formatDuration, formatINR } from "@app/core";
+import { getMyAppointments, type CustomerAppointment } from "@app/db";
+import Link from "next/link";
+import { SalonCover } from "@/components/salon-card";
+import { Alert, Badge, ButtonLink, Card, EmptyState } from "@/components/ui";
+import { getProfile, requireUser } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
+import { CancelButton, ProfileForm, ReviewForm } from "./client-parts";
+
+export const metadata = { title: "My bookings" };
+
+export default async function AccountPage({ searchParams }: { searchParams: Promise<{ booked?: string }> }) {
+  const user = await requireUser("/account");
+  const profile = await getProfile();
+  const { booked } = await searchParams;
+  const appointments = await getMyAppointments(await createClient(), user.id);
+  const now = Date.now();
+  const upcoming = appointments
+    .filter((a) => new Date(a.starts_at).getTime() > now && ["booked", "confirmed"].includes(a.status))
+    .reverse();
+  const past = appointments.filter((a) => !upcoming.includes(a));
+
+  return (
+    <div className="mx-auto grid max-w-6xl gap-10 px-4 py-10 lg:grid-cols-[1fr_320px]">
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight">My bookings</h1>
+        {booked && (
+          <div className="mt-4">
+            <Alert tone="green">Your booking is confirmed! We’ve sent the details to your email.</Alert>
+          </div>
+        )}
+
+        <h2 className="mb-4 mt-8 text-lg font-semibold">Upcoming</h2>
+        {upcoming.length ? (
+          <div className="space-y-4">
+            {upcoming.map((a) => (
+              <AppointmentCard key={a.id} a={a} upcoming />
+            ))}
+          </div>
+        ) : (
+          <EmptyState title="No upcoming appointments" description="Your next booking will show up here." action={<ButtonLink href="/search">Find a salon</ButtonLink>} />
+        )}
+
+        {past.length > 0 && (
+          <>
+            <h2 className="mb-4 mt-10 text-lg font-semibold">Past</h2>
+            <div className="space-y-4">
+              {past.map((a) => (
+                <AppointmentCard key={a.id} a={a} userId={user.id} />
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+
+      <aside>
+        <Card className="p-6">
+          <h2 className="font-semibold">Profile</h2>
+          <p className="mt-1 text-sm text-neutral-500">{profile?.email}</p>
+          <ProfileForm fullName={profile?.full_name ?? ""} phone={profile?.phone ?? ""} />
+        </Card>
+      </aside>
+    </div>
+  );
+}
+
+function AppointmentCard({ a, upcoming, userId }: { a: CustomerAppointment; upcoming?: boolean; userId?: string }) {
+  const tone = a.status === "cancelled" || a.status === "no_show" ? "red" : a.status === "completed" ? "green" : "brand";
+  const canReview = !upcoming && userId && !a.review && !["cancelled", "no_show"].includes(a.status);
+  return (
+    <Card className="flex flex-col gap-4 p-4 sm:flex-row">
+      <Link href={`/s/${a.business?.slug}`} className="h-24 w-full shrink-0 overflow-hidden rounded-xl sm:w-32">
+        <SalonCover name={a.business?.name ?? ""} url={a.business?.cover_url ?? null} />
+      </Link>
+      <div className="flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href={`/s/${a.business?.slug}`} className="font-semibold">
+            {a.business?.name}
+          </Link>
+          <Badge tone={tone}>{APPOINTMENT_STATUS_LABEL[a.status]}</Badge>
+        </div>
+        <p className="mt-1 text-sm">{formatDateTime(a.starts_at)}</p>
+        <p className="text-sm text-neutral-500">
+          {a.service?.name} · {formatDuration(a.service?.duration_min ?? 0)} · with {a.staff?.name} · {formatINR(a.price)}
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {upcoming && <CancelButton id={a.id} />}
+          {!upcoming && (
+            <ButtonLink href={`/s/${a.business?.slug}/book?service=${a.service_id}`} variant="outline" size="sm">
+              Book again
+            </ButtonLink>
+          )}
+          {a.review && <span className="text-sm text-neutral-500">You rated {a.review.rating}★</span>}
+        </div>
+        {canReview && <ReviewForm appointmentId={a.id} businessId={a.business_id} />}
+      </div>
+    </Card>
+  );
+}

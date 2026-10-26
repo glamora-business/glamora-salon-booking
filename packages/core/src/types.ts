@@ -1,0 +1,170 @@
+// Row types shared by web and (later) mobile. Mirror supabase/migrations.
+// Full generated DB types: npx supabase gen types typescript --local
+
+export type AppointmentStatus = "booked" | "confirmed" | "completed" | "cancelled" | "no_show";
+export type AppointmentSource = "online" | "walk_in" | "phone";
+export type SubscriptionStatus = "trialing" | "active" | "past_due" | "cancelled" | "expired";
+
+export interface Profile {
+  id: string;
+  full_name: string | null;
+  email: string | null;
+  phone: string | null;
+  avatar_url: string | null;
+}
+
+export interface Business {
+  id: string;
+  owner_id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  category: string;
+  phone: string | null;
+  email: string | null;
+  address: string | null;
+  area: string | null;
+  city: string;
+  pincode: string | null;
+  cover_url: string | null;
+  is_published: boolean;
+  subscription_status: SubscriptionStatus;
+  trial_ends_at: string;
+  current_period_end: string | null;
+  razorpay_subscription_id: string | null;
+  created_at: string;
+}
+
+export interface Staff {
+  id: string;
+  business_id: string;
+  name: string;
+  title: string | null;
+  avatar_url: string | null;
+  color: string;
+  is_active: boolean;
+  sort_order: number;
+}
+
+export interface StaffHours {
+  id: string;
+  staff_id: string;
+  business_id: string;
+  weekday: number; // 0 = Sunday
+  start_time: string; // "10:00:00"
+  end_time: string;
+}
+
+export interface TimeOff {
+  id: string;
+  staff_id: string;
+  business_id: string;
+  starts_at: string;
+  ends_at: string;
+  reason: string | null;
+}
+
+export interface ServiceCategory {
+  id: string;
+  business_id: string;
+  name: string;
+  sort_order: number;
+}
+
+export interface Service {
+  id: string;
+  business_id: string;
+  category_id: string | null;
+  name: string;
+  description: string | null;
+  duration_min: number;
+  price: number;
+  buffer_min: number;
+  is_active: boolean;
+  online_booking: boolean;
+}
+
+export interface Client {
+  id: string;
+  business_id: string;
+  profile_id: string | null;
+  full_name: string;
+  phone: string | null;
+  email: string | null;
+  notes: string | null;
+  created_at: string;
+}
+
+export interface Appointment {
+  id: string;
+  business_id: string;
+  client_id: string;
+  customer_id: string | null;
+  staff_id: string;
+  service_id: string;
+  starts_at: string;
+  ends_at: string;
+  status: AppointmentStatus;
+  source: AppointmentSource;
+  price: number;
+  notes: string | null;
+  paid: boolean;
+  payment_method: string | null;
+  created_at: string;
+}
+
+export interface Review {
+  id: string;
+  business_id: string;
+  appointment_id: string;
+  customer_id: string;
+  rating: number;
+  comment: string | null;
+  created_at: string;
+}
+
+export interface SalonSearchResult {
+  id: string;
+  name: string;
+  slug: string;
+  category: string;
+  area: string | null;
+  city: string;
+  cover_url: string | null;
+  rating: number | null;
+  review_count: number;
+  min_price: number | null;
+}
+
+export interface AvailableSlot {
+  staff_id: string;
+  slot_start: string;
+}
+
+export const APPOINTMENT_STATUS_LABEL: Record<AppointmentStatus, string> = {
+  booked: "Booked",
+  confirmed: "Confirmed",
+  completed: "Completed",
+  cancelled: "Cancelled",
+  no_show: "No-show",
+};
+
+export const BUSINESS_CATEGORIES = [
+  "Hair salon",
+  "Beauty salon",
+  "Barbershop",
+  "Nail salon",
+  "Spa & massage",
+  "Makeup artist",
+  "Skin clinic",
+  "Bridal studio",
+] as const;
+
+export const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] as const;
+
+/** A salon can use the dashboard and appear on the marketplace while trialing or paid. */
+export function isSubscriptionUsable(b: Pick<Business, "subscription_status" | "trial_ends_at">, now = new Date()) {
+  if (b.subscription_status === "active") return true;
+  if (b.subscription_status === "trialing") return new Date(b.trial_ends_at) > now;
+  return false;
+}

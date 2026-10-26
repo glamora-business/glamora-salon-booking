@@ -1,0 +1,336 @@
+"use client";
+
+import {
+  addDays,
+  formatDateTime,
+  formatDay,
+  formatDuration,
+  formatINR,
+  formatTime,
+  istDateString,
+  type AvailableSlot,
+  type Service,
+  type ServiceCategory,
+  type Staff,
+} from "@app/core";
+import { ArrowLeft, Check, Users } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState, useTransition } from "react";
+import { SalonCover } from "@/components/salon-card";
+import { Alert, Button, Card, cn, Textarea } from "@/components/ui";
+import { confirmBooking, fetchSlots } from "./actions";
+
+type Step = "service" | "staff" | "time" | "confirm";
+
+export function BookingFlow(props: {
+  business: { id: string; name: string; slug: string; area: string | null; city: string; cover_url: string | null };
+  services: Service[];
+  categories: ServiceCategory[];
+  staff: Staff[];
+  staffServices: { staff_id: string; service_id: string }[];
+  isLoggedIn: boolean;
+  initial: { service?: string; staff?: string; date?: string; time?: string };
+}) {
+  const { business, services, categories, staff, staffServices, isLoggedIn, initial } = props;
+  const router = useRouter();
+  const today = istDateString();
+
+  const [serviceId, setServiceId] = useState<string | null>(initial.service ?? null);
+  const [staffId, setStaffId] = useState<string | null>(initial.staff && initial.staff !== "any" ? initial.staff : null);
+  const [date, setDate] = useState(initial.date ?? today);
+  const [slot, setSlot] = useState<AvailableSlot | null>(initial.time ? { slot_start: initial.time, staff_id: initial.staff ?? "" } : null);
+  const [step, setStep] = useState<Step>(() => {
+    if (!initial.service) return "service";
+    if (initial.time) return "confirm";
+    if (initial.staff) return "time";
+    return "staff";
+  });
+  const [slots, setSlots] = useState<AvailableSlot[]>([]);
+  const [loadingSlots, setLoadingSlots] = useState(false);
+  const [notes, setNotes] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  const service = services.find((s) => s.id === serviceId) ?? null;
+  const eligibleStaff = useMemo(
+    () => staff.filter((m) => staffServices.some((x) => x.staff_id === m.id && x.service_id === serviceId)),
+    [staff, staffServices, serviceId],
+  );
+  const chosenStaff = staff.find((m) => m.id === (slot?.staff_id || staffId));
+
+  useEffect(() => {
+    if (step !== "time" || !serviceId) return;
+    let cancelled = false;
+    setLoadingSlots(true);
+    fetchSlots(business.id, serviceId, date, staffId)
+      .then((s) => !cancelled && setSlots(s))
+      .catch(() => !cancelled && setSlots([]))
+      .finally(() => !cancelled && setLoadingSlots(false));
+    return () => {
+      cancelled = true;
+    };
+  }, [step, serviceId, staffId, date, business.id]);
+
+  // With "any professional", show each start time once.
+  const uniqueSlots = useMemo(() => {
+    const seen = new Set<string>();
+    return slots.filter((s) => (seen.has(s.slot_start) ? false : (seen.add(s.slot_start), true)));
+  }, [slots]);
+
+  const groups = [
+    ...categories.map((c) => ({ name: c.name, items: services.filter((s) => s.category_id === c.id) })),
+    { name: "Other", items: services.filter((s) => !s.category_id) },
+  ].filter((g) => g.items.length);
+
+  function onConfirm() {
+    if (!service || !slot) return;
+    if (!isLoggedIn) {
+      const qs = new URLSearchParams({ service: service.id, staff: slot.staff_id || "any", date, time: slot.slot_start });
+      router.push(`/login?next=${encodeURIComponent(`/s/${business.slug}/book?${qs}`)}`);
+      return;
+    }
+    setError(null);
+    startTransition(async () => {
+      const res = await confirmBooking({
+        businessId: business.id,
+        serviceId: service.id,
+        staffId: slot.staff_id || staffId,
+        startsAt: slot.slot_start,
+        notes,
+      });
+      if (res.ok) router.push(`/account?booked=${res.id}`);
+      else setError(res.error);
+    });
+  }
+
+  const back: Record<Step, Step | null> = { service: null, staff: "service", time: "staff", confirm: "time" };
+  const titles: Record<Step, string> = {
+    service: "Select a service",
+    staff: "Select a professional",
+    time: "Select a time",
+    confirm: "Review and confirm",
+  };
+
+  return (
+    <div className="mx-auto grid max-w-6xl gap-8 px-4 py-8 lg:grid-cols-[1fr_360px]">
+      <div className="min-w-0">
+        <div className="mb-6 flex items-center gap-3">
+          {back[step] ? (
+            <button onClick={() => setStep(back[step]!)} className="grid h-10 w-10 place-items-center rounded-full border border-neutral-200 hover:bg-neutral-50" aria-label="Back">
+              <ArrowLeft className="h-5 w-5" />
+            </button>
+          ) : (
+            <Link href={`/s/${business.slug}`} className="grid h-10 w-10 place-items-center rounded-full border border-neutral-200 hover:bg-neutral-50" aria-label="Back to salon">
+              <ArrowLeft className="h-5 w-5" />
+            </Link>
+          )}
+          <div>
+            <p className="text-xs font-medium text-neutral-500">
+              Step {["service", "staff", "time", "confirm"].indexOf(step) + 1} of 4
+            </p>
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{titles[step]}</h1>
+          </div>
+        </div>
+
+        {step === "service" && (
+          <div className="space-y-8">
+            {groups.map((g) => (
+              <div key={g.name}>
+                <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-neutral-500">{g.name}</h2>
+                <div className="space-y-3">
+                  {g.items.map((s) => (
+                    <button
+                      key={s.id}
+                      onClick={() => {
+                        setServiceId(s.id);
+                        setStaffId(null);
+                        setSlot(null);
+                        setStep("staff");
+                      }}
+                      className={cn(
+                        "flex w-full items-center justify-between rounded-2xl border p-4 text-left transition hover:border-neutral-400",
+                        s.id === serviceId ? "border-brand-600 ring-2 ring-brand-100" : "border-neutral-200",
+                      )}
+                    >
+                      <div>
+                        <p className="font-semibold">{s.name}</p>
+                        <p className="text-sm text-neutral-500">{formatDuration(s.duration_min)}</p>
+                        <p className="mt-1 text-sm font-semibold">{formatINR(s.price)}</p>
+                      </div>
+                      <span className="rounded-full border border-neutral-300 px-3 py-1 text-sm font-medium">Select</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {step === "staff" && (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <StaffTile
+              label="Any professional"
+              sub="for maximum availability"
+              icon={<Users className="h-7 w-7" />}
+              selected={staffId === null}
+              onClick={() => {
+                setStaffId(null);
+                setSlot(null);
+                setStep("time");
+              }}
+            />
+            {eligibleStaff.map((m) => (
+              <StaffTile
+                key={m.id}
+                label={m.name}
+                sub={m.title ?? ""}
+                color={m.color}
+                selected={staffId === m.id}
+                onClick={() => {
+                  setStaffId(m.id);
+                  setSlot(null);
+                  setStep("time");
+                }}
+              />
+            ))}
+          </div>
+        )}
+
+        {step === "time" && (
+          <div>
+            <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-2">
+              {Array.from({ length: 21 }, (_, i) => addDays(today, i)).map((d) => (
+                <button
+                  key={d}
+                  onClick={() => setDate(d)}
+                  className={cn(
+                    "flex w-16 shrink-0 flex-col items-center rounded-2xl border py-3 text-sm",
+                    d === date ? "border-neutral-950 bg-neutral-950 text-white" : "border-neutral-200 hover:border-neutral-400",
+                  )}
+                >
+                  <span className="text-xs opacity-70">{formatDay(d, { weekday: "short" })}</span>
+                  <span className="text-lg font-bold">{formatDay(d, { day: "numeric" })}</span>
+                  <span className="text-xs opacity-70">{formatDay(d, { month: "short" })}</span>
+                </button>
+              ))}
+            </div>
+            <div className="mt-6">
+              {loadingSlots ? (
+                <p className="text-neutral-500">Checking availability…</p>
+              ) : uniqueSlots.length === 0 ? (
+                <Card className="p-8 text-center">
+                  <p className="font-semibold">No availability on {formatDay(date, { weekday: "long", day: "numeric", month: "long" })}</p>
+                  <p className="mt-1 text-sm text-neutral-500">Try another date{staffId ? " or any professional" : ""}.</p>
+                  <Button variant="outline" className="mt-4" onClick={() => setDate(addDays(date, 1))}>
+                    Next day
+                  </Button>
+                </Card>
+              ) : (
+                <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+                  {uniqueSlots.map((s) => (
+                    <button
+                      key={s.slot_start}
+                      onClick={() => {
+                        setSlot(s);
+                        setStep("confirm");
+                      }}
+                      className="rounded-xl border border-neutral-200 py-3 text-sm font-semibold hover:border-neutral-950"
+                    >
+                      {formatTime(s.slot_start)}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {step === "confirm" && (
+          <div className="space-y-4">
+            <Textarea placeholder="Notes for the salon (optional)" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={500} />
+            <p className="text-sm text-neutral-500">
+              Pay at the venue. Free cancellation up to 2 hours before your appointment.
+            </p>
+            {error && <Alert>{error}</Alert>}
+          </div>
+        )}
+      </div>
+
+      <aside className="lg:sticky lg:top-24 lg:self-start">
+        <Card className="overflow-hidden">
+          <div className="flex items-center gap-3 border-b border-neutral-200 p-4">
+            <div className="h-14 w-14 overflow-hidden rounded-xl">
+              <SalonCover name={business.name} url={business.cover_url} />
+            </div>
+            <div>
+              <p className="font-semibold">{business.name}</p>
+              <p className="text-sm text-neutral-500">{[business.area, business.city].filter(Boolean).join(", ")}</p>
+            </div>
+          </div>
+          <div className="space-y-3 p-4 text-sm">
+            {service ? (
+              <div className="flex justify-between gap-4">
+                <div>
+                  <p className="font-semibold">{service.name}</p>
+                  <p className="text-neutral-500">
+                    {formatDuration(service.duration_min)}
+                    {chosenStaff && ` with ${chosenStaff.name}`}
+                  </p>
+                </div>
+                <p className="font-semibold">{formatINR(service.price)}</p>
+              </div>
+            ) : (
+              <p className="text-neutral-500">No service selected</p>
+            )}
+            {slot && <p className="text-neutral-700">{formatDateTime(slot.slot_start)}</p>}
+            <div className="flex justify-between border-t border-neutral-200 pt-3 font-bold">
+              <span>Total</span>
+              <span>{service ? formatINR(service.price) : "—"}</span>
+            </div>
+          </div>
+          {step === "confirm" && (
+            <div className="p-4 pt-0">
+              <Button size="lg" className="w-full" onClick={onConfirm} disabled={pending}>
+                {pending ? "Booking…" : isLoggedIn ? "Confirm booking" : "Log in to confirm"}
+              </Button>
+            </div>
+          )}
+        </Card>
+      </aside>
+    </div>
+  );
+}
+
+function StaffTile({
+  label,
+  sub,
+  color,
+  icon,
+  selected,
+  onClick,
+}: {
+  label: string;
+  sub: string;
+  color?: string;
+  icon?: React.ReactNode;
+  selected: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className={cn(
+        "relative flex flex-col items-center rounded-2xl border p-5 text-center hover:border-neutral-400",
+        selected ? "border-brand-600 ring-2 ring-brand-100" : "border-neutral-200",
+      )}
+    >
+      {selected && <Check className="absolute right-3 top-3 h-4 w-4 text-brand-600" />}
+      <div className="grid h-16 w-16 place-items-center rounded-full bg-brand-50 text-xl font-bold text-white" style={color ? { background: color } : undefined}>
+        {icon ?? label[0]}
+      </div>
+      <p className="mt-3 font-semibold">{label}</p>
+      <p className="text-xs text-neutral-500">{sub}</p>
+    </button>
+  );
+}

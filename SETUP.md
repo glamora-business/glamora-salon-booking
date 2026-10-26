@@ -1,0 +1,117 @@
+# Glamora: go-live setup guide
+
+Everything runs locally already. These steps connect the **real** services so you can launch and take payments.
+Do them in order. Expect about 1–2 hours, plus Razorpay KYC review time.
+
+| Step | Service | Cost to start | What it does |
+|---|---|---|---|
+| 1 | Supabase | Free | Database, login (Google + email), photo storage |
+| 2 | Google Cloud | Free | "Continue with Google" button |
+| 3 | GitHub + Vercel | Free | Hosting your website |
+| 4 | Resend | Free (3,000 emails/mo) | Booking confirmations and reminders |
+| 5 | Razorpay | 2% per transaction | Monthly subscriptions from salons |
+| 6 | Domain (e.g. glamora.in) | ~₹800/yr | Your own web address |
+
+---
+
+## 0. Run it locally (already working)
+
+Needs Docker Desktop running.
+
+```bash
+npm install
+npx supabase start          # local database + auth, loads demo data
+npm run dev                 # http://localhost:3000
+```
+
+Demo logins (local only, password `demo1234`):
+- `owner@glamora.test`: salon owner dashboard (Glow Studio)
+- `customer@glamora.test`: customer with past bookings
+
+Local database admin UI: http://127.0.0.1:54323 · Local email inbox: http://127.0.0.1:54324
+
+Reset local data any time: `npx supabase db reset`
+
+---
+
+## 1. Supabase (production database)
+
+1. Sign up at https://supabase.com → **New project**. Choose region **Mumbai (ap-south-1)**. Save the database password.
+2. Push the schema from this folder:
+   ```bash
+   npx supabase login
+   npx supabase link --project-ref YOUR_PROJECT_REF   # ref is in the project URL
+   npx supabase db push
+   ```
+   (Don't run `seed.sql` on production. It creates demo accounts.)
+3. **Project Settings → API**: copy `Project URL`, `anon public` key and `service_role` key. You'll paste them into Vercel in step 3.
+4. **Authentication → URL Configuration**:
+   - Site URL: `https://YOUR-DOMAIN` (use the Vercel URL until you have a domain)
+   - Redirect URLs: add `http://localhost:3000/**`, `https://YOUR-DOMAIN/**`, `https://*.vercel.app/**`
+5. **Authentication → Emails → SMTP Settings**: after step 4 (Resend), enable custom SMTP:
+   host `smtp.resend.com`, port `465`, user `resend`, password = your Resend API key, sender `no-reply@YOUR-DOMAIN`.
+   (Supabase's built-in email only sends a few emails per hour. Without this, signup confirmation emails will fail at launch.)
+
+## 2. Google login
+
+1. Go to https://console.cloud.google.com → create project "Glamora".
+2. **APIs & Services → OAuth consent screen**: External, app name, support email, logo, your domain under *Authorized domains*, links to `/legal/privacy` and `/legal/terms`. **Publish app** when ready.
+3. **Credentials → Create credentials → OAuth client ID → Web application**:
+   - Authorized JavaScript origins: `http://localhost:3000`, `https://YOUR-DOMAIN`
+   - Authorized redirect URIs: `https://YOUR_PROJECT_REF.supabase.co/auth/v1/callback`
+4. Copy the Client ID and Client secret → Supabase **Authentication → Sign In / Providers → Google** → enable and paste.
+
+Test: on your deployed site, click **Continue with Google**.
+
+## 3. Deploy on Vercel
+
+1. Create a GitHub repo and push this folder:
+   ```bash
+   git add -A && git commit -m "Glamora MVP"
+   git remote add origin https://github.com/YOU/glamora.git
+   git push -u origin main
+   ```
+2. https://vercel.com → **Add New Project** → import the repo.
+   - **Root Directory: `apps/web`** (Vercel detects the npm workspace automatically)
+   - Framework: Next.js
+3. **Environment Variables**: add everything from `apps/web/.env.example` with real values.
+   `NEXT_PUBLIC_SITE_URL` = your Vercel/domain URL. `CRON_SECRET` = any long random string.
+4. Deploy. The daily reminder job (`vercel.json`) runs at 9:00 am IST automatically.
+5. **Settings → Domains**: add your domain and follow the DNS instructions.
+
+## 4. Resend (emails)
+
+1. https://resend.com → sign up → **Domains → Add domain** → add the DNS records it shows → wait for "Verified".
+2. **API Keys → Create** → put it in Vercel as `RESEND_API_KEY`, and set `EMAIL_FROM="Glamora <bookings@YOUR-DOMAIN>"`.
+3. Use the same key for Supabase SMTP (step 1.5).
+
+## 5. Razorpay (get paid)
+
+1. Sign up at https://dashboard.razorpay.com. You can test immediately in **Test Mode**.
+2. **Subscriptions → Plans → Create plan**: Monthly, every 1 month, amount ₹999 (add GST if you're GST-registered, e.g. ₹1,179). Copy the `plan_...` id → `RAZORPAY_PLAN_ID`.
+3. **Account & Settings → API Keys → Generate**: `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`.
+4. **Account & Settings → Webhooks → Add**:
+   - URL: `https://YOUR-DOMAIN/api/razorpay/webhook`
+   - Secret: choose one → `RAZORPAY_WEBHOOK_SECRET`
+   - Events: `subscription.activated`, `subscription.charged`, `subscription.pending`, `subscription.halted`, `subscription.cancelled`, `subscription.completed`, `subscription.resumed`
+5. Test: log in as an owner → **Billing → Subscribe**. Use Razorpay's test card (https://razorpay.com/docs/payments/payments/test-card-details/) → status becomes **Active**.
+6. **Go live**: complete KYC (PAN, bank account, business proof). Razorpay checks your website has Terms, Privacy, Refund and Contact pages: they're at `/legal/terms`, `/legal/privacy`, `/legal/refunds`, `/legal/contact`. **Edit the placeholders in `apps/web/src/app/(marketplace)/legal/[page]/page.tsx` first.** Then switch to Live Mode, create the plan again in live mode and swap in the live keys in Vercel.
+
+## 6. Before your first paying salon
+
+- [ ] Fill in the legal pages (business name, address, grievance officer) and have them reviewed
+- [ ] Change `site.supportEmail` and pricing in `apps/web/src/config/site.ts`
+- [ ] Register a business entity (sole proprietorship/LLP/Pvt Ltd) and a current bank account for Razorpay
+- [ ] GST registration once turnover approaches ₹20 lakh (talk to a CA)
+- [ ] Rename the brand: change `site.name` in `config/site.ts` (that is the only place)
+
+## Useful commands
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the website locally |
+| `npm run build` | Production build (run before pushing) |
+| `npm run lint` / `npm run typecheck` | Code checks |
+| `npx supabase db reset` | Rebuild local DB with demo data |
+| `npx supabase migration new <name>` | Create a new database change |
+| `npx supabase db push` | Apply new migrations to production |

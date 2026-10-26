@@ -1,0 +1,14 @@
+import { SetupNotice } from "@/components/setup-notice";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
+
+export default function MarketplaceLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <>
+      <SetupNotice />
+      <SiteHeader />
+      <main>{children}</main>
+      <SiteFooter />
+    </>
+  );
+}

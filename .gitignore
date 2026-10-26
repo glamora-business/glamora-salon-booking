@@ -1,0 +1,9 @@
+node_modules
+.turbo
+.env*
+!.env.example
+.vercel
+supabase/.temp
+supabase/.branches
+*.tsbuildinfo
+.claude/settings.local.json
