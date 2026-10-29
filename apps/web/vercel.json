@@ -1,3 +1,5 @@
 {
+  "framework": "nextjs",
+  "regions": ["bom1"],
   "crons": [{ "path": "/api/cron/reminders", "schedule": "30 3 * * *" }]
 }
