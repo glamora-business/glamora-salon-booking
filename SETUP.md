@@ -3,6 +3,8 @@
 Everything runs locally already. These steps connect the **real** services so you can launch and take payments.
 Do them in order. Expect about 1–2 hours, plus Razorpay KYC review time.
 
+> **Use one company login for every service below** (e.g. `glamora@gmail.com`), not a personal email. Create it first, turn on 2-step verification, and sign up to Supabase, Google Cloud, GitHub, Vercel, Resend and Razorpay with it (use "Continue with Google" where offered). Set `site.supportEmail` in `apps/web/src/config/site.ts` to the same address.
+
 | Step | Service | Cost to start | What it does |
 |---|---|---|---|
 | 1 | Supabase | Free | Database, login (Google + email), photo storage |
