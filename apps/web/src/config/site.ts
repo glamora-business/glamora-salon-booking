@@ -5,7 +5,7 @@ export const site = {
   description:
     "Discover and book top salons, barbers and spas near you. Free, easy salon software for businesses to manage bookings, clients and staff.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-  supportEmail: "glamora@gmail.com",
+  supportEmail: "myglamora.business@gmail.com",
   cities: ["Delhi", "Mumbai", "Bengaluru", "Hyderabad", "Pune", "Chennai", "Kolkata", "Jaipur"],
   plan: {
     name: "Glamora Pro",
