@@ -3,6 +3,9 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { site } from "@/config/site";
 import { themeInitScript } from "@/components/theme-toggle";
+import { HTML_LANG } from "@/i18n";
+import { I18nProvider } from "@/i18n/provider";
+import { getLocale } from "@/i18n/server";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -25,15 +28,16 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const locale = await getLocale();
   return (
     // suppressHydrationWarning: the inline script below adds the `dark` class before React hydrates.
-    <html lang="en-IN" suppressHydrationWarning>
+    <html lang={HTML_LANG[locale]} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className={`${geistSans.variable} ${geistMono.variable} min-h-screen font-sans antialiased`}>
-        {children}
+        <I18nProvider locale={locale}>{children}</I18nProvider>
         <Analytics />
       </body>
     </html>
