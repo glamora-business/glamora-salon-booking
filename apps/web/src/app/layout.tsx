@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
+import { RegisterServiceWorker } from "@/components/register-sw";
 import { site } from "@/config/site";
 import { themeInitScript } from "@/components/theme-toggle";
 import { HTML_LANG } from "@/i18n";
@@ -16,6 +17,8 @@ export const metadata: Metadata = {
   title: { default: `${site.name} — ${site.tagline}`, template: `%s · ${site.name}` },
   description: site.description,
   openGraph: { siteName: site.name, type: "website" },
+  icons: { apple: "/pwa-icon/180" },
+  appleWebApp: { capable: true, title: site.name, statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
@@ -38,6 +41,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       </head>
       <body className={`${geistSans.variable} ${geistMono.variable} min-h-screen font-sans antialiased`}>
         <I18nProvider locale={locale}>{children}</I18nProvider>
+        <RegisterServiceWorker />
         <Analytics />
       </body>
     </html>
