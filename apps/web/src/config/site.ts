@@ -6,6 +6,10 @@ export const site = {
     "Discover and book top salons, barbers and spas near you. Free, easy salon software for businesses to manage bookings, clients and staff.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   supportEmail: "myglamora.business@gmail.com",
+  // Add full profile URLs here to show social icons in the footer, e.g.
+  // { label: "Instagram", href: "https://www.instagram.com/<handle>" }. Empty list hides the row.
+  social: [] as { label: "Instagram" | "X" | "YouTube" | "LinkedIn" | "Facebook"; href: string }[],
+  popularServices: ["Haircut", "Facial", "Bridal makeup", "Manicure", "Massage", "Beard trim"],
   cities: ["Delhi", "Mumbai", "Bengaluru", "Hyderabad", "Pune", "Chennai", "Kolkata", "Jaipur"],
   plan: {
     name: "Glamora Pro",

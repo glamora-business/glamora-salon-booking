@@ -11,6 +11,7 @@ export interface Profile {
   email: string | null;
   phone: string | null;
   avatar_url: string | null;
+  whatsapp_opt_in?: boolean;
 }
 
 export type PaymentMode = "none" | "deposit" | "full";
@@ -31,6 +32,9 @@ export interface Business {
   pincode: string | null;
   cover_url: string | null;
   is_published: boolean;
+  legal_name: string | null;
+  gstin: string | null;
+  gst_rate: number;
   subscription_status: SubscriptionStatus;
   trial_ends_at: string;
   current_period_end: string | null;

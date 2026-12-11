@@ -95,7 +95,7 @@ export function ReviewForm({ appointmentId, businessId }: { appointmentId: strin
   );
 }
 
-export function ProfileForm({ fullName, phone }: { fullName: string; phone: string }) {
+export function ProfileForm({ fullName, phone, whatsappOptIn, whatsappAvailable }: { fullName: string; phone: string; whatsappOptIn: boolean; whatsappAvailable: boolean }) {
   const [state, action, pending] = useActionState(updateProfile, undefined);
   return (
     <form action={action} className="mt-4 space-y-3">
@@ -105,6 +105,12 @@ export function ProfileForm({ fullName, phone }: { fullName: string; phone: stri
       <Field label="Mobile">
         <Input name="phone" defaultValue={phone} type="tel" />
       </Field>
+      {whatsappAvailable && (
+        <label className="flex items-start gap-2 text-sm text-neutral-600">
+          <input type="checkbox" name="whatsapp_opt_in" defaultChecked={whatsappOptIn} className="mt-0.5 h-4 w-4" />
+          <span>Send my booking confirmations and reminders on WhatsApp. You can turn this off any time.</span>
+        </label>
+      )}
       {state?.error && <Alert>{state.error}</Alert>}
       {state?.ok && <Alert tone="green">Saved</Alert>}
       <Button size="sm" disabled={pending}>

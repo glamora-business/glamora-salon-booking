@@ -2,9 +2,12 @@ import { formatDateTime, formatINR } from "@app/core";
 import { site } from "@/config/site";
 import { esc, sendEmail } from "@/lib/email";
 import { createServiceClient } from "@/lib/supabase/server";
+import { sendWhatsAppForAppointment } from "@/lib/whatsapp-notify";
 
 export async function sendBookingEmails(appointmentId: string) {
   if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return;
+  // Opted-in customers also get a WhatsApp message. This never throws and never blocks the emails below.
+  await sendWhatsAppForAppointment(appointmentId, "confirmation");
   const admin = createServiceClient();
   const { data: a } = await admin
     .from("appointments")

@@ -1,5 +1,6 @@
 import { MapPin, Search } from "lucide-react";
 import { site } from "@/config/site";
+import { getT } from "@/i18n/server";
 import { cn } from "./ui";
 
 // Hero search follows Fresha: a glowing card of stacked fields until `xl`, then one pill.
@@ -19,8 +20,9 @@ const layouts = {
   },
 };
 
-export function SearchBar({ query = "", city = "", compact = false }: { query?: string; city?: string; compact?: boolean }) {
+export async function SearchBar({ query = "", city = "", compact = false }: { query?: string; city?: string; compact?: boolean }) {
   const l = layouts[compact ? "compact" : "hero"];
+  const t = await getT();
   return (
     <form action="/search" className={cn("flex w-full max-w-3xl border border-neutral-200 bg-white shadow-lg shadow-brand-900/5", l.form)}>
       <label className={cn("flex flex-1 items-center gap-3", l.field)}>
@@ -28,7 +30,7 @@ export function SearchBar({ query = "", city = "", compact = false }: { query?: 
         <input
           name="q"
           defaultValue={query}
-          placeholder="All treatments"
+          placeholder={t("search.treatments")}
           className="h-12 w-full bg-transparent text-base outline-none placeholder:text-neutral-800 sm:text-sm xl:h-11"
         />
       </label>
@@ -39,7 +41,7 @@ export function SearchBar({ query = "", city = "", compact = false }: { query?: 
           name="city"
           defaultValue={city}
           list="cities"
-          placeholder="City or area"
+          placeholder={t("search.cityOrArea")}
           className="h-12 w-full bg-transparent text-base outline-none placeholder:text-neutral-800 sm:text-sm xl:h-11"
         />
         <datalist id="cities">
@@ -49,7 +51,7 @@ export function SearchBar({ query = "", city = "", compact = false }: { query?: 
         </datalist>
       </label>
       <button className={cn("shrink-0 rounded-full bg-neutral-950 px-6 text-sm font-semibold text-white hover:bg-neutral-800", l.button)}>
-        Search
+        {t("search.button")}
       </button>
     </form>
   );
