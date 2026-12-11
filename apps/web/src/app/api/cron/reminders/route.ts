@@ -2,6 +2,7 @@ import { formatDateTime } from "@app/core";
 import { NextResponse, type NextRequest } from "next/server";
 import { site } from "@/config/site";
 import { esc, sendEmail } from "@/lib/email";
+import { sendWhatsAppForAppointment } from "@/lib/whatsapp-notify";
 import { createServiceClient } from "@/lib/supabase/server";
 
 // Vercel Cron (see vercel.json) calls this daily at 9am IST and emails clients
@@ -46,6 +47,7 @@ export async function GET(request: NextRequest) {
         continue;
       }
     }
+    await sendWhatsAppForAppointment(a.id, "reminder");
     await db.from("appointments").update({ reminder_sent_at: new Date().toISOString() }).eq("id", a.id);
   }
   return NextResponse.json({ checked: data?.length ?? 0, sent });
