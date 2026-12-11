@@ -3,6 +3,7 @@ import { site } from "@/config/site";
 import { requireBusiness } from "@/lib/auth";
 import { BusinessForm } from "./business-form";
 import { CoverUpload } from "./cover-upload";
+import { TaxForm } from "./tax-form";
 
 export const metadata = { title: "Settings" };
 
@@ -20,6 +21,11 @@ export default async function SettingsPage() {
       <Card className="p-6">
         <h2 className="mb-4 font-semibold">Cover photo</h2>
         <CoverUpload businessId={business.id} current={business.cover_url} />
+      </Card>
+      <Card className="p-6">
+        <h2 className="mb-1 font-semibold">Tax and invoices</h2>
+        <p className="mb-4 text-sm text-neutral-500">Used for the receipts and GST invoices your clients can download.</p>
+        <TaxForm defaults={{ legal_name: business.legal_name, gstin: business.gstin, gst_rate: business.gst_rate }} />
       </Card>
       <Card className="p-6">
         <h2 className="mb-4 font-semibold">Details</h2>
