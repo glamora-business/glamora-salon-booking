@@ -1,6 +1,6 @@
 "use client";
 
-import { BarChart3, CalendarDays, CreditCard, ExternalLink, Menu, Scissors, Settings, UserRound, Users } from "lucide-react";
+import { BarChart3, CalendarDays, CreditCard, ExternalLink, Menu, Scissors, Tag, Settings, UserRound, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -14,6 +14,7 @@ const items = [
   { href: "/business/clients", label: "Clients", icon: UserRound },
   { href: "/business/services", label: "Services", icon: Scissors },
   { href: "/business/team", label: "Team", icon: Users },
+  { href: "/business/offers", label: "Offers", icon: Tag },
   { href: "/business/reports", label: "Reports", icon: BarChart3 },
   { href: "/business/settings", label: "Settings", icon: Settings },
   { href: "/business/billing", label: "Billing", icon: CreditCard },
