@@ -120,6 +120,13 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         <Field label="Password">
           <Input name="password" type="password" required minLength={6} autoComplete={mode === "login" ? "current-password" : "new-password"} />
         </Field>
+        {mode === "login" && (
+          <div className="-mt-2 text-right">
+            <Link href="/forgot-password" className="text-sm font-semibold text-brand-700">
+              Forgot password?
+            </Link>
+          </div>
+        )}
         {error && <Alert>{error}</Alert>}
         {message && <Alert tone="green">{message}</Alert>}
         <Button size="lg" className="w-full" disabled={loading}>
