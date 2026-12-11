@@ -102,9 +102,9 @@ export default async function HomePage() {
       <Container size="wide" className="py-10 sm:py-12">
         <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-neutral-950 p-6 text-white sm:p-10 md:flex-row md:items-center">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-wider text-brand-200">{site.name} for business</p>
+            <p className="text-sm font-semibold uppercase tracking-wider text-brand-200 dark:text-white/80">{site.name} for business</p>
             <h2 className="mt-2 max-w-lg text-2xl font-bold sm:text-3xl">Run your salon, spa or barbershop with ease</h2>
-            <p className="mt-2 max-w-lg text-neutral-300">
+            <p className="mt-2 max-w-lg text-neutral-300 dark:text-white/80">
               Online bookings, calendar, client records and reminders — {site.plan.trialDays}-day free trial.
             </p>
           </div>

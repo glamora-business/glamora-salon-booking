@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/logo";
 import { Sheet } from "@/components/sheet";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/components/ui";
 
 const items = [
@@ -70,6 +71,7 @@ export function BusinessMobileBar({ slug, name }: { slug: string; name: string }
           <p className="truncate text-base font-semibold leading-tight">{current}</p>
           <p className="truncate text-xs text-neutral-500">{name}</p>
         </div>
+        <ThemeToggle />
       </div>
       {open && (
         <Sheet title="Navigation" placement="left" hideTitle onClose={() => setOpen(false)}>

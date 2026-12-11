@@ -4,6 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Logo } from "@/components/logo";
 import { SetupNotice } from "@/components/setup-notice";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { getCurrentBusiness, requireUser } from "@/lib/auth";
 import { BusinessMobileBar, BusinessNav } from "./nav";
 
@@ -38,7 +39,10 @@ export default async function BusinessLayout({ children }: { children: React.Rea
     <div className="flex min-h-screen flex-col bg-neutral-50 lg:flex-row">
       <aside className="hidden overflow-y-auto border-r border-neutral-200 bg-white lg:sticky lg:top-0 lg:block lg:h-screen lg:w-60 lg:shrink-0 xl:w-64">
         <div className="p-4">
-          <Logo href="/business/calendar" />
+          <div className="flex items-center justify-between gap-2">
+            <Logo href="/business/calendar" />
+            <ThemeToggle />
+          </div>
           <p className="mt-4 truncate text-sm font-medium text-neutral-600">{business.name}</p>
         </div>
         <BusinessNav slug={business.slug} />
