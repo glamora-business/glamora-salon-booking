@@ -4,8 +4,10 @@ import { MapPin, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { JsonLd } from "@/components/json-ld";
 import { SalonCover } from "@/components/salon-card";
 import { ButtonLink, Card, Stars } from "@/components/ui";
+import { absoluteUrl, citySlug } from "@/lib/seo";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { SectionTabs } from "./section-tabs";
 
@@ -23,7 +25,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${b.name} — ${b.category} in ${b.area ? `${b.area}, ` : ""}${b.city}`,
     description: b.description ?? undefined,
-    openGraph: { images: b.cover_url ? [b.cover_url] : [] },
+    alternates: { canonical: `/s/${b.slug}` },
+    openGraph: { type: "website", title: b.name, description: b.description ?? undefined, images: b.cover_url ? [b.cover_url] : [] },
+    twitter: { card: "summary_large_image", title: b.name, description: b.description ?? undefined, images: b.cover_url ? [b.cover_url] : [] },
   };
 }
 
@@ -55,12 +59,43 @@ export default async function SalonPage({ params }: Props) {
     { id: "about", label: "About" },
   ];
 
+  const jsonLd: Record<string, unknown> = {
+    "@context": "https://schema.org",
+    "@type": "BeautySalon",
+    name: b.name,
+    description: b.description ?? undefined,
+    url: absoluteUrl(`/s/${b.slug}`),
+    image: b.cover_url ?? undefined,
+    telephone: b.phone ?? undefined,
+    priceRange: fromPrice != null ? `From ${formatINR(fromPrice)}` : undefined,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: b.address ?? undefined,
+      addressLocality: b.area ? `${b.area}, ${b.city}` : b.city,
+      postalCode: b.pincode ?? undefined,
+      addressCountry: "IN",
+    },
+    // Only publish a rating when real reviews exist; fake or empty ratings violate search guidelines.
+    ...(rating && reviews.length ? { aggregateRating: { "@type": "AggregateRating", ratingValue: Number(rating.toFixed(1)), reviewCount: reviews.length, bestRating: 5, worstRating: 1 } } : {}),
+  };
+  const breadcrumbs = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
+      { "@type": "ListItem", position: 2, name: b.city, item: absoluteUrl(`/salons/${citySlug(b.city)}`) },
+      { "@type": "ListItem", position: 3, name: b.name, item: absoluteUrl(`/s/${b.slug}`) },
+    ],
+  };
+
   return (
     <div className="mx-auto max-w-6xl px-4 pb-28 sm:px-6 sm:pt-6 lg:px-8 lg:pb-6">
+      <JsonLd data={jsonLd} />
+      <JsonLd data={breadcrumbs} />
       {/* Phones: full-bleed photo first, then the name (Fresha's order). */}
       <div className="flex flex-col">
       <div className="mb-3 hidden truncate text-sm text-neutral-500 sm:mb-4 sm:block">
-        <Link href="/">Home</Link> · <Link href={`/search?city=${b.city}`}>{b.city}</Link> · {b.name}
+        <Link href="/">Home</Link> · <Link href={`/salons/${citySlug(b.city)}`}>{b.city}</Link> · {b.name}
       </div>
       <h1 className="mt-4 text-[1.75rem] font-bold leading-tight tracking-tight sm:mt-0 sm:text-3xl lg:text-4xl">{b.name}</h1>
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">

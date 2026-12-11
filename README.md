@@ -22,3 +22,7 @@ The booking rules live in Postgres (`get_available_slots`, `book_appointment`, a
 ## Stack
 
 Next.js 15 · TypeScript · Tailwind CSS 4 · Supabase (Postgres, Auth, Storage, RLS) · Razorpay Subscriptions · Resend · Vercel
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow, branch naming and PR rules, and [SECURITY.md](SECURITY.md) to report a vulnerability.

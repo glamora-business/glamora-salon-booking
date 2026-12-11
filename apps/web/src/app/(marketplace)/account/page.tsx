@@ -102,6 +102,11 @@ function AppointmentCard({ a, upcoming, userId }: { a: CustomerAppointment; upco
               Book again
             </ButtonLink>
           )}
+          {a.status === "completed" && (
+            <ButtonLink href={`/receipt/${a.id}`} target="_blank" variant="outline" size="sm">
+              Receipt
+            </ButtonLink>
+          )}
           {a.review && <span className="text-sm text-neutral-500">You rated {a.review.rating}★</span>}
         </div>
         {canReview && <ReviewForm appointmentId={a.id} businessId={a.business_id} />}

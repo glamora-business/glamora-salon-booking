@@ -1,11 +1,13 @@
 "use client";
 
-import { BarChart3, CalendarDays, CreditCard, ExternalLink, Wallet, Menu, Scissors, Tag, Settings, UserRound, Users } from "lucide-react";
+import { BarChart3, CalendarDays, CreditCard, ExternalLink, FileText, Menu, Scissors, Tag, Settings, UserRound, Users, Wallet } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/logo";
+import { NotificationBell } from "@/components/notification-bell";
 import { Sheet } from "@/components/sheet";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/components/ui";
 
 const items = [
@@ -16,6 +18,7 @@ const items = [
   { href: "/business/offers", label: "Offers", icon: Tag },
   { href: "/business/payments", label: "Payments", icon: Wallet },
   { href: "/business/reports", label: "Reports", icon: BarChart3 },
+  { href: "/business/invoices", label: "Invoices", icon: FileText },
   { href: "/business/settings", label: "Settings", icon: Settings },
   { href: "/business/billing", label: "Billing", icon: CreditCard },
 ];
@@ -51,7 +54,7 @@ export function BusinessNav({ slug }: { slug: string }) {
 }
 
 /** Below `lg`: sticky top bar with the current section and a slide-in drawer for the full nav. */
-export function BusinessMobileBar({ slug, name }: { slug: string; name: string }) {
+export function BusinessMobileBar({ slug, name, userId }: { slug: string; name: string; userId: string }) {
   const [open, setOpen] = useState(false);
   const path = usePathname();
   useEffect(() => setOpen(false), [path]);
@@ -72,6 +75,8 @@ export function BusinessMobileBar({ slug, name }: { slug: string; name: string }
           <p className="truncate text-base font-semibold leading-tight">{current}</p>
           <p className="truncate text-xs text-neutral-500">{name}</p>
         </div>
+        <NotificationBell userId={userId} />
+        <ThemeToggle />
       </div>
       {open && (
         <Sheet title="Navigation" placement="left" hideTitle onClose={() => setOpen(false)}>
