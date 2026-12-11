@@ -98,8 +98,10 @@ Test: on your deployed site, click **Continue with Google**.
    - URL: `https://YOUR-DOMAIN/api/razorpay/webhook`
    - Secret: choose one → `RAZORPAY_WEBHOOK_SECRET`
    - Events: `subscription.activated`, `subscription.charged`, `subscription.pending`, `subscription.halted`, `subscription.cancelled`, `subscription.completed`, `subscription.resumed`
+   - For customer booking payments also tick `payment.captured` and `order.paid` (the webhook confirms a booking if the customer closes the tab right after paying)
 5. Test: log in as an owner → **Billing → Subscribe**. Use Razorpay's test card (https://razorpay.com/docs/payments/payments/test-card-details/) → status becomes **Active**.
-6. **Go live**: complete KYC (PAN, bank account, business proof). Razorpay checks your website has Terms, Privacy, Refund and Contact pages: they're at `/legal/terms`, `/legal/privacy`, `/legal/refunds`, `/legal/contact`. **Edit the placeholders in `apps/web/src/app/(marketplace)/legal/[page]/page.tsx` first.** Then switch to Live Mode, create the plan again in live mode and swap in the live keys in Vercel.
+6. **Customer booking payments (optional)**: the same API keys are used. Apply migration `20261204000000_payments.sql`, then in a salon's dashboard open **Payments** and choose *deposit* or *full amount*. Test with a test card: the booking is held for 15 minutes, confirmed after payment, and refunded automatically if cancelled. A daily cron (`/api/cron/refunds`, protected by `CRON_SECRET`) retries failed refunds. Money lands in the platform's Razorpay account; paying salons out is a manual process until Razorpay Route is set up.
+7. **Go live**: complete KYC (PAN, bank account, business proof). Razorpay checks your website has Terms, Privacy, Refund and Contact pages: they're at `/legal/terms`, `/legal/privacy`, `/legal/refunds`, `/legal/contact`. **Edit the placeholders in `apps/web/src/app/(marketplace)/legal/[page]/page.tsx` first.** Then switch to Live Mode, create the plan again in live mode and swap in the live keys in Vercel.
 
 ## 6. Before your first paying salon
 

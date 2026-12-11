@@ -1,6 +1,7 @@
 import { getSalonBySlug } from "@app/db";
 import { notFound } from "next/navigation";
 import { getUser } from "@/lib/auth";
+import { isPaymentsConfigured } from "@/lib/razorpay";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { BookingFlow } from "./booking-flow";
 
@@ -27,6 +28,7 @@ export default async function BookPage({
       categories={salon.categories}
       staff={salon.staff}
       staffServices={salon.staffServices}
+      payment={salon.business.payment_mode !== "none" && isPaymentsConfigured() ? { mode: salon.business.payment_mode, depositPercent: salon.business.deposit_percent } : null}
       isLoggedIn={Boolean(user)}
       initial={initial}
     />

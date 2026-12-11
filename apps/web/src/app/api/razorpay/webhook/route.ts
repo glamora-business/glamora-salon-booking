@@ -1,9 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { sendBookingEmails } from "@/lib/booking-emails";
+import { processPendingRefunds } from "@/lib/refunds";
 import { toOurStatus, verifyWebhookSignature, type RazorpaySubscription } from "@/lib/razorpay";
 import { createServiceClient } from "@/lib/supabase/server";
 
 // Razorpay → Settings → Webhooks: https://YOUR-DOMAIN/api/razorpay/webhook
-// Events: subscription.activated, subscription.charged, subscription.pending, subscription.halted,
+// Events (bookings): payment.captured, order.paid
+// Events (subscriptions): subscription.activated, subscription.charged, subscription.pending, subscription.halted,
 //         subscription.cancelled, subscription.completed, subscription.resumed
 export async function POST(request: NextRequest) {
   const raw = await request.text();
@@ -12,9 +15,26 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
   }
 
-  const event = JSON.parse(raw) as { event: string; payload: { subscription?: { entity: RazorpaySubscription } } };
+  const event = JSON.parse(raw) as {
+    event: string;
+    payload: {
+      subscription?: { entity: RazorpaySubscription };
+      payment?: { entity: { id: string; order_id: string | null; amount: number } };
+    };
+  };
   const sub = event.payload.subscription?.entity;
   const db = createServiceClient();
+
+  // One-off booking payments. Backup for when the customer closes the tab before Checkout returns.
+  const pay = event.payload.payment?.entity;
+  if ((event.event === "payment.captured" || event.event === "order.paid") && pay?.order_id) {
+    const res = await db.rpc("mark_payment_paid", { p_order_id: pay.order_id, p_payment_id: pay.id, p_amount: pay.amount / 100 });
+    if (res.error) return NextResponse.json({ error: "Could not record payment" }, { status: 500 });
+    const { data: appt } = await db.from("appointments").select("id").eq("razorpay_order_id", pay.order_id).maybeSingle();
+    if (appt && res.data === "paid") await sendBookingEmails(appt.id).catch((e) => console.error("booking email failed", e));
+    if (appt && res.data === "late_refund") await processPendingRefunds(appt.id).catch(() => undefined);
+    return NextResponse.json({ ok: true, result: res.data });
+  }
 
   if (sub) {
     const { data: business } = await db

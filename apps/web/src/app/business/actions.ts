@@ -13,6 +13,7 @@ import {
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireBusiness, requireUser } from "@/lib/auth";
+import { processPendingRefunds } from "@/lib/refunds";
 import { createClient } from "@/lib/supabase/server";
 
 export type FormState = { error?: string; ok?: boolean; id?: string } | undefined;
@@ -274,6 +275,7 @@ export async function updateAppointment(
   const { business, supabase } = await requireBusiness();
   const { error } = await supabase.from("appointments").update(patch).eq("id", id).eq("business_id", business.id);
   if (error) return { error: error.code === OVERLAP ? "That slot is now taken by another appointment." : error.message };
+  if (patch.status === "cancelled") await processPendingRefunds(id).catch((e) => console.error("refund failed", e));
   revalidatePath("/business/calendar");
   revalidatePath("/business/clients");
   return { ok: true };
