@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/logo";
+import { NotificationBell } from "@/components/notification-bell";
 import { Sheet } from "@/components/sheet";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/components/ui";
@@ -51,7 +52,7 @@ export function BusinessNav({ slug }: { slug: string }) {
 }
 
 /** Below `lg`: sticky top bar with the current section and a slide-in drawer for the full nav. */
-export function BusinessMobileBar({ slug, name }: { slug: string; name: string }) {
+export function BusinessMobileBar({ slug, name, userId }: { slug: string; name: string; userId: string }) {
   const [open, setOpen] = useState(false);
   const path = usePathname();
   useEffect(() => setOpen(false), [path]);
@@ -72,6 +73,7 @@ export function BusinessMobileBar({ slug, name }: { slug: string; name: string }
           <p className="truncate text-base font-semibold leading-tight">{current}</p>
           <p className="truncate text-xs text-neutral-500">{name}</p>
         </div>
+        <NotificationBell userId={userId} />
         <ThemeToggle />
       </div>
       {open && (

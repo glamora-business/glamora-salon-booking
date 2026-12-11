@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Logo } from "@/components/logo";
+import { NotificationBell } from "@/components/notification-bell";
 import { SetupNotice } from "@/components/setup-notice";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { getCurrentBusiness, requireUser } from "@/lib/auth";
@@ -12,7 +13,7 @@ export const metadata = { title: { default: "Dashboard", template: "%s · Dashbo
 
 export default async function BusinessLayout({ children }: { children: React.ReactNode }) {
   const path = (await headers()).get("x-pathname") ?? "/business";
-  await requireUser(path);
+  const user = await requireUser(path);
   const business = await getCurrentBusiness();
 
   if (!business) {
@@ -41,14 +42,17 @@ export default async function BusinessLayout({ children }: { children: React.Rea
         <div className="p-4">
           <div className="flex items-center justify-between gap-2">
             <Logo href="/business/calendar" />
-            <ThemeToggle />
+            <div className="flex items-center">
+              <NotificationBell userId={user.id} />
+              <ThemeToggle />
+            </div>
           </div>
           <p className="mt-4 truncate text-sm font-medium text-neutral-600">{business.name}</p>
         </div>
         <BusinessNav slug={business.slug} />
       </aside>
       <div className="min-w-0 flex-1">
-        <BusinessMobileBar slug={business.slug} name={business.name} />
+        <BusinessMobileBar slug={business.slug} name={business.name} userId={user.id} />
         <SetupNotice />
         {business.subscription_status === "trialing" && usable && (
           <div className="flex flex-wrap items-center justify-center gap-2 bg-brand-600 px-4 py-2 text-center text-sm text-white">
