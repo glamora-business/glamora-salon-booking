@@ -144,6 +144,8 @@ export interface SalonSearchResult {
   rating: number | null;
   review_count: number;
   min_price: number | null;
+  /** True when this salon bought a featured listing that is live right now. */
+  is_sponsored?: boolean;
 }
 
 export interface AvailableSlot {
