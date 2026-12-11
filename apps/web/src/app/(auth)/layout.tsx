@@ -1,13 +1,15 @@
 import { Logo } from "@/components/logo";
 import { SetupNotice } from "@/components/setup-notice";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
       <div className="flex flex-col">
         <SetupNotice />
-        <div className="p-6">
+        <div className="flex items-center justify-between p-6">
           <Logo />
+          <ThemeToggle />
         </div>
         <div className="flex flex-1 items-center justify-center px-6 pb-16">{children}</div>
       </div>
