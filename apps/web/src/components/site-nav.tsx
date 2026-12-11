@@ -6,6 +6,9 @@ import { ArrowRight, ChevronRight, Menu } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { useI18n } from "@/i18n/provider";
+import type { Translate } from "@/i18n";
+import { LanguageSwitcher } from "./language-switcher";
 import { Sheet } from "./sheet";
 import { buttonClass, cn } from "./ui";
 import { useMediaQuery } from "./use-media-query";
@@ -13,36 +16,36 @@ import { useMediaQuery } from "./use-media-query";
 type Props = { signedIn: boolean; hasBusiness: boolean };
 type Item = { label: string; href: string; accent?: boolean; logout?: boolean };
 
-function menuFor(business: boolean, { signedIn, hasBusiness }: Props) {
+function menuFor(business: boolean, { signedIn, hasBusiness }: Props, t: Translate) {
   const account: Item[] = signedIn
-    ? [{ label: "My bookings", href: "/account", accent: true }]
-    : [{ label: "Log in or sign up", href: business ? "/login?next=/business/calendar" : "/user-flow", accent: true }];
+    ? [{ label: t("nav.myBookings"), href: "/account", accent: true }]
+    : [{ label: t("nav.logInOrSignUp"), href: business ? "/login?next=/business/calendar" : "/user-flow", accent: true }];
   if (business) {
     return {
-      title: "For businesses",
+      title: t("nav.forBusinesses"),
       groups: [
         [
-          ...(hasBusiness ? [{ label: "Go to dashboard", href: "/business/calendar", accent: true }] : account),
-          { label: "Home", href: "/for-business" },
-          { label: "Features", href: "/for-business#features" },
-          { label: "Pricing", href: "/for-business#pricing" },
+          ...(hasBusiness ? [{ label: t("nav.goToDashboard"), href: "/business/calendar", accent: true }] : account),
+          { label: t("nav.home"), href: "/for-business" },
+          { label: t("nav.features"), href: "/for-business#features" },
+          { label: t("nav.pricing"), href: "/for-business#pricing" },
         ],
-        [{ label: "Help and support", href: "/legal/contact" }, ...(signedIn ? [{ label: "Log out", href: "", logout: true }] : [])],
+        [{ label: t("nav.help"), href: "/legal/contact" }, ...(signedIn ? [{ label: t("nav.logOut"), href: "", logout: true }] : [])],
       ] as Item[][],
-      switchTo: { label: "For customers", href: "/" },
+      switchTo: { label: t("nav.forCustomers"), href: "/" },
     };
   }
   return {
-    title: "For customers",
+    title: t("nav.forCustomers"),
     groups: [
       [
         ...account,
-        { label: "Find a salon", href: "/search" },
-        { label: "Help and support", href: "/legal/contact" },
-        ...(signedIn ? [{ label: "Log out", href: "", logout: true }] : []),
+        { label: t("nav.findSalon"), href: "/search" },
+        { label: t("nav.help"), href: "/legal/contact" },
+        ...(signedIn ? [{ label: t("nav.logOut"), href: "", logout: true }] : []),
       ],
     ] as Item[][],
-    switchTo: hasBusiness ? { label: "Business dashboard", href: "/business/calendar" } : { label: "For businesses", href: "/for-business" },
+    switchTo: hasBusiness ? { label: t("nav.businessDashboard"), href: "/business/calendar" } : { label: t("nav.forBusinesses"), href: "/for-business" },
   };
 }
 
@@ -69,7 +72,8 @@ function Row({ item, dense }: { item: Item; dense: boolean }) {
 }
 
 function MenuBody({ business, dense, ...props }: Props & { business: boolean; dense: boolean }) {
-  const menu = menuFor(business, props);
+  const { t } = useI18n();
+  const menu = menuFor(business, props, t);
   if (dense)
     return (
       <div className="p-2">
@@ -81,6 +85,9 @@ function MenuBody({ business, dense, ...props }: Props & { business: boolean; de
         <Link href={menu.switchTo.href} className="flex items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold hover:bg-neutral-50">
           {menu.switchTo.label} <ArrowRight className="h-4 w-4" />
         </Link>
+        <div className="mt-2 border-t border-neutral-200 px-3 pb-2 pt-3">
+          <LanguageSwitcher />
+        </div>
       </div>
     );
   return (
@@ -99,12 +106,14 @@ function MenuBody({ business, dense, ...props }: Props & { business: boolean; de
       >
         {menu.switchTo.label} <ArrowRight className="h-5 w-5" />
       </Link>
+      <LanguageSwitcher />
     </div>
   );
 }
 
 export function SiteNav(props: Props) {
   const { signedIn, hasBusiness } = props;
+  const { t } = useI18n();
   const pathname = usePathname();
   const business = pathname.startsWith("/for-business");
   const desktop = useMediaQuery("(min-width: 1024px)", false);
@@ -127,8 +136,8 @@ export function SiteNav(props: Props) {
 
   const primary = business
     ? hasBusiness
-      ? { label: "Dashboard", href: "/business/calendar" }
-      : { label: "Sign up", href: "/signup?next=/business/onboarding" }
+      ? { label: t("nav.dashboard"), href: "/business/calendar" }
+      : { label: t("nav.signUp"), href: "/signup?next=/business/onboarding" }
     : null;
 
   return (
@@ -137,25 +146,25 @@ export function SiteNav(props: Props) {
         {business ? (
           <>
             <Link href="/for-business#features" className={buttonClass("ghost", "md")}>
-              Features
+              {t("nav.features")}
             </Link>
             <Link href="/for-business#pricing" className={buttonClass("ghost", "md")}>
-              Pricing
+              {t("nav.pricing")}
             </Link>
           </>
         ) : (
           <>
             {signedIn ? (
               <Link href="/account" className={buttonClass("ghost", "md")}>
-                My bookings
+                {t("nav.myBookings")}
               </Link>
             ) : (
               <Link href="/user-flow" className={buttonClass("ghost", "md")}>
-                Log in
+                {t("nav.logIn")}
               </Link>
             )}
             <Link href={hasBusiness ? "/business/calendar" : "/for-business"} className={buttonClass("outline", "md")}>
-              {hasBusiness ? "Dashboard" : "For businesses"}
+              {hasBusiness ? t("nav.dashboard") : t("nav.forBusinesses")}
             </Link>
           </>
         )}
@@ -170,10 +179,10 @@ export function SiteNav(props: Props) {
           type="button"
           onClick={() => setOpen((o) => !o)}
           className="flex h-10 items-center gap-2 rounded-full px-2 text-sm font-semibold hover:bg-neutral-100 lg:border lg:border-neutral-200 lg:px-4"
-          aria-label="Menu"
+          aria-label={t("nav.menu")}
           aria-expanded={open}
         >
-          <span className="hidden lg:inline">Menu</span>
+          <span className="hidden lg:inline">{t("nav.menu")}</span>
           <Menu className="h-6 w-6 lg:h-5 lg:w-5" />
         </button>
         {open && desktop && (
@@ -183,7 +192,7 @@ export function SiteNav(props: Props) {
         )}
       </div>
       {open && !desktop && (
-        <Sheet title="Menu" placement="full" hideTitle onClose={() => setOpen(false)}>
+        <Sheet title={t("nav.menu")} placement="full" hideTitle onClose={() => setOpen(false)}>
           <MenuBody {...props} business={business} dense={false} />
         </Sheet>
       )}
