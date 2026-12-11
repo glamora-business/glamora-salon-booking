@@ -58,16 +58,16 @@ async function sessionFor(appointmentId: string, amountDue: number, userId: stri
   const db = createServiceClient();
   const { data: appt } = await db
     .from("appointments")
-    .select("id, razorpay_order_id, amount_due_online, client:clients(user_id, full_name, email, phone), service:services(name), business:businesses(name)")
+    .select("id, razorpay_order_id, amount_due_online, client:clients(profile_id, full_name, email, phone), service:services(name), business:businesses(name)")
     .eq("id", appointmentId)
     .single();
   const a = appt as unknown as {
     razorpay_order_id: string | null;
-    client: { user_id: string | null; full_name: string; email: string | null; phone: string | null };
+    client: { profile_id: string | null; full_name: string; email: string | null; phone: string | null };
     service: { name: string };
     business: { name: string };
   } | null;
-  if (!a || a.client.user_id !== userId) throw new Error("Booking not found.");
+  if (!a || a.client.profile_id !== userId) throw new Error("Booking not found.");
 
   let orderId = a.razorpay_order_id;
   if (!orderId) {
@@ -159,11 +159,11 @@ export async function verifyPayment(input: {
   const db = createServiceClient();
   const { data: appt } = await db
     .from("appointments")
-    .select("id, razorpay_order_id, amount_due_online, client:clients(user_id)")
+    .select("id, razorpay_order_id, amount_due_online, client:clients(profile_id)")
     .eq("id", input.appointmentId)
     .single();
-  const a = appt as unknown as { razorpay_order_id: string | null; amount_due_online: number; client: { user_id: string | null } } | null;
-  if (!a || a.client.user_id !== user.id || a.razorpay_order_id !== input.orderId) return { ok: false, error: "Booking not found." };
+  const a = appt as unknown as { razorpay_order_id: string | null; amount_due_online: number; client: { profile_id: string | null } } | null;
+  if (!a || a.client.profile_id !== user.id || a.razorpay_order_id !== input.orderId) return { ok: false, error: "Booking not found." };
 
   const res = await db.rpc("mark_payment_paid", {
     p_order_id: input.orderId,
