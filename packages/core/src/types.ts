@@ -13,6 +13,9 @@ export interface Profile {
   avatar_url: string | null;
 }
 
+export type PaymentMode = "none" | "deposit" | "full";
+export type PaymentStatus = "none" | "pending" | "paid" | "refund_pending" | "refunded" | "failed";
+
 export interface Business {
   id: string;
   owner_id: string;
@@ -32,6 +35,9 @@ export interface Business {
   trial_ends_at: string;
   current_period_end: string | null;
   razorpay_subscription_id: string | null;
+  /** Whether customers pay online when booking: nothing, a deposit, or the full amount. */
+  payment_mode: PaymentMode;
+  deposit_percent: number;
   created_at: string;
 }
 
@@ -110,6 +116,10 @@ export interface Appointment {
   notes: string | null;
   paid: boolean;
   payment_method: string | null;
+  payment_status: PaymentStatus;
+  amount_due_online: number;
+  amount_paid_online: number;
+  payment_expires_at: string | null;
   created_at: string;
 }
 

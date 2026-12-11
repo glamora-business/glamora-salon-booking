@@ -76,3 +76,36 @@ export function toOurStatus(s: RazorpaySubscription["status"]) {
       return null; // created / authenticated: payment not complete yet
   }
 }
+
+// ---------------------------------------------------------------- one-off payments (booking deposits)
+
+/** Orders, checkout verification and refunds only need the API keys (no subscription plan). */
+export function isPaymentsConfigured() {
+  return Boolean(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET && process.env.SUPABASE_SERVICE_ROLE_KEY);
+}
+
+export interface RazorpayOrder {
+  id: string;
+  amount: number;
+  currency: string;
+  status: string;
+}
+
+export function createOrder(params: { amountInr: number; receipt: string; notes?: Record<string, string> }) {
+  return rzp<RazorpayOrder>("/orders", {
+    amount: Math.round(params.amountInr * 100),
+    currency: "INR",
+    receipt: params.receipt.slice(0, 40),
+    notes: params.notes,
+  });
+}
+
+/** Signature Razorpay Checkout returns after a successful one-off payment. */
+export function verifyPaymentSignature(orderId: string, paymentId: string, signature: string) {
+  const expected = createHmac("sha256", process.env.RAZORPAY_KEY_SECRET!).update(`${orderId}|${paymentId}`).digest("hex");
+  return safeEqual(expected, signature);
+}
+
+export function refundPayment(paymentId: string, amountInr: number, notes?: Record<string, string>) {
+  return rzp<{ id: string; status: string }>(`/payments/${paymentId}/refund`, { amount: Math.round(amountInr * 100), notes });
+}

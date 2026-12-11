@@ -19,7 +19,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { SalonCover } from "@/components/salon-card";
 import { Alert, Button, Card, cn, Input, Textarea } from "@/components/ui";
-import { confirmBooking, fetchSlots, previewPromo } from "./actions";
+import type { PaymentSession } from "@/lib/payment-types";
+import { openCheckout } from "@/lib/razorpay-checkout";
+import { confirmBooking, fetchSlots, previewPromo, startPaidBooking, verifyPayment } from "./actions";
 
 type Step = "service" | "staff" | "time" | "confirm";
 
@@ -29,10 +31,12 @@ export function BookingFlow(props: {
   categories: ServiceCategory[];
   staff: Staff[];
   staffServices: { staff_id: string; service_id: string }[];
+  /** Set when this salon takes online payments (deposit or full amount). */
+  payment: { mode: "deposit" | "full"; depositPercent: number } | null;
   isLoggedIn: boolean;
   initial: { service?: string; staff?: string; date?: string; time?: string };
 }) {
-  const { business, services, categories, staff, staffServices, isLoggedIn, initial } = props;
+  const { business, services, categories, staff, staffServices, payment, isLoggedIn, initial } = props;
   const router = useRouter();
   const today = istDateString();
 
@@ -111,6 +115,31 @@ export function BookingFlow(props: {
   const discount = promo?.discount ?? 0;
   const total = service ? Math.max(0, service.price - discount) : 0;
 
+  // Estimate only: the server recomputes the amount from the stored price and the salon's settings.
+  const dueNow = payment ? (payment.mode === "full" ? total : Math.round(total * payment.depositPercent) / 100) : 0;
+  const payOnline = dueNow >= 1;
+  const actionLabel = payOnline ? `Pay ${formatINR(dueNow)} & confirm` : "Confirm booking";
+
+  function runCheckout(session: PaymentSession) {
+    openCheckout(session, {
+      onSuccess: (r) => {
+        startTransition(async () => {
+          const v = await verifyPayment({
+            appointmentId: session.appointmentId,
+            orderId: r.razorpay_order_id,
+            paymentId: r.razorpay_payment_id,
+            signature: r.razorpay_signature,
+          });
+          if (v.ok) router.push(`/account?booked=${session.appointmentId}`);
+          else setError(v.error);
+        });
+      },
+      // Closing the window keeps the slot held for 15 minutes; the account page lets them pay from there.
+      onDismiss: () => router.push(`/account?payment=pending&booked=${session.appointmentId}`),
+      onFailed: (message) => setError(message),
+    });
+  }
+
   function onConfirm() {
     if (!service || !slot) return;
     if (!isLoggedIn) {
@@ -120,6 +149,19 @@ export function BookingFlow(props: {
     }
     setError(null);
     startTransition(async () => {
+      if (payOnline) {
+        const res = await startPaidBooking({
+          businessId: business.id,
+          serviceId: service.id,
+          staffId: slot.staff_id || staffId,
+          startsAt: slot.slot_start,
+          notes,
+          couponCode: promo?.code ?? null,
+        });
+        if (!res.ok) return setError(res.error);
+        if (!res.payment) return router.push(`/account?booked=${res.id}`);
+        return runCheckout(res.payment);
+      }
       const res = await confirmBooking({
         businessId: business.id,
         serviceId: service.id,
@@ -306,7 +348,12 @@ export function BookingFlow(props: {
             )}
             <Textarea placeholder="Notes for the salon (optional)" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={500} />
             <p className="text-sm text-neutral-500">
-              Pay at the venue. Free cancellation up to 2 hours before your appointment.
+              {payOnline
+                ? payment?.mode === "full"
+                  ? `You pay ${formatINR(dueNow)} now to confirm. `
+                  : `You pay a ${payment?.depositPercent}% deposit (${formatINR(dueNow)}) now and ${formatINR(total - dueNow)} at the venue. `
+                : "Pay at the venue. "}
+              Free cancellation up to 2 hours before your appointment{payOnline ? ", with your online payment refunded" : ""}.{payOnline ? " The slot is held for 15 minutes while you pay." : ""}
             </p>
             {error && <Alert>{error}</Alert>}
           </div>
@@ -354,7 +401,7 @@ export function BookingFlow(props: {
           {step === "confirm" && (
             <div className="hidden p-4 pt-0 lg:block">
               <Button size="lg" className="w-full" onClick={onConfirm} disabled={pending}>
-                {pending ? "Booking…" : isLoggedIn ? "Confirm booking" : "Log in to confirm"}
+                {pending ? "Booking…" : isLoggedIn ? actionLabel : "Log in to confirm"}
               </Button>
             </div>
           )}
@@ -372,7 +419,7 @@ export function BookingFlow(props: {
             </div>
             {step === "confirm" ? (
               <Button size="lg" className="shrink-0" onClick={onConfirm} disabled={pending}>
-                {pending ? "Booking…" : isLoggedIn ? "Confirm" : "Log in to confirm"}
+                {pending ? "Booking…" : isLoggedIn ? (payOnline ? `Pay ${formatINR(dueNow)}` : "Confirm") : "Log in to confirm"}
               </Button>
             ) : (
               slot && (

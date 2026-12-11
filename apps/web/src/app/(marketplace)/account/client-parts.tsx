@@ -1,7 +1,10 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useActionState, useState, useTransition } from "react";
 import { Alert, Button, Field, Input, Textarea } from "@/components/ui";
+import { openCheckout } from "@/lib/razorpay-checkout";
+import { resumePayment, verifyPayment } from "../s/[slug]/book/actions";
 import { cancelAppointment, submitReview, updateProfile } from "./actions";
 
 export function CancelButton({ id }: { id: string }) {
@@ -22,6 +25,45 @@ export function CancelButton({ id }: { id: string }) {
         }}
       >
         {pending ? "Cancelling…" : "Cancel booking"}
+      </Button>
+      {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+    </div>
+  );
+}
+
+/** Re-opens Razorpay Checkout for a booking whose 15-minute payment hold is still running. */
+export function PayNowButton({ id, label }: { id: string; label: string }) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <div>
+      <Button
+        size="sm"
+        disabled={pending}
+        onClick={() =>
+          start(async () => {
+            setError(null);
+            const res = await resumePayment(id);
+            if (!res.ok) {
+              setError(res.error);
+              router.refresh();
+              return;
+            }
+            await openCheckout(res.payment, {
+              onSuccess: async (r) => {
+                const v = await verifyPayment({ appointmentId: id, orderId: r.razorpay_order_id, paymentId: r.razorpay_payment_id, signature: r.razorpay_signature });
+                if (v.ok) router.push(`/account?booked=${id}`);
+                else setError(v.error);
+                router.refresh();
+              },
+              onDismiss: () => undefined,
+              onFailed: setError,
+            });
+          })
+        }
+      >
+        {pending ? "Opening…" : label}
       </Button>
       {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
     </div>

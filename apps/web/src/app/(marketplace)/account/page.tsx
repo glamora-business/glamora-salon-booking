@@ -5,14 +5,14 @@ import { SalonCover } from "@/components/salon-card";
 import { Alert, Badge, ButtonLink, Card, EmptyState } from "@/components/ui";
 import { getProfile, requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { CancelButton, ProfileForm, ReviewForm } from "./client-parts";
+import { CancelButton, PayNowButton, ProfileForm, ReviewForm } from "./client-parts";
 
 export const metadata = { title: "My bookings" };
 
-export default async function AccountPage({ searchParams }: { searchParams: Promise<{ booked?: string }> }) {
+export default async function AccountPage({ searchParams }: { searchParams: Promise<{ booked?: string; payment?: string }> }) {
   const user = await requireUser("/account");
   const profile = await getProfile();
-  const { booked } = await searchParams;
+  const { booked, payment } = await searchParams;
   const appointments = await getMyAppointments(await createClient(), user.id);
   const now = Date.now();
   const upcoming = appointments
@@ -24,10 +24,16 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
     <div className="mx-auto grid max-w-6xl gap-8 px-4 py-6 sm:px-6 sm:py-10 lg:grid-cols-[1fr_320px] lg:gap-10 lg:px-8">
       <div className="min-w-0">
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">My bookings</h1>
-        {booked && (
+        {booked && payment === "pending" ? (
           <div className="mt-4">
-            <Alert tone="green">Your booking is confirmed! We’ve sent the details to your email.</Alert>
+            <Alert tone="amber">Your slot is held for 15 minutes. Complete the payment below to confirm it, or it will be released.</Alert>
           </div>
+        ) : (
+          booked && (
+            <div className="mt-4">
+              <Alert tone="green">Your booking is confirmed! We’ve sent the details to your email.</Alert>
+            </div>
+          )
         )}
 
         <h2 className="mb-4 mt-8 text-lg font-semibold">Upcoming</h2>
@@ -67,6 +73,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
 function AppointmentCard({ a, upcoming, userId }: { a: CustomerAppointment; upcoming?: boolean; userId?: string }) {
   const tone = a.status === "cancelled" || a.status === "no_show" ? "red" : a.status === "completed" ? "green" : "brand";
   const canReview = !upcoming && userId && !a.review && !["cancelled", "no_show"].includes(a.status);
+  const awaiting = a.payment_status === "pending" && a.status !== "cancelled" && !!a.payment_expires_at && new Date(a.payment_expires_at).getTime() > Date.now();
   return (
     <Card className="flex flex-col gap-4 p-4 sm:flex-row">
       <Link href={`/s/${a.business?.slug}`} className="aspect-[2/1] w-full shrink-0 overflow-hidden rounded-xl sm:aspect-auto sm:h-24 sm:w-32">
@@ -78,12 +85,17 @@ function AppointmentCard({ a, upcoming, userId }: { a: CustomerAppointment; upco
             {a.business?.name}
           </Link>
           <Badge tone={tone}>{APPOINTMENT_STATUS_LABEL[a.status]}</Badge>
+          {awaiting && <Badge tone="amber">Awaiting payment</Badge>}
+          {a.payment_status === "paid" && <Badge tone="green">Paid online {formatINR(a.amount_paid_online)}</Badge>}
+          {a.payment_status === "refund_pending" && <Badge tone="amber">Refund in progress</Badge>}
+          {a.payment_status === "refunded" && <Badge tone="neutral">Refunded {formatINR(a.amount_paid_online)}</Badge>}
         </div>
         <p className="mt-1 text-sm">{formatDateTime(a.starts_at)}</p>
         <p className="text-sm text-neutral-500">
           {a.service?.name} · {formatDuration(a.service?.duration_min ?? 0)} · with {a.staff?.name} · {formatINR(a.price)}
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
+          {awaiting && <PayNowButton id={a.id} label={`Pay ${formatINR(a.amount_due_online)} now`} />}
           {upcoming && <CancelButton id={a.id} />}
           {!upcoming && (
             <ButtonLink href={`/s/${a.business?.slug}/book?service=${a.service_id}`} variant="outline" size="sm">
