@@ -1,11 +1,12 @@
 "use client";
 
-import { BarChart3, CalendarDays, CreditCard, ExternalLink, Menu, Scissors, Settings, UserRound, Users } from "lucide-react";
+import { BarChart3, CalendarDays, CreditCard, ExternalLink, Menu, Scissors, Tag, Settings, UserRound, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/logo";
 import { Sheet } from "@/components/sheet";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/components/ui";
 
 const items = [
@@ -13,6 +14,7 @@ const items = [
   { href: "/business/clients", label: "Clients", icon: UserRound },
   { href: "/business/services", label: "Services", icon: Scissors },
   { href: "/business/team", label: "Team", icon: Users },
+  { href: "/business/offers", label: "Offers", icon: Tag },
   { href: "/business/reports", label: "Reports", icon: BarChart3 },
   { href: "/business/settings", label: "Settings", icon: Settings },
   { href: "/business/billing", label: "Billing", icon: CreditCard },
@@ -70,6 +72,7 @@ export function BusinessMobileBar({ slug, name }: { slug: string; name: string }
           <p className="truncate text-base font-semibold leading-tight">{current}</p>
           <p className="truncate text-xs text-neutral-500">{name}</p>
         </div>
+        <ThemeToggle />
       </div>
       {open && (
         <Sheet title="Navigation" placement="left" hideTitle onClose={() => setOpen(false)}>

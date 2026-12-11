@@ -86,7 +86,7 @@ export async function getAvailableSlots(
 
 export async function bookAppointment(
   db: Db,
-  params: { businessId: string; serviceId: string; startsAt: string; staffId?: string | null; notes?: string },
+  params: { businessId: string; serviceId: string; startsAt: string; staffId?: string | null; notes?: string; couponCode?: string | null },
 ) {
   const res = await db.rpc("book_appointment", {
     p_business_id: params.businessId,
@@ -94,8 +94,22 @@ export async function bookAppointment(
     p_starts_at: params.startsAt,
     p_staff_id: params.staffId || null,
     p_notes: params.notes || null,
+    p_coupon_code: params.couponCode || null,
   });
   return check<string>(res);
+}
+
+export interface CouponQuote {
+  coupon_id: string | null;
+  discount: number;
+  message: string | null;
+}
+
+/** Previews a promo code for one service. With no code, returns the best auto-applied offer (if any). */
+export async function quoteCoupon(db: Db, params: { businessId: string; serviceId: string; code?: string | null }) {
+  const res = await db.rpc("quote_coupon", { p_business_id: params.businessId, p_service_id: params.serviceId, p_code: params.code || null });
+  const row = check<CouponQuote[]>(res)?.[0];
+  return row ? { ...row, discount: Number(row.discount) } : { coupon_id: null, discount: 0, message: null };
 }
 
 // ---------------------------------------------------------------- customer

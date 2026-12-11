@@ -50,6 +50,8 @@ Reset local data any time: `npx supabase db reset`
 4. **Authentication → URL Configuration**:
    - Site URL: `https://YOUR-DOMAIN` (use the Vercel URL until you have a domain)
    - Redirect URLs: add `http://localhost:3000/**`, `https://YOUR-DOMAIN/**`, `https://*.vercel.app/**`
+   The password-reset link lands on `/auth/callback?next=/reset-password`, so it is covered by the `/**` entries above.
+   Customise the **Reset Password** email template under Authentication → Emails if you want Glamora branding.
 5. **Authentication → Emails → SMTP Settings**: after step 4 (Resend), enable custom SMTP:
    host `smtp.resend.com`, port `465`, user `resend`, password = your Resend API key, sender `no-reply@YOUR-DOMAIN`.
    (Supabase's built-in email only sends a few emails per hour. Without this, signup confirmation emails will fail at launch.)

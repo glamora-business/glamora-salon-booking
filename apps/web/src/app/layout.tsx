@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { site } from "@/config/site";
+import { themeInitScript } from "@/components/theme-toggle";
 import { HTML_LANG } from "@/i18n";
 import { I18nProvider } from "@/i18n/provider";
 import { getLocale } from "@/i18n/server";
@@ -21,13 +22,20 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#ffffff",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#121016" },
+  ],
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const locale = await getLocale();
   return (
-    <html lang={HTML_LANG[locale]}>
+    // suppressHydrationWarning: the inline script below adds the `dark` class before React hydrates.
+    <html lang={HTML_LANG[locale]} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body className={`${geistSans.variable} ${geistMono.variable} min-h-screen font-sans antialiased`}>
         <I18nProvider locale={locale}>{children}</I18nProvider>
         <Analytics />

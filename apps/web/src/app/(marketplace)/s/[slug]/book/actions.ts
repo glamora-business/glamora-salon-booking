@@ -1,7 +1,7 @@
 "use server";
 
 import { formatDateTime, formatINR } from "@app/core";
-import { bookAppointment, getAvailableSlots } from "@app/db";
+import { bookAppointment, getAvailableSlots, quoteCoupon } from "@app/db";
 import { getUser } from "@/lib/auth";
 import { site } from "@/config/site";
 import { esc, sendEmail } from "@/lib/email";
@@ -12,12 +12,28 @@ export async function fetchSlots(businessId: string, serviceId: string, date: st
   return getAvailableSlots(supabase, { businessId, serviceId, date, staffId });
 }
 
+export type PromoQuote = { ok: true; code: string | null; discount: number } | { ok: false; error: string };
+
+/** Previews a promo code (or the auto-applied offer when `code` is empty). The real discount is recomputed when booking. */
+export async function previewPromo(businessId: string, serviceId: string, code: string): Promise<PromoQuote> {
+  const user = await getUser();
+  if (!user) return { ok: false, error: "Log in to use a promo code." };
+  try {
+    const q = await quoteCoupon(await createClient(), { businessId, serviceId, code: code.trim() || null });
+    if (!q.coupon_id) return code.trim() ? { ok: false, error: q.message ?? "That promo code is not valid." } : { ok: true, code: null, discount: 0 };
+    return { ok: true, code: code.trim().toUpperCase() || null, discount: q.discount };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : "Could not check that code." };
+  }
+}
+
 export async function confirmBooking(input: {
   businessId: string;
   serviceId: string;
   staffId: string | null;
   startsAt: string;
   notes: string;
+  couponCode?: string | null;
 }): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
   const user = await getUser();
   if (!user) return { ok: false, error: "Please log in to book." };
