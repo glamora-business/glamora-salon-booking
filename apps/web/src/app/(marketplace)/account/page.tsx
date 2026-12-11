@@ -5,6 +5,7 @@ import { SalonCover } from "@/components/salon-card";
 import { Alert, Badge, ButtonLink, Card, EmptyState } from "@/components/ui";
 import { getProfile, requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { isWhatsAppConfigured } from "@/lib/whatsapp";
 import { CancelButton, PayNowButton, ProfileForm, ReviewForm } from "./client-parts";
 
 export const metadata = { title: "My bookings" };
@@ -63,7 +64,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         <Card className="p-5 sm:p-6">
           <h2 className="font-semibold">Profile</h2>
           <p className="mt-1 break-all text-sm text-neutral-500">{profile?.email}</p>
-          <ProfileForm fullName={profile?.full_name ?? ""} phone={profile?.phone ?? ""} />
+          <ProfileForm fullName={profile?.full_name ?? ""} phone={profile?.phone ?? ""} whatsappOptIn={Boolean(profile?.whatsapp_opt_in)} whatsappAvailable={isWhatsAppConfigured()} />
         </Card>
       </aside>
     </div>

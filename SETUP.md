@@ -103,6 +103,16 @@ Test: on your deployed site, click **Continue with Google**.
 6. **Customer booking payments (optional)**: the same API keys are used. Apply migration `20261204000000_payments.sql`, then in a salon's dashboard open **Payments** and choose *deposit* or *full amount*. Test with a test card: the booking is held for 15 minutes, confirmed after payment, and refunded automatically if cancelled. A daily cron (`/api/cron/refunds`, protected by `CRON_SECRET`) retries failed refunds. Money lands in the platform's Razorpay account; paying salons out is a manual process until Razorpay Route is set up.
 7. **Go live**: complete KYC (PAN, bank account, business proof). Razorpay checks your website has Terms, Privacy, Refund and Contact pages: they're at `/legal/terms`, `/legal/privacy`, `/legal/refunds`, `/legal/contact`. **Edit the placeholders in `apps/web/src/app/(marketplace)/legal/[page]/page.tsx` first.** Then switch to Live Mode, create the plan again in live mode and swap in the live keys in Vercel.
 
+## WhatsApp confirmations and reminders (optional)
+
+Customers who tick "WhatsApp updates" on their account page get booking confirmations and reminders on WhatsApp, in addition to email. Without these settings nothing changes (email only).
+
+1. Create a Meta Business account and a WhatsApp Business app at https://developers.facebook.com, add a phone number and complete business verification.
+2. Create two **message templates** (category *Utility*) with four body variables: `{{1}}` customer name, `{{2}}` service, `{{3}}` salon, `{{4}}` date and time. Example: "Hi {{1}}, your {{2}} at {{3}} is confirmed for {{4}}." Wait for Meta to approve them.
+3. Set in Vercel: `WHATSAPP_TOKEN` (permanent system-user token), `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_TEMPLATE_CONFIRMATION`, `WHATSAPP_TEMPLATE_REMINDER` (the template names), `WHATSAPP_TEMPLATE_LANG` (e.g. `en`).
+4. Delivery receipts (optional): in the Meta app, WhatsApp, Configuration, set the webhook URL to `https://YOUR-DOMAIN/api/whatsapp/webhook`, verify token = `WHATSAPP_VERIFY_TOKEN`, subscribe to `messages`, and set `WHATSAPP_APP_SECRET` (App settings, Basic).
+5. Apply migration `20261206000000_whatsapp.sql`. Every attempt is stored in `message_log` (status sent, delivered, read or failed).
+
 ## 6. Before your first paying salon
 
 - [ ] Fill in the legal pages (business name, address, grievance officer) and have them reviewed
