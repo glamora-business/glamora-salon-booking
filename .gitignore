@@ -6,4 +6,9 @@ node_modules
 supabase/.temp
 supabase/.branches
 *.tsbuildinfo
-.claude/settings.local.json
+
+# Local editor and tooling configuration
+.claude/
+.idea/
+.vscode/
+.DS_Store

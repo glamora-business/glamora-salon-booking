@@ -3,7 +3,7 @@
 // One overlay for every screen size: a bottom sheet on phones, then a centred
 // dialog or a side drawer from `sm` up (the pattern Fresha uses).
 import { X } from "lucide-react";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "./ui";
 
@@ -34,16 +34,48 @@ export function Sheet({
   size?: keyof typeof widths;
   hideTitle?: boolean;
 }) {
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  // Keep the latest onClose without re-running the focus effect when the parent re-renders.
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
+
   useEffect(() => {
     const prev = document.body.style.overflow;
+    const opener = document.activeElement as HTMLElement | null;
     document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+
+    // Move focus into the dialog so keyboard and screen-reader users land inside it.
+    panelRef.current?.focus();
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") return onCloseRef.current();
+      if (e.key !== "Tab" || !panelRef.current) return;
+      // Trap Tab / Shift+Tab inside the dialog.
+      const focusable = panelRef.current.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      );
+      if (!focusable.length) return e.preventDefault();
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      if (e.shiftKey && (active === first || active === panelRef.current)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
     window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = prev;
       window.removeEventListener("keydown", onKey);
+      opener?.focus?.(); // give focus back to the button that opened the dialog
     };
-  }, [onClose]);
+  }, []);
 
   // Portal to <body>: a parent with backdrop-filter (e.g. the sticky header) would
   // otherwise become the containing block and clip this fixed overlay.
@@ -56,8 +88,10 @@ export function Sheet({
       aria-label={title}
     >
       <div
+        ref={panelRef}
+        tabIndex={-1}
         className={cn(
-          "safe-bottom flex flex-col overflow-y-auto px-5 pt-5 shadow-xl sm:px-6 sm:pt-6",
+          "safe-bottom flex flex-col outline-none overflow-y-auto px-5 pt-5 shadow-xl sm:px-6 sm:pt-6",
           placement === "full" ? "bg-neutral-100" : "bg-white",
           panel[placement],
           placement === "dialog" && widths[size],

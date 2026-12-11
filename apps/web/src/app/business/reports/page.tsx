@@ -17,7 +17,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
 
   const { data } = await supabase
     .from("appointments")
-    .select("starts_at, status, price, paid, source, service:services(name), staff:staff(name)")
+    .select("starts_at, status, price, discount, paid, source, service:services(name), staff:staff(name)")
     .eq("business_id", business.id)
     .gte("starts_at", istToDate(from, "00:00").toISOString())
     .lt("starts_at", istToDate(addDays(today, 1), "00:00").toISOString());
@@ -26,6 +26,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
     starts_at: string;
     status: string;
     price: number;
+    discount: number;
     paid: boolean;
     source: string;
     service: { name: string } | null;
@@ -33,6 +34,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   }[];
   const done = rows.filter((r) => r.status === "completed");
   const revenue = done.filter((r) => r.paid).reduce((s, r) => s + Number(r.price), 0);
+  const discounts = done.reduce((s, r) => s + Number(r.discount ?? 0), 0);
   const online = rows.filter((r) => r.source === "online").length;
   const noShows = rows.filter((r) => r.status === "no_show").length;
   const cancelled = rows.filter((r) => r.status === "cancelled").length;
@@ -71,9 +73,10 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
           </div>
         }
       />
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
         {[
           ["Sales collected", formatINR(revenue)],
+          ["Discounts given", formatINR(discounts)],
           ["Completed visits", String(done.length)],
           ["Online bookings", `${online} of ${rows.length}`],
           ["No-shows / cancelled", `${noShows} / ${cancelled}`],

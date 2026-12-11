@@ -1,15 +1,21 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --breakpoint-3xl: 120rem;
+}
+
+/* Not "inline" so the values stay CSS variables and can be swapped by the .dark theme below. */
+@theme {
   --color-brand-50: #f5f3ff;
   --color-brand-100: #ede9fe;
   --color-brand-200: #ddd6fe;
   --color-brand-500: #8b5cf6;
   --color-brand-600: #7c3aed;
   --color-brand-700: #6d28d9;
-  --breakpoint-3xl: 120rem;
 }
 
 :root {
@@ -17,8 +23,97 @@
 }
 
 body {
-  background: #ffffff;
-  color: #0f0f10;
+  background: var(--page-bg);
+  color: var(--color-neutral-950);
+}
+
+:root {
+  --page-bg: #ffffff;
+}
+
+/*
+ * Dark theme. Components are written with light-theme utilities, so the neutral scale is mirrored here
+ * instead of adding `dark:` variants to every element. Surfaces use `bg-white`, borders `neutral-200`,
+ * secondary text `neutral-500/600`, and so on; each step is swapped for its dark counterpart.
+ * Text colours were checked for WCAG AA contrast against --page-bg (#121016) and --surface (#1a171f).
+ */
+.dark {
+  color-scheme: dark;
+  --page-bg: #121016;
+  --surface: #1a171f;
+
+  --color-neutral-50: #1a171f;
+  --color-neutral-100: #231f2a;
+  --color-neutral-200: #322d3b;
+  --color-neutral-300: #453f51;
+  --color-neutral-400: #8e879b;
+  --color-neutral-500: #a8a1b5;
+  --color-neutral-600: #bfb9cb;
+  --color-neutral-700: #d5d0df;
+  --color-neutral-800: #e6e2ee;
+  --color-neutral-900: #f2f0f7;
+  --color-neutral-950: #faf9fc;
+
+  --color-brand-50: #241a3d;
+  --color-brand-100: #2d2150;
+  --color-brand-200: #43307a;
+
+  --color-pink-50: #2a1826;
+  --color-pink-100: #36192f;
+  --color-fuchsia-100: #2f1a3d;
+  --color-red-50: #2c1519;
+  --color-red-200: #5c2229;
+  --color-amber-50: #2a2110;
+  --color-amber-100: #33280f;
+  --color-amber-200: #5a4413;
+  --color-emerald-50: #0f2a1f;
+  --color-emerald-200: #14532d;
+}
+
+/* Surfaces that are literally white in the light theme. */
+.dark .bg-white {
+  background-color: var(--surface);
+}
+.dark .bg-white\/90,
+.dark .bg-white\/95 {
+  background-color: color-mix(in oklab, var(--page-bg) 92%, transparent);
+}
+.dark .from-white {
+  --tw-gradient-from: var(--page-bg);
+}
+.dark .to-white {
+  --tw-gradient-to: var(--page-bg);
+}
+
+/* Primary actions are near-black with white text in the light theme; use the brand colour in dark. */
+.dark .bg-neutral-950 {
+  background-color: var(--color-brand-600);
+}
+.dark .hover\:bg-neutral-800:hover {
+  background-color: var(--color-brand-700);
+}
+.dark .border-neutral-950 {
+  border-color: var(--color-brand-600);
+}
+
+/* Brand and status text needs lighter shades on dark surfaces. */
+.dark .text-brand-600,
+.dark .text-brand-700 {
+  color: #c4b5fd;
+}
+.dark .text-red-600,
+.dark .text-red-700,
+.dark .text-red-800 {
+  color: #fca5a5;
+}
+.dark .text-amber-700,
+.dark .text-amber-900 {
+  color: #fcd34d;
+}
+.dark .text-emerald-600,
+.dark .text-emerald-700,
+.dark .text-emerald-800 {
+  color: #6ee7b7;
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -39,4 +134,40 @@ body {
 /* Keeps fixed bottom bars clear of the iPhone home indicator. */
 .safe-bottom {
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+/* Announcement marquee: two identical tracks slide left by their own width for a seamless loop. */
+@keyframes marquee-slide {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+.marquee-track {
+  animation: marquee-slide 45s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding-block: 0.25rem;
+  }
+  .marquee-track {
+    animation: none;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: auto;
+    max-width: 100%;
+    flex-shrink: 1;
+    white-space: normal;
+  }
+  .marquee-track > li {
+    flex-shrink: 1;
+    padding-inline: 0.75rem;
+  }
+  .marquee-copy {
+    display: none;
+  }
 }

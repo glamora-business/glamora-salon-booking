@@ -18,8 +18,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { SalonCover } from "@/components/salon-card";
-import { Alert, Button, Card, cn, Textarea } from "@/components/ui";
-import { confirmBooking, fetchSlots } from "./actions";
+import { Alert, Button, Card, cn, Input, Textarea } from "@/components/ui";
+import { confirmBooking, fetchSlots, previewPromo } from "./actions";
 
 type Step = "service" | "staff" | "time" | "confirm";
 
@@ -50,6 +50,9 @@ export function BookingFlow(props: {
   const [loadingSlots, setLoadingSlots] = useState(false);
   const [notes, setNotes] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [promoInput, setPromoInput] = useState("");
+  const [promo, setPromo] = useState<{ code: string | null; discount: number } | null>(null);
+  const [promoError, setPromoError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
   const service = services.find((s) => s.id === serviceId) ?? null;
@@ -83,6 +86,31 @@ export function BookingFlow(props: {
     { name: "Other", items: services.filter((s) => !s.category_id) },
   ].filter((g) => g.items.length);
 
+  // Reset the applied code when the service changes; look for an auto-applied offer on the confirm step.
+  useEffect(() => {
+    setPromo(null);
+    setPromoError(null);
+    if (!(step === "confirm" && isLoggedIn && serviceId)) return;
+    let cancelled = false;
+    previewPromo(business.id, serviceId, "").then((r) => {
+      if (!cancelled && r.ok && r.discount > 0) setPromo({ code: null, discount: r.discount });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [step, isLoggedIn, serviceId, business.id]);
+
+  async function applyPromo() {
+    if (!service || !promoInput.trim()) return;
+    setPromoError(null);
+    const r = await previewPromo(business.id, service.id, promoInput);
+    if (r.ok) setPromo({ code: r.code, discount: r.discount });
+    else setPromoError(r.error);
+  }
+
+  const discount = promo?.discount ?? 0;
+  const total = service ? Math.max(0, service.price - discount) : 0;
+
   function onConfirm() {
     if (!service || !slot) return;
     if (!isLoggedIn) {
@@ -98,6 +126,7 @@ export function BookingFlow(props: {
         staffId: slot.staff_id || staffId,
         startsAt: slot.slot_start,
         notes,
+        couponCode: promo?.code ?? null,
       });
       if (res.ok) router.push(`/account?booked=${res.id}`);
       else setError(res.error);
@@ -248,6 +277,33 @@ export function BookingFlow(props: {
 
         {step === "confirm" && (
           <div className="space-y-4">
+            {isLoggedIn && (
+              <div>
+                <label htmlFor="promo" className="mb-1.5 block text-sm font-medium">
+                  Promo code
+                </label>
+                <div className="flex gap-2">
+                  <Input
+                    id="promo"
+                    value={promoInput}
+                    onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
+                    placeholder="Enter code"
+                    maxLength={20}
+                    autoComplete="off"
+                    className="uppercase"
+                  />
+                  <Button type="button" variant="outline" onClick={applyPromo} disabled={!promoInput.trim()}>
+                    Apply
+                  </Button>
+                </div>
+                {promoError && <p className="mt-1.5 text-sm text-red-600" role="alert">{promoError}</p>}
+                {promo && (
+                  <p className="mt-1.5 text-sm font-medium text-emerald-700" role="status">
+                    {promo.code ? `Code ${promo.code} applied` : "Offer applied"}: you save {formatINR(promo.discount)}
+                  </p>
+                )}
+              </div>
+            )}
             <Textarea placeholder="Notes for the salon (optional)" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={500} />
             <p className="text-sm text-neutral-500">
               Pay at the venue. Free cancellation up to 2 hours before your appointment.
@@ -284,9 +340,15 @@ export function BookingFlow(props: {
               <p className="text-neutral-500">No service selected</p>
             )}
             {slot && <p className="text-neutral-700">{formatDateTime(slot.slot_start)}</p>}
+            {discount > 0 && (
+              <div className="flex justify-between text-emerald-700">
+                <span>Discount</span>
+                <span>-{formatINR(discount)}</span>
+              </div>
+            )}
             <div className="flex justify-between border-t border-neutral-200 pt-3 font-bold">
               <span>Total</span>
-              <span>{service ? formatINR(service.price) : "—"}</span>
+              <span>{service ? formatINR(total) : "—"}</span>
             </div>
           </div>
           {step === "confirm" && (
@@ -303,7 +365,7 @@ export function BookingFlow(props: {
         <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-neutral-200 bg-white/95 px-4 pt-3 backdrop-blur lg:hidden">
           <div className="mx-auto flex max-w-3xl items-center justify-between gap-4">
             <div className="min-w-0 text-sm">
-              <p className="font-bold">{formatINR(service.price)}</p>
+              <p className="font-bold">{formatINR(total)}</p>
               <p className="truncate text-neutral-500">
                 {service.name} · {formatDuration(service.duration_min)}
               </p>
