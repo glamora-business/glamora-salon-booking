@@ -40,3 +40,39 @@ body {
 .safe-bottom {
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }
+
+/* Announcement marquee: two identical tracks slide left by their own width for a seamless loop. */
+@keyframes marquee-slide {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+.marquee-track {
+  animation: marquee-slide 45s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding-block: 0.25rem;
+  }
+  .marquee-track {
+    animation: none;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: auto;
+    max-width: 100%;
+    flex-shrink: 1;
+    white-space: normal;
+  }
+  .marquee-track > li {
+    flex-shrink: 1;
+    padding-inline: 0.75rem;
+  }
+  .marquee-copy {
+    display: none;
+  }
+}
