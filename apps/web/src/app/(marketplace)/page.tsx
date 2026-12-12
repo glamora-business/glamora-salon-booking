@@ -153,7 +153,7 @@ export default async function HomePage() {
       </section>
 
       {/* Browse by city */}
-      <Container size="wide" className="py-12 sm:py-16">
+      <Container size="wide" id="cities" className="scroll-mt-28 py-12 sm:py-16">
         <SectionHeading title={t("home.browseByCity")} description={t("home.cities.text")} />
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
           {site.cities.map((c, i) => (

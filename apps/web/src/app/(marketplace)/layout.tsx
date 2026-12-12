@@ -3,13 +3,28 @@ import { SetupNotice } from "@/components/setup-notice";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { announcements } from "@/config/announcements";
+import { getT } from "@/i18n/server";
 
-export default function MarketplaceLayout({ children }: { children: React.ReactNode }) {
+export default async function MarketplaceLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const t = await getT();
+  const items = announcements.map((a) => ({
+    text: t(`ann.${a.key}`),
+    cta: t(`ann.${a.key}.cta`),
+    href: a.href,
+  }));
   return (
     <>
       <SetupNotice />
       <SiteHeader />
-      <AnnouncementMarquee messages={announcements} />
+      <AnnouncementMarquee
+        items={items}
+        label={t("ann.label")}
+        dismissLabel={t("ann.dismiss")}
+      />
       <main id="main">{children}</main>
       <SiteFooter />
     </>
