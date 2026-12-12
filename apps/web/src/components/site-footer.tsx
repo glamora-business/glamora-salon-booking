@@ -2,7 +2,6 @@ import { Mail, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { site } from "@/config/site";
 import { getT } from "@/i18n/server";
-import { LanguageSwitcher } from "./language-switcher";
 import { Logo } from "./logo";
 
 const link = "inline-block py-1.5 hover:text-neutral-950";
@@ -85,7 +84,6 @@ export async function SiteFooter() {
             <Link className="py-1.5 hover:text-neutral-900" href="/legal/privacy">{t("footer.privacy")}</Link>
             <Link className="py-1.5 hover:text-neutral-900" href="/legal/refunds">{t("footer.refunds")}</Link>
             <Link className="py-1.5 hover:text-neutral-900" href="/legal/contact">{t("footer.contact")}</Link>
-            <LanguageSwitcher />
           </div>
         </div>
       </div>

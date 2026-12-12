@@ -8,7 +8,6 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/i18n/provider";
 import type { Translate } from "@/i18n";
-import { LanguageSwitcher } from "./language-switcher";
 import { Sheet } from "./sheet";
 import { buttonClass, cn } from "./ui";
 import { useMediaQuery } from "./use-media-query";
@@ -85,9 +84,6 @@ function MenuBody({ business, dense, ...props }: Props & { business: boolean; de
         <Link href={menu.switchTo.href} className="flex items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold hover:bg-neutral-50">
           {menu.switchTo.label} <ArrowRight className="h-4 w-4" />
         </Link>
-        <div className="mt-2 border-t border-neutral-200 px-3 pb-2 pt-3">
-          <LanguageSwitcher />
-        </div>
       </div>
     );
   return (
@@ -106,8 +102,44 @@ function MenuBody({ business, dense, ...props }: Props & { business: boolean; de
       >
         {menu.switchTo.label} <ArrowRight className="h-5 w-5" />
       </Link>
-      <LanguageSwitcher />
     </div>
+  );
+}
+
+/** Centre links on desktop, with the current page highlighted. Phones use the menu instead. */
+export function MainNav({ hasBusiness }: { hasBusiness: boolean }) {
+  const { t } = useI18n();
+  const pathname = usePathname();
+  const business = pathname.startsWith("/for-business");
+  const links = business
+    ? [
+        { label: t("nav.features"), href: "/for-business#features" },
+        { label: t("nav.pricing"), href: "/for-business#pricing" },
+        { label: t("nav.forCustomers"), href: "/" },
+      ]
+    : [
+        { label: t("nav.findSalon"), href: "/search" },
+        { label: hasBusiness ? t("nav.dashboard") : t("nav.forBusinesses"), href: hasBusiness ? "/business/calendar" : "/for-business" },
+      ];
+  return (
+    <nav aria-label="Main" className="ml-6 hidden items-center gap-1 lg:flex">
+      {links.map((l) => {
+        const active = !l.href.includes("#") && (l.href === "/" ? pathname === "/" : pathname.startsWith(l.href));
+        return (
+          <Link
+            key={l.label}
+            href={l.href}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              "relative rounded-full px-4 py-2 text-sm font-semibold transition-colors hover:bg-neutral-100",
+              active ? "text-brand-700 after:absolute after:inset-x-4 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-brand-600" : "text-neutral-700",
+            )}
+          >
+            {l.label}
+          </Link>
+        );
+      })}
+    </nav>
   );
 }
 
@@ -143,31 +175,21 @@ export function SiteNav(props: Props) {
   return (
     <div className="flex items-center gap-2">
       <nav className="hidden items-center gap-1 lg:flex">
-        {business ? (
-          <>
-            <Link href="/for-business#features" className={buttonClass("ghost", "md")}>
-              {t("nav.features")}
+        {!business &&
+          (signedIn ? (
+            <Link href="/account" className={buttonClass("ghost", "md")}>
+              {t("nav.myBookings")}
             </Link>
-            <Link href="/for-business#pricing" className={buttonClass("ghost", "md")}>
-              {t("nav.pricing")}
-            </Link>
-          </>
-        ) : (
-          <>
-            {signedIn ? (
-              <Link href="/account" className={buttonClass("ghost", "md")}>
-                {t("nav.myBookings")}
-              </Link>
-            ) : (
+          ) : (
+            <>
               <Link href="/user-flow" className={buttonClass("ghost", "md")}>
                 {t("nav.logIn")}
               </Link>
-            )}
-            <Link href={hasBusiness ? "/business/calendar" : "/for-business"} className={buttonClass("outline", "md")}>
-              {hasBusiness ? t("nav.dashboard") : t("nav.forBusinesses")}
-            </Link>
-          </>
-        )}
+              <Link href="/signup" className={buttonClass("primary", "md")}>
+                {t("nav.signUp")}
+              </Link>
+            </>
+          ))}
       </nav>
       {primary && (
         <Link href={primary.href} className={buttonClass("primary", "md")}>

@@ -18,6 +18,8 @@ export const hi: Record<MessageKey, string> = {
   "nav.features": "सुविधाएं",
   "nav.pricing": "कीमतें",
   "nav.language": "भाषा",
+  "nav.skip": "सीधे कंटेंट पर जाएं",
+  "nav.searchSalons": "सैलून खोजें",
 
   "search.treatments": "सभी ट्रीटमेंट",
   "search.cityOrArea": "शहर या इलाका",

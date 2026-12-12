@@ -19,6 +19,8 @@ export const en = {
   "nav.features": "Features",
   "nav.pricing": "Pricing",
   "nav.language": "Language",
+  "nav.skip": "Skip to content",
+  "nav.searchSalons": "Search salons",
 
   // Search bar
   "search.treatments": "All treatments",
