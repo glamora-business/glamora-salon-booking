@@ -1,24 +1,25 @@
 import type { SalonSearchResult } from "@app/core";
 
+// `label` is a translation key (see i18n/messages) so the filter bar follows the selected language.
 export const SORTS = [
-  { value: "", label: "Recommended" },
-  { value: "rating", label: "Top rated" },
-  { value: "price_asc", label: "Price: low to high" },
-  { value: "price_desc", label: "Price: high to low" },
+  { value: "", label: "filter.sort.recommended" },
+  { value: "rating", label: "filter.sort.rating" },
+  { value: "price_asc", label: "filter.sort.priceAsc" },
+  { value: "price_desc", label: "filter.sort.priceDesc" },
 ] as const;
 
 export const RATINGS = [
-  { value: "", label: "Any rating" },
-  { value: "4.5", label: "4.5 and up" },
-  { value: "4", label: "4 and up" },
-  { value: "3", label: "3 and up" },
+  { value: "", label: "filter.rating.any" },
+  { value: "4.5", label: "filter.rating.45" },
+  { value: "4", label: "filter.rating.4" },
+  { value: "3", label: "filter.rating.3" },
 ];
 
 export const PRICES = [
-  { value: "", label: "Any price" },
-  { value: "500", label: "Up to ₹500" },
-  { value: "1000", label: "Up to ₹1,000" },
-  { value: "2500", label: "Up to ₹2,500" },
+  { value: "", label: "filter.price.any" },
+  { value: "500", label: "filter.price.500" },
+  { value: "1000", label: "filter.price.1000" },
+  { value: "2500", label: "filter.price.2500" },
 ];
 
 export type SearchFilters = { sort?: string; rating?: string; price?: string };

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Alert, Button, Field, Input } from "@/components/ui";
+import { useI18n } from "@/i18n/provider";
 import { createClient } from "@/lib/supabase/client";
 
 function GoogleIcon() {
@@ -19,6 +20,7 @@ function GoogleIcon() {
 
 export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const router = useRouter();
+  const { t } = useI18n();
   const params = useSearchParams();
   const next = params.get("next") || "/";
   const isBusiness = next.startsWith("/business");
@@ -71,7 +73,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         return;
       }
       if (!data.session) {
-        setMessage("Check your email to confirm your account, then continue.");
+        setMessage(t("auth.checkEmail"));
         setLoading(false);
         return;
       }
@@ -84,60 +86,64 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
 
   return (
     <div className="w-full max-w-sm">
-      <h1 className="text-3xl font-bold tracking-tight">
-        {mode === "login" ? "Welcome back" : isBusiness ? "Create your business account" : "Create an account"}
+      <h1 className="text-3xl font-bold tracking-tight text-neutral-950">
+        {mode === "login" ? t("auth.welcome") : isBusiness ? t("auth.createBusiness") : t("auth.createAccount")}
       </h1>
-      <p className="mt-2 text-sm text-neutral-500">
-        {mode === "login"
-          ? "Log in to book and manage your appointments."
-          : isBusiness
-            ? "Start your free trial. No card needed."
-            : "Book appointments at the best salons near you."}
+      <p className="mt-2 text-sm text-neutral-600">
+        {mode === "login" ? t("auth.loginSub") : isBusiness ? t("auth.businessSub") : t("auth.signupSub")}
       </p>
 
       <Button variant="outline" size="lg" className="mt-8 w-full" onClick={google} disabled={loading} type="button">
-        <GoogleIcon /> Continue with Google
+        <GoogleIcon /> {t("auth.google")}
       </Button>
 
       <div className="my-6 flex items-center gap-3 text-xs text-neutral-400">
-        <div className="h-px flex-1 bg-neutral-200" /> OR <div className="h-px flex-1 bg-neutral-200" />
+        <div className="h-px flex-1 bg-neutral-200" /> {t("auth.or")} <div className="h-px flex-1 bg-neutral-200" />
       </div>
 
       <form onSubmit={onSubmit} className="space-y-4">
         {mode === "signup" && (
           <>
-            <Field label="Full name">
+            <Field label={t("auth.fullName")}>
               <Input name="full_name" required autoComplete="name" />
             </Field>
-            <Field label="Mobile number">
+            <Field label={t("auth.mobile")}>
               <Input name="phone" type="tel" placeholder="+91" autoComplete="tel" />
             </Field>
           </>
         )}
-        <Field label="Email">
+        <Field label={t("auth.email")}>
           <Input name="email" type="email" required autoComplete="email" />
         </Field>
-        <Field label="Password">
+        <Field label={t("auth.password")}>
           <Input name="password" type="password" required minLength={6} autoComplete={mode === "login" ? "current-password" : "new-password"} />
         </Field>
         {mode === "login" && (
           <div className="-mt-2 text-right">
             <Link href="/forgot-password" className="text-sm font-semibold text-brand-700">
-              Forgot password?
+              {t("auth.forgot")}
             </Link>
           </div>
         )}
-        {error && <Alert>{error}</Alert>}
-        {message && <Alert tone="green">{message}</Alert>}
+        {error && (
+          <div role="alert">
+            <Alert>{error}</Alert>
+          </div>
+        )}
+        {message && (
+          <div role="status">
+            <Alert tone="green">{message}</Alert>
+          </div>
+        )}
         <Button size="lg" className="w-full" disabled={loading}>
-          {loading ? "Please wait…" : mode === "login" ? "Log in" : "Create account"}
+          {loading ? t("auth.wait") : mode === "login" ? t("nav.logIn") : t("auth.createAccount")}
         </Button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-neutral-500">
-        {mode === "login" ? "New here?" : "Already have an account?"}{" "}
+      <p className="mt-6 text-center text-sm text-neutral-600">
+        {mode === "login" ? t("auth.newHere") : t("auth.haveAccount")}{" "}
         <Link href={swapHref} className="font-semibold text-brand-700">
-          {mode === "login" ? "Sign up" : "Log in"}
+          {mode === "login" ? t("nav.signUp") : t("nav.logIn")}
         </Link>
       </p>
     </div>

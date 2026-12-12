@@ -38,7 +38,7 @@ export default async function BusinessLayout({ children }: { children: React.Rea
 
   return (
     <div className="flex min-h-screen flex-col bg-neutral-50 lg:flex-row">
-      <aside className="hidden overflow-y-auto border-r border-neutral-200 bg-white lg:sticky lg:top-0 lg:block lg:h-screen lg:w-60 lg:shrink-0 xl:w-64">
+      <aside className="hidden overflow-y-auto border-r border-neutral-200 bg-white shadow-[1px_0_0_rgba(56,40,59,0.02)] lg:sticky lg:top-0 lg:block lg:h-screen lg:w-60 lg:shrink-0 xl:w-64">
         <div className="p-4">
           <div className="flex items-center justify-between gap-2">
             <Logo href="/business/calendar" />
@@ -47,7 +47,13 @@ export default async function BusinessLayout({ children }: { children: React.Rea
               <ThemeToggle />
             </div>
           </div>
-          <p className="mt-4 truncate text-sm font-medium text-neutral-600">{business.name}</p>
+          <div className="mt-4 flex items-center gap-3 rounded-xl bg-neutral-50 p-2.5 ring-1 ring-neutral-200">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand-600 text-sm font-bold text-white">{business.name.slice(0, 1).toUpperCase()}</span>
+            <span className="min-w-0">
+              <span className="block truncate text-sm font-semibold text-neutral-950">{business.name}</span>
+              <span className="block truncate text-xs text-neutral-500">{business.city}</span>
+            </span>
+          </div>
         </div>
         <BusinessNav slug={business.slug} />
       </aside>

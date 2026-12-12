@@ -1,6 +1,7 @@
 "use client";
 
-import { Sparkles, X } from "lucide-react";
+import { ArrowRight, Sparkles, X } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 const DISMISS_KEY = "glamora-marquee-dismissed";
@@ -11,7 +12,17 @@ const DISMISS_KEY = "glamora-marquee-dismissed";
  * - With "reduce motion" enabled it becomes a static, wrapping list.
  * - Can be dismissed; stays hidden for the rest of the browser session.
  */
-export function AnnouncementMarquee({ messages }: { messages: string[] }) {
+export type MarqueeItem = { text: string; cta: string; href: string };
+
+export function AnnouncementMarquee({
+  items: messages,
+  label,
+  dismissLabel,
+}: {
+  items: MarqueeItem[];
+  label: string;
+  dismissLabel: string;
+}) {
   const [hidden, setHidden] = useState(false);
 
   useEffect(() => {
@@ -24,28 +35,45 @@ export function AnnouncementMarquee({ messages }: { messages: string[] }) {
 
   if (hidden || messages.length === 0) return null;
 
-  const items = (suffix: string) =>
+  const items = (suffix: string, interactive: boolean) =>
     messages.map((m, i) => (
-      <li key={`${suffix}${i}`} className="flex shrink-0 items-center gap-2 px-6">
+      <li
+        key={`${suffix}${i}`}
+        className="flex shrink-0 items-center gap-2 px-6"
+      >
         <Sparkles className="h-3.5 w-3.5 shrink-0 text-brand-200" aria-hidden />
-        <span>{m}</span>
+        <span>{m.text}</span>
+        <Link
+          href={m.href}
+          tabIndex={interactive ? undefined : -1}
+          className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 font-semibold underline-offset-2 transition-colors hover:bg-white hover:text-brand-800 focus-visible:bg-white focus-visible:text-brand-800"
+        >
+          {m.cta}
+          <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+        </Link>
       </li>
     ));
 
   return (
-    <section aria-label="Announcements" className="relative bg-brand-700 text-xs font-medium text-white sm:text-sm">
+    <section
+      aria-label={label}
+      className="relative bg-brand-700 text-xs font-medium text-white sm:text-sm"
+    >
       <div className="marquee group mx-auto flex min-h-9 items-center overflow-hidden pr-10">
         <ul className="marquee-track flex w-max shrink-0 items-center whitespace-nowrap py-2 group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused]">
-          {items("a")}
+          {items("a", true)}
         </ul>
         {/* Second copy makes the loop seamless; hidden from assistive tech and when motion is reduced. */}
-        <ul aria-hidden className="marquee-track marquee-copy flex w-max shrink-0 items-center whitespace-nowrap py-2 group-hover:[animation-play-state:paused]">
-          {items("b")}
+        <ul
+          aria-hidden
+          className="marquee-track marquee-copy flex w-max shrink-0 items-center whitespace-nowrap py-2 group-hover:[animation-play-state:paused]"
+        >
+          {items("b", false)}
         </ul>
       </div>
       <button
         type="button"
-        aria-label="Dismiss announcements"
+        aria-label={dismissLabel}
         onClick={() => {
           setHidden(true);
           try {

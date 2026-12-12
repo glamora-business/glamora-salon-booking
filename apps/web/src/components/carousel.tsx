@@ -7,7 +7,7 @@ import { useRef, type ReactNode } from "react";
  * Horizontal snap row (Fresha's venue lists). Swipe on touch; arrow buttons from `lg`.
  * Children should set their own width (e.g. `w-60 shrink-0`).
  */
-export function Carousel({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
+export function Carousel({ title, description, action, children }: { title: string; description?: string; action?: ReactNode; children: ReactNode }) {
   const track = useRef<HTMLDivElement>(null);
   const scroll = (dir: 1 | -1) => {
     const el = track.current;
@@ -18,7 +18,10 @@ export function Carousel({ title, action, children }: { title: string; action?: 
   return (
     <section>
       <div className="mb-4 flex items-center justify-between gap-4 sm:mb-5">
-        <h2 className="text-[1.375rem] font-bold tracking-tight xl:text-[1.75rem]">{title}</h2>
+        <div className="min-w-0">
+          <h2 className="text-2xl font-bold tracking-tight text-neutral-950 sm:text-3xl">{title}</h2>
+          {description && <p className="mt-2 max-w-2xl text-neutral-600">{description}</p>}
+        </div>
         <div className="flex items-center gap-2">
           {action}
           <div className="hidden gap-2 lg:flex">
@@ -27,7 +30,7 @@ export function Carousel({ title, action, children }: { title: string; action?: 
                 key={d}
                 type="button"
                 onClick={() => scroll(d)}
-                className="grid h-10 w-10 place-items-center rounded-full border border-neutral-200 bg-white hover:bg-neutral-50"
+                className="grid h-10 w-10 place-items-center rounded-full border border-neutral-200 bg-white transition-colors hover:border-brand-300 hover:text-brand-700"
                 aria-label={d === 1 ? "Next" : "Previous"}
               >
                 {d === 1 ? <ChevronRight className="h-5 w-5" /> : <ChevronLeft className="h-5 w-5" />}

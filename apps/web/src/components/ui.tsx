@@ -10,9 +10,9 @@ type Variant = "primary" | "secondary" | "ghost" | "danger" | "outline";
 type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-neutral-950 text-white hover:bg-neutral-800",
-  secondary: "bg-brand-600 text-white hover:bg-brand-700",
-  outline: "border border-neutral-300 bg-white text-neutral-900 hover:bg-neutral-50",
+  primary: "bg-brand-600 text-white shadow-sm shadow-brand-600/20 hover:bg-brand-700",
+  secondary: "bg-brand-900 text-white hover:bg-neutral-950",
+  outline: "border border-neutral-300 bg-white text-neutral-900 hover:border-neutral-400 hover:bg-neutral-50",
   ghost: "text-neutral-700 hover:bg-neutral-100",
   danger: "bg-red-600 text-white hover:bg-red-700",
 };
@@ -67,7 +67,7 @@ export function ButtonLink({
 }
 
 const field =
-  "w-full rounded-lg border border-neutral-300 bg-white px-3 text-base text-neutral-900 sm:text-sm placeholder:text-neutral-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100";
+  "w-full rounded-lg border border-neutral-300 bg-white px-3 transition-colors hover:border-neutral-400 text-base text-neutral-900 sm:text-sm placeholder:text-neutral-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100";
 
 export function Input({ className, ...props }: ComponentProps<"input">) {
   return <input className={cn(field, "h-10", className)} {...props} />;
@@ -102,13 +102,27 @@ const containers = {
   wide: "max-w-6xl xl:max-w-7xl 3xl:max-w-[96rem]",
 };
 
+/** Section heading used on marketing pages: small eyebrow, title and optional description. */
+export function SectionHeading({ eyebrow, title, description, action }: { eyebrow?: string; title: string; description?: string; action?: ReactNode }) {
+  return (
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-3 sm:mb-8">
+      <div className="min-w-0">
+        {eyebrow && <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-700">{eyebrow}</p>}
+        <h2 className="mt-1 text-2xl font-bold tracking-tight text-neutral-950 sm:text-3xl">{title}</h2>
+        {description && <p className="mt-2 max-w-2xl text-neutral-600">{description}</p>}
+      </div>
+      {action}
+    </div>
+  );
+}
+
 /** Centered page column with gutters that grow with the screen. */
 export function Container({ size = "default", className, ...props }: ComponentProps<"div"> & { size?: keyof typeof containers }) {
   return <div className={cn("mx-auto w-full px-4 sm:px-6 lg:px-8", containers[size], className)} {...props} />;
 }
 
 export function Card({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cn("rounded-2xl border border-neutral-200 bg-white", className)} {...props} />;
+  return <div className={cn("rounded-2xl border border-neutral-200 bg-white shadow-[0_1px_2px_rgba(56,40,59,0.04)]", className)} {...props} />;
 }
 
 export function Badge({ className, tone = "neutral", ...props }: ComponentProps<"span"> & { tone?: "neutral" | "green" | "amber" | "red" | "brand" }) {

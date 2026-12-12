@@ -3,19 +3,46 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* Inter for body copy, Noto Sans Devanagari as the Hindi fallback, Plus Jakarta Sans for headings. */
+  --font-sans: var(--font-inter), var(--font-deva), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-jakarta), var(--font-deva), ui-sans-serif, system-ui, sans-serif;
   --breakpoint-3xl: 120rem;
 }
 
 /* Not "inline" so the values stay CSS variables and can be swapped by the .dark theme below. */
 @theme {
-  --color-brand-50: #f5f3ff;
-  --color-brand-100: #ede9fe;
-  --color-brand-200: #ddd6fe;
-  --color-brand-500: #8b5cf6;
-  --color-brand-600: #7c3aed;
-  --color-brand-700: #6d28d9;
+  /*
+   * Glamora palette. brand-500 is the logo purple (#C65BCB); brand-600 is the button purple, darkened just
+   * enough for white text to pass WCAG AA (4.7:1). brand-900 is the deep plum used for dark surfaces.
+   */
+  --color-brand-50: #fbf4fb;
+  --color-brand-100: #f0e5ef;
+  --color-brand-200: #e6cbe8;
+  --color-brand-300: #dca6df;
+  --color-brand-400: #d182d6;
+  --color-brand-500: #c65bcb;
+  --color-brand-600: #b04ab5;
+  --color-brand-700: #8f3794;
+  --color-brand-800: #6b2a6f;
+  --color-brand-900: #38283b;
+
+  /* Warm neutrals: warm white, ivory, beige borders, charcoal text. */
+  --color-neutral-50: #faf8f6;
+  --color-neutral-100: #f6f0ec;
+  --color-neutral-200: #e7ddd5;
+  --color-neutral-300: #d6c7bc;
+  --color-neutral-400: #9a9099;
+  --color-neutral-500: #6f6571;
+  --color-neutral-600: #564d58;
+  --color-neutral-700: #403843;
+  --color-neutral-800: #302a33;
+  --color-neutral-900: #2b262d;
+  --color-neutral-950: #252126;
+
+  --color-beige: #e7d5c8;
+  --color-ivory: #f6f0ec;
+  --color-lavender: #f0e5ef;
+  --color-plum: #38283b;
 }
 
 :root {
@@ -28,7 +55,42 @@ body {
 }
 
 :root {
-  --page-bg: #ffffff;
+  --page-bg: #faf8f6;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-heading);
+  letter-spacing: -0.015em;
+}
+
+/* Visible keyboard focus everywhere, without showing a ring on mouse clicks. */
+:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--color-brand-200);
+  color: var(--color-neutral-950);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }
 
 /*
@@ -99,7 +161,7 @@ body {
 /* Brand and status text needs lighter shades on dark surfaces. */
 .dark .text-brand-600,
 .dark .text-brand-700 {
-  color: #c4b5fd;
+  color: #ecc3ef;
 }
 .dark .text-red-600,
 .dark .text-red-700,

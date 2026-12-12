@@ -1,8 +1,14 @@
-// Messages shown in the scrolling strip under the header. Edit this list to change the copy.
-export const announcements: string[] = [
-  "Free cancellation up to 4 hours before your appointment",
-  "Verified salons in Delhi, Mumbai, Bengaluru, Hyderabad, Pune, Chennai, Kolkata and Jaipur",
-  "Book instantly, 24/7. No phone calls needed",
-  "Bridal, spa, barber and nail studios on one app",
-  "Salon owner? List your salon free for 14 days",
+// Items shown in the scrolling strip under the header. Each item links somewhere useful.
+// `key` points at the copy in i18n/messages (ann.<key> and ann.<key>.cta); edit the text there.
+export type Announcement = { key: string; href: string };
+
+export const announcements: Announcement[] = [
+  { key: "cancel", href: "/search" },
+  { key: "cities", href: "/#cities" },
+  { key: "instant", href: "/search" },
+  { key: "bridal", href: "/search?q=bridal" },
+  { key: "hair", href: "/search?q=haircut" },
+  { key: "spa", href: "/search?q=massage" },
+  { key: "pay", href: "/search" },
+  { key: "owner", href: "/for-business" },
 ];
