@@ -29,6 +29,12 @@ export async function POST(request: NextRequest) {
   const pay = event.payload.payment?.entity;
   if ((event.event === "payment.captured" || event.event === "order.paid") && pay?.order_id) {
     const res = await db.rpc("mark_payment_paid", { p_order_id: pay.order_id, p_payment_id: pay.id, p_amount: pay.amount / 100 });
+    if (!res.error && res.data === "unknown") {
+      // Not a booking: it may be a featured-listing purchase.
+      const featured = await db.rpc("activate_featured_listing", { p_order_id: pay.order_id, p_payment_id: pay.id, p_amount: pay.amount / 100 });
+      if (featured.error) return NextResponse.json({ error: "Could not record payment" }, { status: 500 });
+      return NextResponse.json({ ok: true, result: featured.data });
+    }
     if (res.error) return NextResponse.json({ error: "Could not record payment" }, { status: 500 });
     const { data: appt } = await db.from("appointments").select("id").eq("razorpay_order_id", pay.order_id).maybeSingle();
     if (appt && res.data === "paid") await sendBookingEmails(appt.id).catch((e) => console.error("booking email failed", e));

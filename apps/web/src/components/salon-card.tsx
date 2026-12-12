@@ -21,7 +21,12 @@ export function SalonCard({ salon }: { salon: SalonSearchResult }) {
   return (
     <Link href={`/s/${salon.slug}`} className="group block">
       <div className="aspect-[4/3] overflow-hidden rounded-xl bg-neutral-100 sm:rounded-2xl">
-        <SalonCover name={salon.name} url={salon.cover_url} className="transition-transform duration-300 group-hover:scale-105" />
+        <div className="relative h-full w-full">
+          <SalonCover name={salon.name} url={salon.cover_url} className="transition-transform duration-300 group-hover:scale-105" />
+          {salon.is_sponsored && (
+            <span className="absolute left-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-neutral-700 shadow-sm">Sponsored</span>
+          )}
+        </div>
       </div>
       <div className="mt-2 min-w-0 sm:mt-3">
         <h3 className="line-clamp-1 text-sm font-semibold leading-tight sm:text-base">{salon.name}</h3>
