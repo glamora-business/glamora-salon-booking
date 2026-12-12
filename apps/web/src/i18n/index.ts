@@ -8,6 +8,8 @@ export const LOCALE_COOKIE = "glamora-locale";
 
 /** Name of each language in its own script, shown in the switcher. */
 export const LOCALE_NAMES: Record<Locale, string> = { en: "English", hi: "हिन्दी" };
+/** Short label for the compact header switcher. */
+export const LOCALE_SHORT: Record<Locale, string> = { en: "EN", hi: "हि" };
 /** Value for <html lang>. */
 export const HTML_LANG: Record<Locale, string> = { en: "en-IN", hi: "hi-IN" };
 

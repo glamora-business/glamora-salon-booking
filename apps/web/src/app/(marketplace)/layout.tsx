@@ -10,7 +10,7 @@ export default function MarketplaceLayout({ children }: { children: React.ReactN
       <SetupNotice />
       <SiteHeader />
       <AnnouncementMarquee messages={announcements} />
-      <main>{children}</main>
+      <main id="main">{children}</main>
       <SiteFooter />
     </>
   );
