@@ -7,7 +7,7 @@ import { cn } from "./ui";
 // The compact bar (search results page) switches to the pill from `sm`.
 const layouts = {
   hero: {
-    form: "flex-col gap-3 rounded-3xl p-4 ring-8 ring-brand-100/70 xl:flex-row xl:items-center xl:gap-0 xl:rounded-full xl:p-2 xl:ring-0",
+    form: "flex-col gap-3 rounded-3xl p-4 ring-8 ring-white/60 xl:flex-row xl:items-center xl:gap-0 xl:rounded-full xl:p-2 xl:ring-0",
     field: "rounded-xl border border-neutral-200 px-4 xl:rounded-none xl:border-0",
     divider: "hidden xl:block",
     button: "h-12 w-full xl:h-11 xl:w-auto",
@@ -24,7 +24,7 @@ export async function SearchBar({ query = "", city = "", compact = false }: { qu
   const l = layouts[compact ? "compact" : "hero"];
   const t = await getT();
   return (
-    <form action="/search" className={cn("flex w-full max-w-3xl border border-neutral-200 bg-white shadow-lg shadow-brand-900/5", l.form)}>
+    <form action="/search" className={cn("flex w-full max-w-3xl border border-neutral-200 bg-white shadow-xl shadow-brand-900/10", l.form)}>
       <label className={cn("flex flex-1 items-center gap-3", l.field)}>
         <Search className="h-5 w-5 shrink-0 text-neutral-500" />
         <input
@@ -50,7 +50,7 @@ export async function SearchBar({ query = "", city = "", compact = false }: { qu
           ))}
         </datalist>
       </label>
-      <button className={cn("shrink-0 rounded-full bg-neutral-950 px-6 text-sm font-semibold text-white hover:bg-neutral-800", l.button)}>
+      <button className={cn("shrink-0 rounded-full bg-brand-600 px-7 text-sm font-semibold text-white transition-colors hover:bg-brand-700", l.button)}>
         {t("search.button")}
       </button>
     </form>

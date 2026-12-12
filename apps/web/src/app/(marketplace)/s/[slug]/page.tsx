@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/json-ld";
 import { SalonCover } from "@/components/salon-card";
 import { ButtonLink, Card, Stars } from "@/components/ui";
+import { getT } from "@/i18n/server";
 import { absoluteUrl, citySlug } from "@/lib/seo";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { SectionTabs } from "./section-tabs";
@@ -36,27 +37,28 @@ export default async function SalonPage({ params }: Props) {
   const salon = await load(slug);
   if (!salon) notFound();
   const { business: b, services, categories, staff, hours, reviews, rating } = salon;
+  const t = await getT();
 
   // Opening hours = earliest start / latest end across the team, per weekday.
   const opening = WEEKDAYS.map((day, i) => {
     const rows = hours.filter((h) => h.weekday === i);
-    if (!rows.length) return { day, text: "Closed" };
+    if (!rows.length) return { day, text: t("salon.closed"), closed: true };
     const start = rows.map((r) => r.start_time).sort()[0];
     const end = rows.map((r) => r.end_time).sort().at(-1)!;
-    return { day, text: `${formatClock(start)} – ${formatClock(end)}` };
+    return { day, text: `${formatClock(start)} – ${formatClock(end)}`, closed: false };
   });
 
   const grouped = [
     ...categories.map((c) => ({ name: c.name, items: services.filter((s) => s.category_id === c.id && s.online_booking) })),
-    { name: "Other", items: services.filter((s) => !s.category_id && s.online_booking) },
+    { name: t("salon.other"), items: services.filter((s) => !s.category_id && s.online_booking) },
   ].filter((g) => g.items.length);
   const bookable = grouped.flatMap((g) => g.items);
   const fromPrice = bookable.length ? Math.min(...bookable.map((s) => s.price)) : null;
   const tabs = [
-    { id: "services", label: "Services" },
-    ...(staff.length ? [{ id: "team", label: "Team" }] : []),
-    { id: "reviews", label: "Reviews" },
-    { id: "about", label: "About" },
+    { id: "services", label: t("salon.services") },
+    ...(staff.length ? [{ id: "team", label: t("salon.team") }] : []),
+    { id: "reviews", label: t("salon.reviews") },
+    { id: "about", label: t("salon.about") },
   ];
 
   const jsonLd: Record<string, unknown> = {
@@ -95,7 +97,7 @@ export default async function SalonPage({ params }: Props) {
       {/* Phones: full-bleed photo first, then the name (Fresha's order). */}
       <div className="flex flex-col">
       <div className="mb-3 hidden truncate text-sm text-neutral-500 sm:mb-4 sm:block">
-        <Link href="/">Home</Link> · <Link href={`/salons/${citySlug(b.city)}`}>{b.city}</Link> · {b.name}
+        <Link href="/" className="hover:text-brand-700">{t("nav.home")}</Link> · <Link href={`/salons/${citySlug(b.city)}`} className="hover:text-brand-700">{b.city}</Link> · {b.name}
       </div>
       <h1 className="mt-4 text-[1.75rem] font-bold leading-tight tracking-tight sm:mt-0 sm:text-3xl lg:text-4xl">{b.name}</h1>
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
@@ -104,7 +106,7 @@ export default async function SalonPage({ params }: Props) {
             <strong>{rating.toFixed(1)}</strong> <Stars rating={rating} /> <span className="text-neutral-500">({reviews.length})</span>
           </span>
         ) : (
-          <span className="text-neutral-500">New on the platform</span>
+          <span className="text-neutral-500">{t("salon.new")}</span>
         )}
         <span className="text-neutral-300">•</span>
         <span className="text-neutral-600">{b.category}</span>
@@ -112,7 +114,7 @@ export default async function SalonPage({ params }: Props) {
         <span className="text-neutral-600">{[b.address, b.area, b.city].filter(Boolean).join(", ")}</span>
       </div>
 
-      <div className="order-first -mx-4 aspect-[7/5] overflow-hidden bg-neutral-100 sm:order-none sm:mx-0 sm:mt-6 sm:aspect-[2/1] sm:rounded-3xl lg:aspect-[21/9]">
+      <div className="order-first -mx-4 aspect-[7/5] overflow-hidden bg-neutral-100 sm:order-none sm:mx-0 sm:mt-6 sm:aspect-[2/1] sm:rounded-3xl sm:shadow-lg sm:ring-1 sm:ring-black/5 lg:aspect-[21/9]">
         <SalonCover name={b.name} url={b.cover_url} />
       </div>
       </div>
@@ -122,12 +124,12 @@ export default async function SalonPage({ params }: Props) {
       <div className="mt-6 grid gap-10 sm:mt-10 lg:grid-cols-[1fr_340px] xl:grid-cols-[1fr_380px]">
         <div className="min-w-0 space-y-10 sm:space-y-12">
           <section id="services" className="scroll-mt-36">
-            <h2 className="mb-4 text-xl font-bold sm:text-2xl">Services</h2>
-            {grouped.length === 0 && <p className="text-neutral-500">This venue hasn’t added services yet.</p>}
+            <h2 className="mb-4 text-xl font-bold sm:text-2xl">{t("salon.services")}</h2>
+            {grouped.length === 0 && <p className="text-neutral-500">{t("salon.noServices")}</p>}
             {grouped.length > 1 && (
               <div className="no-scrollbar -mx-4 mb-5 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
                 {grouped.map((g, i) => (
-                  <a key={g.name} href={`#cat-${i}`} className="shrink-0 rounded-full border border-neutral-200 px-4 py-2 text-sm font-medium hover:border-neutral-400">
+                  <a key={g.name} href={`#cat-${i}`} className="shrink-0 rounded-full border border-neutral-200 bg-white px-4 py-2 text-sm font-medium transition-colors hover:border-brand-300 hover:text-brand-700">
                     {g.name}
                   </a>
                 ))}
@@ -137,9 +139,9 @@ export default async function SalonPage({ params }: Props) {
               {grouped.map((g, i) => (
                 <div key={g.name} id={`cat-${i}`} className="scroll-mt-36">
                   <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-neutral-500">{g.name}</h3>
-                  <div className="divide-y divide-neutral-200 rounded-2xl border border-neutral-200">
+                  <div className="divide-y divide-neutral-200 overflow-hidden rounded-2xl border border-neutral-200 bg-white">
                     {g.items.map((s) => (
-                      <div key={s.id} className="flex items-center justify-between gap-3 p-4 sm:gap-4">
+                      <div key={s.id} className="flex items-center justify-between gap-3 p-4 transition-colors hover:bg-neutral-50 sm:gap-4">
                         <div className="min-w-0 flex-1">
                           <p className="font-semibold">{s.name}</p>
                           <p className="text-sm text-neutral-500">{formatDuration(s.duration_min)}</p>
@@ -147,7 +149,7 @@ export default async function SalonPage({ params }: Props) {
                           <p className="mt-1 text-sm font-semibold">{formatINR(s.price)}</p>
                         </div>
                         <ButtonLink href={`/s/${b.slug}/book?service=${s.id}`} variant="outline" size="sm" className="shrink-0">
-                          Book
+                          {t("salon.book")}
                         </ButtonLink>
                       </div>
                     ))}
@@ -159,7 +161,7 @@ export default async function SalonPage({ params }: Props) {
 
           {staff.length > 0 && (
             <section id="team" className="scroll-mt-36">
-              <h2 className="mb-4 text-xl font-bold sm:text-2xl">Team</h2>
+              <h2 className="mb-4 text-xl font-bold sm:text-2xl">{t("salon.team")}</h2>
               <div className="no-scrollbar scroll-snap-x -mx-4 flex scroll-px-4 gap-4 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:gap-6 sm:px-0">
                 {staff.map((m) => (
                   <div key={m.id} className="w-24 shrink-0 text-center">
@@ -175,16 +177,16 @@ export default async function SalonPage({ params }: Props) {
           )}
 
           <section id="reviews" className="scroll-mt-36">
-            <h2 className="mb-4 text-xl font-bold sm:text-2xl">Reviews</h2>
+            <h2 className="mb-4 text-xl font-bold sm:text-2xl">{t("salon.reviews")}</h2>
             {reviews.length === 0 ? (
-              <p className="text-neutral-500">No reviews yet.</p>
+              <p className="text-neutral-500">{t("salon.noReviews")}</p>
             ) : (
               <div className="grid gap-4 sm:grid-cols-2">
                 {reviews.map((r) => (
                   <Card key={r.id} className="p-4">
                     <Stars rating={r.rating} />
                     {r.comment && <p className="mt-2 text-sm">{r.comment}</p>}
-                    <p className="mt-2 text-xs text-neutral-500">Verified customer · {formatDate(r.created_at, { day: "numeric", month: "short", year: "numeric" })}</p>
+                    <p className="mt-2 text-xs text-neutral-500">{t("salon.verified")} · {formatDate(r.created_at, { day: "numeric", month: "short", year: "numeric" })}</p>
                   </Card>
                 ))}
               </div>
@@ -192,7 +194,7 @@ export default async function SalonPage({ params }: Props) {
           </section>
 
           <section id="about" className="scroll-mt-36">
-            <h2 className="mb-4 text-xl font-bold sm:text-2xl">About</h2>
+            <h2 className="mb-4 text-xl font-bold sm:text-2xl">{t("salon.about")}</h2>
             {b.description ? (
               <p className="whitespace-pre-line text-neutral-700">{b.description}</p>
             ) : (
@@ -212,7 +214,7 @@ export default async function SalonPage({ params }: Props) {
             {/* Wrapper carries `hidden`: the button's own inline-flex would override it. */}
             <div className="mt-5 hidden lg:block">
               <ButtonLink href={`/s/${b.slug}/book`} size="lg" className="w-full">
-                Book now
+                {t("salon.bookNow")}
               </ButtonLink>
             </div>
             <div className="mt-6 space-y-3 text-sm">
@@ -228,12 +230,12 @@ export default async function SalonPage({ params }: Props) {
               )}
             </div>
             <div className="mt-6 border-t border-neutral-200 pt-4">
-              <p className="mb-2 text-sm font-semibold">Opening times</p>
+              <p className="mb-2 text-sm font-semibold">{t("salon.hours")}</p>
               <dl className="space-y-1 text-sm">
                 {opening.map((o) => (
                   <div key={o.day} className="flex justify-between">
                     <dt className="text-neutral-600">{o.day}</dt>
-                    <dd className={o.text === "Closed" ? "text-neutral-400" : ""}>{o.text}</dd>
+                    <dd className={o.closed ? "text-neutral-400" : ""}>{o.text}</dd>
                   </div>
                 ))}
               </dl>
@@ -244,7 +246,7 @@ export default async function SalonPage({ params }: Props) {
               rel="noreferrer"
               href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([b.name, b.address, b.area, b.city].filter(Boolean).join(", "))}`}
             >
-              Get directions →
+              {t("salon.directions")} →
             </a>
           </Card>
         </aside>
@@ -254,11 +256,11 @@ export default async function SalonPage({ params }: Props) {
       <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-neutral-200 bg-white/95 px-4 pt-3 backdrop-blur lg:hidden">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-4">
           <div className="min-w-0 text-sm">
-            <p className="truncate font-semibold">{bookable.length} services available</p>
-            {fromPrice != null && <p className="text-neutral-500">from {formatINR(fromPrice)}</p>}
+            <p className="truncate font-semibold">{t("salon.servicesAvailable", { n: bookable.length })}</p>
+            {fromPrice != null && <p className="text-neutral-500">{t("salon.from", { price: formatINR(fromPrice) })}</p>}
           </div>
           <ButtonLink href={`/s/${b.slug}/book`} size="lg" className="shrink-0">
-            Book now
+            {t("salon.bookNow")}
           </ButtonLink>
         </div>
       </div>

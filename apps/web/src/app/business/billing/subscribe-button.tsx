@@ -61,7 +61,7 @@ export function SubscribeButton() {
   if (done) return <Alert tone="green">You’re subscribed — thank you! 🎉</Alert>;
   return (
     <div className="space-y-3">
-      <Button size="lg" variant="secondary" onClick={subscribe} disabled={loading}>
+      <Button size="lg" variant="primary" onClick={subscribe} disabled={loading}>
         {loading ? "Opening checkout…" : "Subscribe with Razorpay"}
       </Button>
       {error && <Alert>{error}</Alert>}

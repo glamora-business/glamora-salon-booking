@@ -18,6 +18,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { SalonCover } from "@/components/salon-card";
+import { useI18n } from "@/i18n/provider";
 import { Alert, Button, Card, cn, Input, Textarea } from "@/components/ui";
 import type { PaymentSession } from "@/lib/payment-types";
 import { openCheckout } from "@/lib/razorpay-checkout";
@@ -38,6 +39,7 @@ export function BookingFlow(props: {
 }) {
   const { business, services, categories, staff, staffServices, payment, isLoggedIn, initial } = props;
   const router = useRouter();
+  const { t } = useI18n();
   const today = istDateString();
 
   const [serviceId, setServiceId] = useState<string | null>(initial.service ?? null);
@@ -118,7 +120,7 @@ export function BookingFlow(props: {
   // Estimate only: the server recomputes the amount from the stored price and the salon's settings.
   const dueNow = payment ? (payment.mode === "full" ? total : Math.round(total * payment.depositPercent) / 100) : 0;
   const payOnline = dueNow >= 1;
-  const actionLabel = payOnline ? `Pay ${formatINR(dueNow)} & confirm` : "Confirm booking";
+  const actionLabel = payOnline ? t("book.payConfirm", { amount: formatINR(dueNow) }) : t("book.confirm");
 
   function runCheckout(session: PaymentSession) {
     openCheckout(session, {
@@ -177,31 +179,35 @@ export function BookingFlow(props: {
 
   const back: Record<Step, Step | null> = { service: null, staff: "service", time: "staff", confirm: "time" };
   const titles: Record<Step, string> = {
-    service: "Select a service",
-    staff: "Select a professional",
-    time: "Select a time",
-    confirm: "Review and confirm",
+    service: t("book.step.service"),
+    staff: t("book.step.staff"),
+    time: t("book.step.time"),
+    confirm: t("book.step.confirm"),
   };
+  const stepNumber = ["service", "staff", "time", "confirm"].indexOf(step) + 1;
 
   return (
     <div className={cn("mx-auto grid max-w-6xl gap-8 px-4 py-6 sm:px-6 sm:py-8 lg:grid-cols-[1fr_360px] lg:px-8 lg:pb-8", service && "pb-28")}>
       <div className="min-w-0">
         <div className="mb-5 flex items-center gap-3 sm:mb-6">
           {back[step] ? (
-            <button onClick={() => setStep(back[step]!)} className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-neutral-200 hover:bg-neutral-50" aria-label="Back">
+            <button onClick={() => setStep(back[step]!)} className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-neutral-200 hover:bg-neutral-50" aria-label={t("book.back")}>
               <ArrowLeft className="h-5 w-5" />
             </button>
           ) : (
-            <Link href={`/s/${business.slug}`} className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-neutral-200 hover:bg-neutral-50" aria-label="Back to salon">
+            <Link href={`/s/${business.slug}`} className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-neutral-200 hover:bg-neutral-50" aria-label={t("book.backToSalon")}>
               <ArrowLeft className="h-5 w-5" />
             </Link>
           )}
           <div className="min-w-0">
-            <p className="text-xs font-medium text-neutral-500">
-              Step {["service", "staff", "time", "confirm"].indexOf(step) + 1} of 4
-            </p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-brand-700">{t("book.stepOf", { n: stepNumber, total: 4 })}</p>
             <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{titles[step]}</h1>
           </div>
+        </div>
+        <div className="mb-6 flex gap-1.5" role="progressbar" aria-valuemin={1} aria-valuemax={4} aria-valuenow={stepNumber} aria-label={titles[step]}>
+          {[1, 2, 3, 4].map((n) => (
+            <span key={n} className={cn("h-1.5 flex-1 rounded-full transition-colors", n <= stepNumber ? "bg-brand-600" : "bg-neutral-200")} />
+          ))}
         </div>
 
         {step === "service" && (
@@ -220,7 +226,7 @@ export function BookingFlow(props: {
                         setStep("staff");
                       }}
                       className={cn(
-                        "flex w-full items-center justify-between gap-3 rounded-2xl border p-4 text-left transition hover:border-neutral-400",
+                        "flex w-full items-center justify-between gap-3 rounded-2xl border bg-white p-4 text-left transition hover:border-brand-300 hover:shadow-sm",
                         s.id === serviceId ? "border-brand-600 ring-2 ring-brand-100" : "border-neutral-200",
                       )}
                     >
@@ -229,7 +235,7 @@ export function BookingFlow(props: {
                         <p className="text-sm text-neutral-500">{formatDuration(s.duration_min)}</p>
                         <p className="mt-1 text-sm font-semibold">{formatINR(s.price)}</p>
                       </div>
-                      <span className="shrink-0 rounded-full border border-neutral-300 px-3 py-1.5 text-sm font-medium">Select</span>
+                      <span className="shrink-0 rounded-full border border-brand-200 bg-brand-50 px-3.5 py-1.5 text-sm font-semibold text-brand-700">{t("book.select")}</span>
                     </button>
                   ))}
                 </div>
@@ -241,8 +247,8 @@ export function BookingFlow(props: {
         {step === "staff" && (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
             <StaffTile
-              label="Any professional"
-              sub="for maximum availability"
+              label={t("book.anyPro")}
+              sub={t("book.anyProSub")}
               icon={<Users className="h-7 w-7" />}
               selected={staffId === null}
               onClick={() => {
@@ -277,7 +283,7 @@ export function BookingFlow(props: {
                   onClick={() => setDate(d)}
                   className={cn(
                     "flex w-16 shrink-0 flex-col items-center rounded-2xl border py-3 text-sm",
-                    d === date ? "border-neutral-950 bg-neutral-950 text-white" : "border-neutral-200 hover:border-neutral-400",
+                    d === date ? "border-brand-600 bg-brand-600 text-white shadow-md shadow-brand-600/20" : "border-neutral-200 bg-white hover:border-brand-300",
                   )}
                 >
                   <span className="text-xs opacity-70">{formatDay(d, { weekday: "short" })}</span>
@@ -288,13 +294,17 @@ export function BookingFlow(props: {
             </div>
             <div className="mt-6">
               {loadingSlots ? (
-                <p className="text-neutral-500">Checking availability…</p>
+                <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-4 xl:grid-cols-5" role="status" aria-label={t("book.checking")}>
+                  {Array.from({ length: 10 }).map((_, i) => (
+                    <div key={i} className="h-11 animate-pulse rounded-xl bg-neutral-200/70" />
+                  ))}
+                </div>
               ) : uniqueSlots.length === 0 ? (
                 <Card className="p-8 text-center">
-                  <p className="font-semibold">No availability on {formatDay(date, { weekday: "long", day: "numeric", month: "long" })}</p>
-                  <p className="mt-1 text-sm text-neutral-500">Try another date{staffId ? " or any professional" : ""}.</p>
+                  <p className="font-semibold">{t("book.noSlots", { date: formatDay(date, { weekday: "long", day: "numeric", month: "long" }) })}</p>
+                  <p className="mt-1 text-sm text-neutral-500">{staffId ? t("book.tryOtherPro") : t("book.tryOtherDate")}</p>
                   <Button variant="outline" className="mt-4" onClick={() => setDate(addDays(date, 1))}>
-                    Next day
+                    {t("book.nextDay")}
                   </Button>
                 </Card>
               ) : (
@@ -306,7 +316,7 @@ export function BookingFlow(props: {
                         setSlot(s);
                         setStep("confirm");
                       }}
-                      className="rounded-xl border border-neutral-200 py-3 text-sm font-semibold hover:border-neutral-950"
+                      className="rounded-xl border border-neutral-200 bg-white py-3 text-sm font-semibold transition-colors hover:border-brand-600 hover:bg-brand-50 hover:text-brand-700"
                     >
                       {formatTime(s.slot_start)}
                     </button>
@@ -322,38 +332,39 @@ export function BookingFlow(props: {
             {isLoggedIn && (
               <div>
                 <label htmlFor="promo" className="mb-1.5 block text-sm font-medium">
-                  Promo code
+                  {t("book.promo")}
                 </label>
                 <div className="flex gap-2">
                   <Input
                     id="promo"
                     value={promoInput}
                     onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
-                    placeholder="Enter code"
+                    placeholder={t("book.promoPlaceholder")}
                     maxLength={20}
                     autoComplete="off"
                     className="uppercase"
                   />
                   <Button type="button" variant="outline" onClick={applyPromo} disabled={!promoInput.trim()}>
-                    Apply
+                    {t("book.apply")}
                   </Button>
                 </div>
                 {promoError && <p className="mt-1.5 text-sm text-red-600" role="alert">{promoError}</p>}
                 {promo && (
                   <p className="mt-1.5 text-sm font-medium text-emerald-700" role="status">
-                    {promo.code ? `Code ${promo.code} applied` : "Offer applied"}: you save {formatINR(promo.discount)}
+                    {promo.code ? t("book.codeApplied", { code: promo.code }) : t("book.offerApplied")}: {t("book.youSave", { amount: formatINR(promo.discount) })}
                   </p>
                 )}
               </div>
             )}
-            <Textarea placeholder="Notes for the salon (optional)" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={500} />
+            <Textarea placeholder={t("book.notes")} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={500} />
             <p className="text-sm text-neutral-500">
               {payOnline
                 ? payment?.mode === "full"
-                  ? `You pay ${formatINR(dueNow)} now to confirm. `
-                  : `You pay a ${payment?.depositPercent}% deposit (${formatINR(dueNow)}) now and ${formatINR(total - dueNow)} at the venue. `
-                : "Pay at the venue. "}
-              Free cancellation up to 2 hours before your appointment{payOnline ? ", with your online payment refunded" : ""}.{payOnline ? " The slot is held for 15 minutes while you pay." : ""}
+                  ? t("book.payFull", { amount: formatINR(dueNow) })
+                  : t("book.payDeposit", { percent: payment?.depositPercent ?? 0, amount: formatINR(dueNow), rest: formatINR(total - dueNow) })
+                : t("book.payAtVenue")}{" "}
+              {payOnline ? t("book.cancelPolicyRefund") : t("book.cancelPolicy")}
+              {payOnline ? ` ${t("book.holdNote")}` : ""}
             </p>
             {error && <Alert>{error}</Alert>}
           </div>
@@ -378,30 +389,30 @@ export function BookingFlow(props: {
                   <p className="font-semibold">{service.name}</p>
                   <p className="text-neutral-500">
                     {formatDuration(service.duration_min)}
-                    {chosenStaff && ` with ${chosenStaff.name}`}
+                    {chosenStaff && ` ${t("book.with", { name: chosenStaff.name })}`}
                   </p>
                 </div>
                 <p className="font-semibold">{formatINR(service.price)}</p>
               </div>
             ) : (
-              <p className="text-neutral-500">No service selected</p>
+              <p className="text-neutral-500">{t("book.noService")}</p>
             )}
             {slot && <p className="text-neutral-700">{formatDateTime(slot.slot_start)}</p>}
             {discount > 0 && (
               <div className="flex justify-between text-emerald-700">
-                <span>Discount</span>
+                <span>{t("book.discount")}</span>
                 <span>-{formatINR(discount)}</span>
               </div>
             )}
             <div className="flex justify-between border-t border-neutral-200 pt-3 font-bold">
-              <span>Total</span>
+              <span>{t("book.total")}</span>
               <span>{service ? formatINR(total) : "—"}</span>
             </div>
           </div>
           {step === "confirm" && (
             <div className="hidden p-4 pt-0 lg:block">
               <Button size="lg" className="w-full" onClick={onConfirm} disabled={pending}>
-                {pending ? "Booking…" : isLoggedIn ? actionLabel : "Log in to confirm"}
+                {pending ? t("book.booking") : isLoggedIn ? actionLabel : t("book.loginToConfirm")}
               </Button>
             </div>
           )}
@@ -419,12 +430,12 @@ export function BookingFlow(props: {
             </div>
             {step === "confirm" ? (
               <Button size="lg" className="shrink-0" onClick={onConfirm} disabled={pending}>
-                {pending ? "Booking…" : isLoggedIn ? (payOnline ? `Pay ${formatINR(dueNow)}` : "Confirm") : "Log in to confirm"}
+                {pending ? t("book.booking") : isLoggedIn ? (payOnline ? t("book.pay", { amount: formatINR(dueNow) }) : t("book.confirmShort")) : t("book.loginToConfirm")}
               </Button>
             ) : (
               slot && (
                 <Button size="lg" variant="outline" className="shrink-0" onClick={() => setStep("confirm")}>
-                  Continue
+                  {t("book.continue")}
                 </Button>
               )
             )}
@@ -454,7 +465,7 @@ function StaffTile({
     <button
       onClick={onClick}
       className={cn(
-        "relative flex min-w-0 flex-col items-center rounded-2xl border p-4 text-center hover:border-neutral-400 sm:p-5",
+        "relative flex min-w-0 flex-col items-center rounded-2xl border bg-white p-4 text-center transition hover:border-brand-300 hover:shadow-sm sm:p-5",
         selected ? "border-brand-600 ring-2 ring-brand-100" : "border-neutral-200",
       )}
     >

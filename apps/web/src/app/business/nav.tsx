@@ -33,8 +33,8 @@ export function BusinessNav({ slug }: { slug: string }) {
           key={href}
           href={href}
           className={cn(
-            "flex items-center gap-3 rounded-lg px-3 py-3 text-base font-medium lg:py-2 lg:text-sm",
-            path.startsWith(href) ? "bg-brand-50 text-brand-700" : "text-neutral-700 hover:bg-neutral-100",
+            "flex items-center gap-3 rounded-lg px-3 py-3 text-base font-medium transition-colors lg:py-2 lg:text-sm",
+            path.startsWith(href) ? "bg-brand-50 text-brand-700 ring-1 ring-brand-100" : "text-neutral-700 hover:bg-neutral-100",
           )}
         >
           <Icon className="h-5 w-5 lg:h-4 lg:w-4" /> {label}
