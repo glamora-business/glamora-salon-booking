@@ -6,17 +6,27 @@ import Link from "next/link";
 export const salonGrid =
   "grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-6 sm:gap-y-10 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5";
 
-export function SalonCover({ name, url, className = "" }: { name: string; url: string | null; className?: string }) {
+/** Stock photo that matches the salon's category. Only used when the salon has not uploaded its own cover. */
+export function categoryPhoto(category?: string | null) {
+  const c = (category ?? "").toLowerCase();
+  if (c.includes("barber")) return "/images/services/barbershop.webp";
+  if (c.includes("nail")) return "/images/services/nail.webp";
+  if (c.includes("spa") || c.includes("massage")) return "/images/services/massage.webp";
+  if (c.includes("bridal")) return "/images/services/bridal.webp";
+  if (c.includes("makeup")) return "/images/services/bridal.webp";
+  if (c.includes("skin") || c.includes("facial")) return "/images/services/facial.webp";
+  if (c.includes("hair")) return "/images/services/haircut.webp";
+  return "/images/home/interior.webp";
+}
+
+export function SalonCover({ name, url, category, className = "" }: { name: string; url: string | null; category?: string | null; className?: string }) {
   if (url) {
     // Real salon photos come from Supabase Storage, so a plain <img> avoids needing remotePatterns per project.
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={url} alt={name} className={`h-full w-full object-cover ${className}`} loading="lazy" decoding="async" />;
   }
-  return (
-    <div className={`grid h-full w-full place-items-center bg-gradient-to-br from-brand-100 via-lavender to-beige ${className}`} role="img" aria-label={name}>
-      <span className="font-heading text-4xl font-extrabold text-brand-700/40">{name.slice(0, 2).toUpperCase()}</span>
-    </div>
-  );
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={categoryPhoto(category)} alt={name} className={`h-full w-full object-cover ${className}`} loading="lazy" decoding="async" />;
 }
 
 export function SalonCard({ salon }: { salon: SalonSearchResult }) {
@@ -24,7 +34,7 @@ export function SalonCard({ salon }: { salon: SalonSearchResult }) {
   return (
     <Link href={`/s/${salon.slug}`} className="group block rounded-2xl focus-visible:outline-offset-4">
       <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-neutral-100 ring-1 ring-black/5 transition-shadow group-hover:shadow-lg">
-        <SalonCover name={salon.name} url={salon.cover_url} className="transition-transform duration-500 group-hover:scale-105" />
+        <SalonCover name={salon.name} url={salon.cover_url} category={salon.category} className="transition-transform duration-500 group-hover:scale-105" />
         {salon.is_sponsored && (
           <span className="absolute left-2.5 top-2.5 rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-semibold text-neutral-700 shadow-sm">Sponsored</span>
         )}

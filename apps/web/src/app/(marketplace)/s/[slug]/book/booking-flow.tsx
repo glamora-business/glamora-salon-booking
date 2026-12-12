@@ -204,11 +204,28 @@ export function BookingFlow(props: {
             <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{titles[step]}</h1>
           </div>
         </div>
-        <div className="mb-6 flex gap-1.5" role="progressbar" aria-valuemin={1} aria-valuemax={4} aria-valuenow={stepNumber} aria-label={titles[step]}>
-          {[1, 2, 3, 4].map((n) => (
-            <span key={n} className={cn("h-1.5 flex-1 rounded-full transition-colors", n <= stepNumber ? "bg-brand-600" : "bg-neutral-200")} />
-          ))}
-        </div>
+        <ol className="mb-7 flex items-start" aria-label={titles[step]}>
+          {(["service", "staff", "time", "confirm"] as const).map((s, i) => {
+            const n = i + 1;
+            const done = n < stepNumber;
+            const current = n === stepNumber;
+            return (
+              <li key={s} aria-current={current ? "step" : undefined} className="relative flex flex-1 flex-col items-center text-center">
+                {i > 0 && <span className={cn("absolute right-1/2 top-4 h-0.5 w-full -translate-y-1/2", n <= stepNumber ? "bg-brand-600" : "bg-neutral-200")} aria-hidden />}
+                <span
+                  className={cn(
+                    "relative z-10 grid h-8 w-8 place-items-center rounded-full text-sm font-bold transition-colors",
+                    done || current ? "bg-brand-600 text-white" : "border-2 border-neutral-200 bg-white text-neutral-400",
+                    current && "ring-4 ring-brand-100",
+                  )}
+                >
+                  {done ? <Check className="h-4 w-4" aria-hidden /> : n}
+                </span>
+                <span className={cn("mt-2 text-xs font-semibold sm:text-sm", current ? "text-brand-700" : done ? "text-neutral-800" : "text-neutral-400")}>{t(`book.short.${s}`)}</span>
+              </li>
+            );
+          })}
+        </ol>
 
         {step === "service" && (
           <div className="space-y-8">

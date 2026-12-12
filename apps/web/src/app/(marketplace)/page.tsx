@@ -1,5 +1,5 @@
 import { searchSalons } from "@app/db";
-import { CalendarCheck, Check, Eye, Search, ShieldCheck, Sparkles, Zap } from "lucide-react";
+import { CalendarCheck, Check, Eye, ShieldCheck, Sparkles, Star, Zap } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Carousel } from "@/components/carousel";
@@ -38,11 +38,20 @@ export default async function HomePage() {
   return (
     <>
       {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-ivory via-neutral-50 to-lavender">
-        <Container size="wide" className="grid items-center gap-10 pb-12 pt-10 sm:pb-16 sm:pt-14 lg:grid-cols-[1.15fr_1fr] lg:gap-12 lg:pb-20 lg:pt-16 xl:pt-20">
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#fbf1f8] via-lavender to-[#f6dcf0]">
+        <div className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-brand-200/50 blur-3xl" aria-hidden />
+        <div className="pointer-events-none absolute -right-20 bottom-0 h-80 w-80 rounded-full bg-[#f4c9ea]/60 blur-3xl" aria-hidden />
+        <Container size="wide" className="relative grid items-center gap-10 pb-12 pt-10 sm:pb-16 sm:pt-14 lg:grid-cols-[1.1fr_1fr] lg:gap-12 lg:pb-20 lg:pt-16 xl:pt-20">
           <div className="min-w-0">
+            {/* One sentence per line, with the last one (the brand line) in purple. */}
             <h1 className="max-w-2xl text-[2.25rem] font-extrabold leading-[1.1] tracking-tight text-neutral-950 sm:text-5xl xl:text-6xl">
-              {t("home.title")}
+              {t("home.title")
+                .split(/(?<=[.।])\s+/)
+                .map((line, i, all) => (
+                  <span key={i} className={`block ${i === all.length - 1 ? "text-brand-600" : ""}`}>
+                    {line}
+                  </span>
+                ))}
             </h1>
             <p className="mt-4 max-w-xl text-base text-neutral-600 sm:text-lg">{t("home.subtitle")}</p>
             <div className="mt-7 w-full max-w-2xl sm:mt-8">
@@ -73,21 +82,27 @@ export default async function HomePage() {
           </div>
 
           <div className="relative hidden lg:block">
-            <div className="relative aspect-[4/4.4] overflow-hidden rounded-[1.75rem] shadow-2xl shadow-brand-900/15 ring-1 ring-black/5">
+            <div className="relative aspect-[4/4.6] overflow-hidden rounded-[2rem] shadow-2xl shadow-brand-900/20 ring-1 ring-white/60">
               <Image
                 src="/images/home/hero.webp"
                 alt={t("home.services.alt", { service: t("category.Haircut") })}
                 fill
                 priority
                 sizes="(min-width: 1280px) 40vw, 45vw"
-                className="object-cover"
+                className="object-cover object-top"
               />
             </div>
-            <div className="absolute -bottom-4 -left-4 hidden rounded-2xl bg-white p-4 shadow-xl ring-1 ring-black/5 xl:flex xl:items-center xl:gap-3" aria-hidden>
-              <span className="grid h-10 w-10 place-items-center rounded-full bg-brand-100 text-brand-700">
-                <Search className="h-5 w-5" />
+            <div className="absolute -left-6 top-14 hidden items-center gap-3 rounded-2xl bg-white p-3.5 pr-5 shadow-xl ring-1 ring-black/5 xl:flex" aria-hidden>
+              <span className="grid h-10 w-10 place-items-center rounded-full bg-amber-100 text-amber-600">
+                <Star className="h-5 w-5 fill-current" />
               </span>
-              <span className="text-sm font-semibold text-neutral-900">{t("home.services.text")}</span>
+              <span className="text-sm font-semibold text-neutral-900">{t("home.feature1.title")}</span>
+            </div>
+            <div className="absolute -bottom-5 -left-4 hidden items-center gap-3 rounded-2xl bg-white p-3.5 pr-5 shadow-xl ring-1 ring-black/5 xl:flex" aria-hidden>
+              <span className="grid h-10 w-10 place-items-center rounded-full bg-brand-100 text-brand-700">
+                <CalendarCheck className="h-5 w-5" />
+              </span>
+              <span className="text-sm font-semibold text-neutral-900">{t("home.feature2.title")}</span>
             </div>
           </div>
         </Container>
@@ -96,7 +111,7 @@ export default async function HomePage() {
       {/* Popular services */}
       <Container size="wide" className="py-12 sm:py-16">
         <SectionHeading eyebrow={t("home.services.eyebrow")} title={t("home.services.title")} description={t("home.services.text")} />
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-4 sm:gap-x-4 xl:grid-cols-8">
           {services.map((s) => (
             <ServiceTile
               key={s.label}
@@ -140,7 +155,7 @@ export default async function HomePage() {
       {/* Browse by city */}
       <Container size="wide" className="py-12 sm:py-16">
         <SectionHeading title={t("home.browseByCity")} description={t("home.cities.text")} />
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
           {site.cities.map((c, i) => (
             <CityCard key={c} city={c} index={i} label={t("home.salonsIn", { city: c })} cta={t("home.cities.cta")} />
           ))}

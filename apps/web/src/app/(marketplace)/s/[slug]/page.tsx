@@ -115,7 +115,7 @@ export default async function SalonPage({ params }: Props) {
       </div>
 
       <div className="order-first -mx-4 aspect-[7/5] overflow-hidden bg-neutral-100 sm:order-none sm:mx-0 sm:mt-6 sm:aspect-[2/1] sm:rounded-3xl sm:shadow-lg sm:ring-1 sm:ring-black/5 lg:aspect-[21/9]">
-        <SalonCover name={b.name} url={b.cover_url} />
+        <SalonCover name={b.name} url={b.cover_url} category={b.category} />
       </div>
       </div>
 

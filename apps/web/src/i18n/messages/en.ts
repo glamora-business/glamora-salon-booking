@@ -47,6 +47,10 @@ export const en = {
   "auth.checkEmail": "Check your email to confirm your account, then continue.",
 
   // Booking flow
+  "book.short.service": "Service",
+  "book.short.staff": "Professional",
+  "book.short.time": "Date & time",
+  "book.short.confirm": "Confirm",
   "book.step.service": "Select a service",
   "book.step.staff": "Select a professional",
   "book.step.time": "Select a time",

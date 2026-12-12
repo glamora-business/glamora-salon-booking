@@ -45,6 +45,10 @@ export const hi: Record<MessageKey, string> = {
   "auth.checkEmail": "अपना अकाउंट कन्फ़र्म करने के लिए ईमेल देखें, फिर आगे बढ़ें।",
 
   // Booking flow
+  "book.short.service": "सर्विस",
+  "book.short.staff": "प्रोफ़ेशनल",
+  "book.short.time": "तारीख़ व समय",
+  "book.short.confirm": "कन्फ़र्म",
   "book.step.service": "सर्विस चुनें",
   "book.step.staff": "प्रोफ़ेशनल चुनें",
   "book.step.time": "समय चुनें",

@@ -21,7 +21,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
         <div className="flex flex-1 items-center justify-center px-5 pb-16 sm:px-6">{children}</div>
       </div>
       <div className="relative hidden lg:block">
-        <Image src="/images/home/hero.webp" alt="" fill priority sizes="50vw" className="object-cover" />
+        <Image src="/images/home/auth.webp" alt="" fill priority sizes="50vw" className="object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-brand-900/85 via-brand-900/25 to-transparent" aria-hidden />
         <div className="absolute inset-x-0 bottom-0 p-10 text-white xl:p-14">
           <p className="max-w-md font-heading text-3xl font-bold leading-tight xl:text-4xl">{t("home.title")}</p>
