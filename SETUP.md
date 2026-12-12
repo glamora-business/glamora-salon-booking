@@ -46,7 +46,10 @@ Reset local data any time: `npx supabase db reset`
    npx supabase db push
    ```
    (Don't run `seed.sql` on production. It creates demo accounts.)
-3. **Project Settings → API**: copy `Project URL`, `anon public` key and `service_role` key. You'll paste them into Vercel in step 3.
+3. **Project Settings → API Keys**: copy the `Project URL`, the **anon** key and the **service_role** key (open the **Legacy anon, service_role API keys** tab). You'll paste them into Vercel in step 3.
+   - The anon key (or the newer `sb_publishable_...` key) is public and goes into `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+   - The service_role key (or a newer `sb_secret_...` key) is **secret** and goes only into `SUPABASE_SERVICE_ROLE_KEY`.
+   - Never paste a secret key into a `NEXT_PUBLIC_` variable. It would be shipped to every visitor's browser, and Supabase answers browser requests made with a secret key with `401`. If that happens, create a new secret key, delete the leaked one, and redeploy.
 4. **Authentication → URL Configuration**:
    - Site URL: `https://YOUR-DOMAIN` (use the Vercel URL until you have a domain)
    - Redirect URLs: add `http://localhost:3000/**`, `https://YOUR-DOMAIN/**`, `https://*.vercel.app/**`
@@ -80,6 +83,9 @@ Test: on your deployed site, click **Continue with Google**.
    - Framework: Next.js
 3. **Environment Variables**: add everything from `apps/web/.env.example` with real values.
    `NEXT_PUBLIC_SITE_URL` = your Vercel/domain URL. `CRON_SECRET` = any long random string.
+   - In the Vercel form, choose **Config** for `NEXT_PUBLIC_*` variables (they are public by design) and **Secret** for everything else. A saved Secret cannot be switched to Config later; remove it and add it again.
+   - Add each variable to **Production** (and **Preview** if you use preview deployments).
+   - Environment variables are read at build time. After adding or changing any of them, **redeploy with "Use existing Build Cache" unchecked**.
 4. Deploy. The daily reminder job (`vercel.json`) runs at 9:00 am IST automatically.
 5. **Settings → Domains**: add your domain and follow the DNS instructions.
 

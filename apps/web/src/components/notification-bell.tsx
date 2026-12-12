@@ -4,6 +4,7 @@ import { Bell, CheckCheck } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { ErrorBoundary } from "./error-boundary";
 import { cn } from "./ui";
 
 type Notification = {
@@ -31,7 +32,15 @@ function timeAgo(iso: string) {
  * Rows are created by database triggers; this component only reads them and marks them as read (RLS enforced).
  * Updates arrive through Supabase Realtime, and the list is refetched when the tab regains focus as a fallback.
  */
-export function NotificationBell({ userId, className }: { userId: string; className?: string }) {
+export function NotificationBell(props: { userId: string; className?: string }) {
+  return (
+    <ErrorBoundary>
+      <NotificationBellInner {...props} />
+    </ErrorBoundary>
+  );
+}
+
+function NotificationBellInner({ userId, className }: { userId: string; className?: string }) {
   const supabase = useMemo(() => createClient(), []);
   // The bell can be mounted twice on one page (desktop and mobile nav). Supabase returns the same channel for the
   // same name, and adding callbacks to an already subscribed channel throws, so each instance needs its own name.
