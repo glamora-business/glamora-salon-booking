@@ -29,10 +29,10 @@ export default async function HomePage() {
   const salons = isSupabaseConfigured() ? await searchSalons(await createClient(), { limit: 8 }).catch(() => []) : [];
 
   const features = [
-    { icon: ShieldCheck, title: t("home.feature1.title"), text: t("home.feature1.text") },
-    { icon: CalendarCheck, title: t("home.feature2.title"), text: t("home.feature2.text") },
-    { icon: Sparkles, title: t("home.feature3.title"), text: t("home.feature3.text") },
-    { icon: Eye, title: t("home.feature4.title"), text: t("home.feature4.text") },
+    { icon: ShieldCheck, img: "/images/why/trusted.webp", title: t("home.feature1.title"), text: t("home.feature1.text") },
+    { icon: CalendarCheck, img: "/images/why/booking.webp", title: t("home.feature2.title"), text: t("home.feature2.text") },
+    { icon: Sparkles, img: "/images/why/manage.webp", title: t("home.feature3.title"), text: t("home.feature3.text") },
+    { icon: Eye, img: "/images/why/clear.webp", title: t("home.feature4.title"), text: t("home.feature4.text") },
   ];
 
   return (
@@ -89,7 +89,7 @@ export default async function HomePage() {
                 fill
                 priority
                 sizes="(min-width: 1280px) 40vw, 45vw"
-                className="object-cover object-top"
+                className="object-cover object-[50%_30%]"
               />
             </div>
             <div className="absolute -left-6 top-14 hidden items-center gap-3 rounded-2xl bg-white p-3.5 pr-5 shadow-xl ring-1 ring-black/5 xl:flex" aria-hidden>
@@ -167,13 +167,18 @@ export default async function HomePage() {
         <Container size="wide">
           <SectionHeading eyebrow={t("home.why.eyebrow")} title={t("home.why.title")} />
           <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
-            {features.map(({ icon: Icon, title, text }) => (
-              <div key={title} className="rounded-2xl bg-neutral-50 p-5 ring-1 ring-neutral-200/70 sm:p-6">
-                <span className="grid h-11 w-11 place-items-center rounded-xl bg-brand-100 text-brand-700">
-                  <Icon className="h-5 w-5" aria-hidden />
-                </span>
-                <h3 className="mt-4 text-base font-semibold text-neutral-950">{title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-neutral-600">{text}</p>
+            {features.map(({ icon: Icon, img, title, text }) => (
+              <div key={title} className="overflow-hidden rounded-2xl bg-neutral-50 ring-1 ring-neutral-200/70">
+                <div className="relative aspect-[3/2] w-full">
+                  <Image src={img} alt="" fill sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 92vw" className="object-cover" />
+                  <span className="absolute bottom-3 left-3 grid h-10 w-10 place-items-center rounded-xl bg-white text-brand-700 shadow-md">
+                    <Icon className="h-5 w-5" aria-hidden />
+                  </span>
+                </div>
+                <div className="p-5">
+                  <h3 className="text-base font-semibold text-neutral-950">{title}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-neutral-600">{text}</p>
+                </div>
               </div>
             ))}
           </div>

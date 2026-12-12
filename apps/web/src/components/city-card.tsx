@@ -10,6 +10,10 @@ const photos: Record<string, string> = {
   Mumbai: "/images/cities/mumbai.webp",
   Kolkata: "/images/cities/kolkata.webp",
   Jaipur: "/images/cities/jaipur.webp",
+  Bengaluru: "/images/cities/bengaluru.webp",
+  Hyderabad: "/images/cities/hyderabad.webp",
+  Pune: "/images/cities/pune.webp",
+  Chennai: "/images/cities/chennai.webp",
 };
 
 /** City shortcut that opens the existing search filtered by city. */
