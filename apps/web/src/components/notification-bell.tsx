@@ -2,7 +2,7 @@
 
 import { Bell, CheckCheck } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "./ui";
 
@@ -33,6 +33,9 @@ function timeAgo(iso: string) {
  */
 export function NotificationBell({ userId, className }: { userId: string; className?: string }) {
   const supabase = useMemo(() => createClient(), []);
+  // The bell can be mounted twice on one page (desktop and mobile nav). Supabase returns the same channel for the
+  // same name, and adding callbacks to an already subscribed channel throws, so each instance needs its own name.
+  const instanceId = useId();
   const [items, setItems] = useState<Notification[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [open, setOpen] = useState(false);
@@ -58,7 +61,7 @@ export function NotificationBell({ userId, className }: { userId: string; classN
   useEffect(() => {
     load();
     const channel = supabase
-      .channel(`notifications:${userId}`)
+      .channel(`notifications:${userId}:${instanceId}`)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` }, () => load())
       .subscribe();
     const onFocus = () => load();
@@ -67,7 +70,7 @@ export function NotificationBell({ userId, className }: { userId: string; classN
       window.removeEventListener("focus", onFocus);
       supabase.removeChannel(channel);
     };
-  }, [supabase, userId, load]);
+  }, [supabase, userId, instanceId, load]);
 
   useEffect(() => {
     if (!open) return;
