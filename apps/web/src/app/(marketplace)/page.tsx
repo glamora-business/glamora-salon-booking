@@ -1,5 +1,6 @@
+import { fillGuideText, GUIDE_TOPICS, type GuideTopic } from "@app/core";
 import { searchSalons } from "@app/db";
-import { CalendarCheck, Check, Eye, ShieldCheck, Sparkles, Star, Zap } from "lucide-react";
+import { CalendarCheck, Check, ChevronDown, Eye, Search, ShieldCheck, Sparkles, Star, Zap } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Carousel } from "@/components/carousel";
@@ -9,7 +10,8 @@ import { SearchBar } from "@/components/search-bar";
 import { ServiceTile } from "@/components/service-tile";
 import { ButtonLink, Container, SectionHeading } from "@/components/ui";
 import { site } from "@/config/site";
-import { getT } from "@/i18n/server";
+import { JsonLd } from "@/components/json-ld";
+import { getLocale, getT } from "@/i18n/server";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 
 // `label` is the search term (kept in English so it matches service names); `image` lives in public/images/services.
@@ -24,8 +26,31 @@ const services = [
   { label: "Hair colour", image: "hair-colour" },
 ];
 
+const TIP_IDS = ["oily-skin", "dry-skin", "hair-fall", "frizzy-hair", "bridal", "sun-tan"];
+const FAQ_IDS = ["how-to-book", "cancel", "payment", "reschedule", "receipt", "password"];
+const byId = (ids: string[]) => ids.map((id) => GUIDE_TOPICS.find((x) => x.id === id)).filter((x): x is GuideTopic => !!x);
+
 export default async function HomePage() {
   const t = await getT();
+  const locale = await getLocale();
+  const vars = { priceInr: site.plan.priceInr, trialDays: site.plan.trialDays, supportEmail: site.supportEmail };
+  const fill = (x: string) => fillGuideText(x, vars);
+  const tips = byId(TIP_IDS);
+  const faqs = byId(FAQ_IDS);
+  const steps = [
+    { icon: Search, title: t("home.how.s1.title"), text: t("home.how.s1.text") },
+    { icon: CalendarCheck, title: t("home.how.s2.title"), text: t("home.how.s2.text") },
+    { icon: Sparkles, title: t("home.how.s3.title"), text: t("home.how.s3.text") },
+  ];
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((f) => ({
+      "@type": "Question",
+      name: f.q[locale],
+      acceptedAnswer: { "@type": "Answer", text: fill(f.a[locale]).replace(/\n/g, " ") },
+    })),
+  };
   const salons = isSupabaseConfigured() ? await searchSalons(await createClient(), { limit: 8 }).catch(() => []) : [];
 
   const features = [
@@ -162,6 +187,50 @@ export default async function HomePage() {
         </div>
       </Container>
 
+      {/* How it works */}
+      <section className="py-12 sm:py-16">
+        <Container size="wide">
+          <SectionHeading eyebrow={t("home.how.eyebrow")} title={t("home.how.title")} />
+          <ol className="grid gap-4 sm:grid-cols-3 sm:gap-5">
+            {steps.map(({ icon: Icon, title, text }, i) => (
+              <li key={title} className="relative rounded-2xl bg-white p-6 ring-1 ring-neutral-200/70">
+                <span className="absolute right-5 top-4 text-5xl font-bold text-brand-100" aria-hidden>
+                  {i + 1}
+                </span>
+                <span className="grid h-11 w-11 place-items-center rounded-xl bg-brand-50 text-brand-700">
+                  <Icon className="h-5 w-5" aria-hidden />
+                </span>
+                <h3 className="mt-4 text-base font-semibold text-neutral-950">{title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-neutral-600">{text}</p>
+              </li>
+            ))}
+          </ol>
+        </Container>
+      </section>
+
+      {/* Beauty tips */}
+      <section className="bg-ivory/60 py-12 sm:py-16">
+        <Container size="wide">
+          <SectionHeading eyebrow={t("home.tips.eyebrow")} title={t("home.tips.title")} description={t("home.tips.text")} />
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {tips.map((tip) => (
+              <article key={tip.id} className="flex flex-col rounded-2xl bg-white p-6 ring-1 ring-neutral-200/70">
+                <h3 className="text-base font-semibold text-neutral-950">{tip.q[locale]}</h3>
+                <p className="mt-2 flex-1 whitespace-pre-line text-sm leading-relaxed text-neutral-600">
+                  {fill(tip.a[locale]).split("\n").slice(0, 3).join("\n")}
+                </p>
+                {tip.cta && (
+                  <Link href={tip.cta.href} className="mt-4 text-sm font-semibold text-brand-700 hover:underline">
+                    {tip.cta.label[locale]} →
+                  </Link>
+                )}
+              </article>
+            ))}
+          </div>
+          <p className="mt-6 text-center text-sm text-neutral-500">{t("home.tips.more")}</p>
+        </Container>
+      </section>
+
       {/* Why Glamora */}
       <section className="border-y border-neutral-200 bg-white py-12 sm:py-16">
         <Container size="wide">
@@ -180,6 +249,25 @@ export default async function HomePage() {
                   <p className="mt-1.5 text-sm leading-relaxed text-neutral-600">{text}</p>
                 </div>
               </div>
+            ))}
+          </div>
+        </Container>
+      </section>
+
+      {/* FAQ */}
+      <section className="py-12 sm:py-16">
+        <JsonLd data={faqJsonLd} />
+        <Container size="narrow">
+          <SectionHeading eyebrow={t("home.faq.eyebrow")} title={t("home.faq.title")} />
+          <div className="space-y-3">
+            {faqs.map((f) => (
+              <details key={f.id} className="group rounded-2xl bg-white ring-1 ring-neutral-200/70 open:shadow-sm">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl px-5 py-4 text-left font-semibold text-neutral-950 [&::-webkit-details-marker]:hidden">
+                  {f.q[locale]}
+                  <ChevronDown className="h-5 w-5 shrink-0 text-neutral-500 transition-transform group-open:rotate-180" aria-hidden />
+                </summary>
+                <p className="whitespace-pre-line px-5 pb-5 text-sm leading-relaxed text-neutral-600">{fill(f.a[locale])}</p>
+              </details>
             ))}
           </div>
         </Container>
