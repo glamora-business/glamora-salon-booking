@@ -129,7 +129,7 @@ export const GUIDE_TOPICS: GuideTopic[] = [
     id: "medical",
     group: "care",
     advice: true,
-    keywords: ["pain", "hurt", "hurts", "injury", "swelling", "swollen", "rash", "allergy", "infection", "bleeding", "burn", "fever", "dard", "chot", "sujan", "allergy", "दर्द", "चोट", "सूजन", "एलर्जी", "इन्फेक्शन", "जलन"],
+    keywords: ["pain", "hurt", "hurts", "injury", "swelling", "swollen", "rash", "allergy", "infection", "bleeding", "burn", "fever", "dard", "chot", "sujan", "jalan", "kharish", "lal ho", "reaction", "दर्द", "चोट", "सूजन", "एलर्जी", "इन्फेक्शन", "जलन"],
     q: find("Pain, injury or allergy", "दर्द, चोट या एलर्जी"),
     a: find(
       "I can't help with medical problems like pain, injury, swelling, rashes or allergies. Please see a doctor.\nIf a salon product or treatment caused a reaction, stop using it, tell the salon, and get medical advice.",
