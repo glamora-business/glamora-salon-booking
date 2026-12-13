@@ -27,6 +27,8 @@ export function BeautyGuide({ vars }: { vars: GuideVars }) {
   const [query, setQuery] = useState("");
   const [topic, setTopic] = useState<GuideTopic | null>(null);
   const [suggestions, setSuggestions] = useState<GuideTopic[] | null>(null);
+  const [ai, setAi] = useState<{ question: string; text: string } | null>(null);
+  const [loading, setLoading] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -50,23 +52,43 @@ export function BeautyGuide({ vars }: { vars: GuideVars }) {
 
   const fill = (s: string) => fillGuideText(s, vars);
 
-  function ask(e: React.FormEvent) {
+  async function ask(e: React.FormEvent) {
     e.preventDefault();
     bodyRef.current?.scrollTo({ top: 0 });
-    const { topics, confident } = findGuideTopics(query);
-    if (topics.length === 0) {
-      setTopic(null);
-      setSuggestions([]);
-    } else if (confident) {
+    const question = query.trim();
+    if (!question || loading) return;
+    setAi(null);
+    const { topics, confident } = findGuideTopics(question);
+    // A clear match in the reviewed answers is instant and costs nothing.
+    if (confident) {
       setTopic(topics[0]);
       setSuggestions(null);
-    } else {
-      setTopic(null);
-      setSuggestions(topics);
+      return;
     }
+    setTopic(null);
+    setSuggestions(null);
+    setLoading(true);
+    try {
+      const res = await fetch("/api/guide", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: question }),
+      });
+      const data = (await res.json()) as { reply?: string };
+      if (res.ok && data.reply) {
+        setAi({ question, text: data.reply });
+        return;
+      }
+    } catch {
+      // Network or server problem: fall through to the reviewed answers.
+    } finally {
+      setLoading(false);
+    }
+    setSuggestions(topics);
   }
 
   function reset() {
+    setAi(null);
     setTopic(null);
     setSuggestions(null);
     setQuery("");
@@ -122,7 +144,24 @@ export function BeautyGuide({ vars }: { vars: GuideVars }) {
           </div>
 
           <div ref={bodyRef} className="flex-1 overflow-y-auto p-4" aria-live="polite">
-            {topic ? (
+            {loading ? (
+              <p className="text-sm text-neutral-600" role="status">
+                {t("guide.thinking")}
+              </p>
+            ) : ai ? (
+              <div>
+                <button
+                  type="button"
+                  onClick={reset}
+                  className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-brand-700 hover:underline"
+                >
+                  <ArrowLeft className="h-4 w-4" aria-hidden /> {t("guide.back")}
+                </button>
+                <p className="rounded-2xl rounded-br-sm bg-brand-50 px-3 py-2 text-sm text-neutral-800">{ai.question}</p>
+                <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-neutral-700">{ai.text}</p>
+                <p className="mt-4 text-xs text-neutral-500">{t("guide.aiNote")}</p>
+              </div>
+            ) : topic ? (
               <div>
                 <button
                   type="button"
@@ -202,7 +241,8 @@ export function BeautyGuide({ vars }: { vars: GuideVars }) {
             />
             <button
               type="submit"
-              className="rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+              disabled={loading}
+              className="rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
             >
               {t("guide.send")}
             </button>
