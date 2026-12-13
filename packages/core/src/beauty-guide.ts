@@ -69,7 +69,7 @@ export const GUIDE_TOPICS: GuideTopic[] = [
     id: "hair-fall",
     group: "care",
     advice: true,
-    keywords: ["hair fall", "hairfall", "hair loss", "falling hair", "baal jhad", "baal girna", "balo ka girna", "बाल झड़", "बाल गिर", "झड़ते"],
+    keywords: ["hair fall", "hairfall", "hair loss", "falling hair", "baal jhad", "baal jhar", "baal gir", "jhad", "jhar", "jhadna", "jhadte", "jhadne", "girte baal", "baal girna", "balo ka girna", "बाल झड़", "बाल गिर", "झड़ते"],
     q: find("Hair fall", "बाल झड़ना"),
     a: find(
       "• Oil gently 1–2 times a week and shampoo regularly.\n• Avoid tight hairstyles and too much heat styling.\n• Eat enough protein, iron and greens.\n• Use a wide-tooth comb on wet hair.\n• Sudden or heavy hair fall: see a doctor.",
@@ -227,6 +227,19 @@ export function normalizeQuery(input: string): string {
     .trim();
 }
 
+/** True when a and b differ by at most one insertion, deletion or substitution. */
+function withinOneEdit(a: string, b: string): boolean {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  if (i === a.length || i === b.length) return true;
+  if (a.length === b.length) {
+    if (a.slice(i + 1) === b.slice(i + 1)) return true;
+    return a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2);
+  }
+  return a.length > b.length ? a.slice(i + 1) === b.slice(i) : a.slice(i) === b.slice(i + 1);
+}
+
 function score(query: string, tokens: string[], topic: GuideTopic): number {
   let s = 0;
   for (const kw of topic.keywords) {
@@ -236,6 +249,8 @@ function score(query: string, tokens: string[], topic: GuideTopic): number {
       if (query.includes(k)) s += 3 + k.length / 10;
     } else if (tokens.includes(k)) {
       s += 3 + k.length / 10;
+    } else if (k.length >= 5 && /^[a-z]+$/.test(k) && tokens.some((t) => t.length >= 5 && withinOneEdit(t, k))) {
+      s += 2.5;
     } else if (k.length >= 4 && tokens.some((t) => t.length >= 4 && (t.startsWith(k) || k.startsWith(t)))) {
       s += 1.5;
     } else if (!/^[\x00-\x7f]+$/.test(k) && query.includes(k)) {
