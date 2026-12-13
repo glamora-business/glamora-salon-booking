@@ -35,26 +35,44 @@ export function allowRequest(ip: string): boolean {
 export async function askGemini(question: string): Promise<string | null> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return null;
-  try {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: buildGuidePrompt({ priceInr: site.plan.priceInr, trialDays: site.plan.trialDays, supportEmail: site.supportEmail }) }] },
-        contents: [{ role: "user", parts: [{ text: question }] }],
-        generationConfig: { temperature: 0.3, maxOutputTokens: 800 },
-      }),
-      signal: AbortSignal.timeout(9000),
-    });
-    if (!res.ok) {
-      console.error("guide ai: gemini returned", res.status);
+  const body = JSON.stringify({
+    systemInstruction: { parts: [{ text: buildGuidePrompt({ priceInr: site.plan.priceInr, trialDays: site.plan.trialDays, supportEmail: site.supportEmail }) }] },
+    contents: [{ role: "user", parts: [{ text: question }] }],
+    // Generous output budget: some Gemini models spend part of it on internal reasoning.
+    generationConfig: { temperature: 0.3, maxOutputTokens: 2048 },
+  });
+  // One quick retry for rate limits and temporary overload.
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        body,
+        signal: AbortSignal.timeout(8000),
+      });
+      if (res.status === 429 || res.status >= 500) {
+        console.error("guide ai: gemini returned", res.status, "attempt", attempt + 1);
+        if (attempt === 0) {
+          await new Promise((r) => setTimeout(r, 1200));
+          continue;
+        }
+        return null;
+      }
+      if (!res.ok) {
+        console.error("guide ai: gemini returned", res.status, (await res.text()).slice(0, 300));
+        return null;
+      }
+      const data = (await res.json()) as {
+        candidates?: { finishReason?: string; content?: { parts?: { text?: string }[] } }[];
+        promptFeedback?: { blockReason?: string };
+      };
+      const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("").trim();
+      if (!text) console.error("guide ai: empty reply", data.candidates?.[0]?.finishReason, data.promptFeedback?.blockReason);
+      return text ? cleanGuideReply(text) : null;
+    } catch (e) {
+      console.error("guide ai failed", (e as Error).message);
       return null;
     }
-    const data = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
-    const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("").trim();
-    return text ? cleanGuideReply(text) : null;
-  } catch (e) {
-    console.error("guide ai failed", (e as Error).message);
-    return null;
   }
+  return null;
 }
