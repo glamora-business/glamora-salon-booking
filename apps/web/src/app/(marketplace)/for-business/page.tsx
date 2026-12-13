@@ -1,7 +1,8 @@
 import { formatINR } from "@app/core";
-import { BarChart3, Bell, CalendarDays, Check, Globe, Smartphone, Users } from "lucide-react";
+import { BarChart3, Bell, CalendarDays, Check, Download, Globe, HandCoins, MessageCircle, ShieldCheck, Smartphone, Trash2, Users } from "lucide-react";
 import { ButtonLink, Card } from "@/components/ui";
-import { site } from "@/config/site";
+import { site, whatsappLink } from "@/config/site";
+import { CallbackForm } from "./callback-form";
 
 export const metadata = { title: "Salon software for business", description: `Online booking, calendar and client management for salons, spas and barbershops. Try ${site.name} free.` };
 
@@ -42,6 +43,14 @@ export default function ForBusinessPage() {
               See pricing
             </ButtonLink>
           </div>
+          <a
+            href={whatsappLink(`Hi, I own a salon and want to know more about ${site.name}.`)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-emerald-700 hover:underline"
+          >
+            <MessageCircle className="h-4 w-4" aria-hidden /> Questions? WhatsApp us on {site.whatsapp.display}
+          </a>
         </div>
       </section>
 
@@ -55,6 +64,27 @@ export default function ForBusinessPage() {
               <p className="mt-1 text-sm text-neutral-600">{text}</p>
             </Card>
           ))}
+        </div>
+      </section>
+
+      <section className="bg-white py-14 sm:py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <p className="text-sm font-semibold uppercase tracking-wider text-brand-700">Your data, your business</p>
+          <h2 className="mt-2 max-w-xl text-2xl font-bold tracking-tight sm:text-3xl">Records you can stand behind.</h2>
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { icon: HandCoins, title: "No commission", text: "One flat monthly price. You keep 100% of what your clients pay." },
+              { icon: Download, title: "Take your data with you", text: "Download your clients and appointments as a spreadsheet any time from Settings." },
+              { icon: ShieldCheck, title: "We do not sell your data", text: "Your client list is yours. We never sell personal data, and we show no ads." },
+              { icon: Trash2, title: "Delete on request", text: `Want out? Email ${site.supportEmail} and we will delete your account and data.` },
+            ].map(({ icon: Icon, title, text }) => (
+              <Card key={title} className="p-5 sm:p-6">
+                <Icon className="h-6 w-6 text-brand-600" aria-hidden />
+                <h3 className="mt-4 font-semibold">{title}</h3>
+                <p className="mt-1 text-sm text-neutral-600">{text}</p>
+              </Card>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -80,6 +110,22 @@ export default function ForBusinessPage() {
               Start free trial
             </ButtonLink>
           </Card>
+        </div>
+      </section>
+
+      <section id="callback" className="scroll-mt-16 bg-brand-50">
+        <div className="mx-auto max-w-2xl px-4 py-14 sm:px-6 sm:py-20">
+          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Want us to set it up with you?</h2>
+          <p className="mt-2 text-neutral-600">Leave your details and we will call or WhatsApp you, and help you add your services and team.</p>
+          <Card className="mt-8 p-5 sm:p-8">
+            <CallbackForm cities={site.cities} />
+          </Card>
+          <p className="mt-4 text-center text-sm text-neutral-600">
+            Prefer to chat?{" "}
+            <a href={whatsappLink(`Hi, I own a salon and want to know more about ${site.name}.`)} target="_blank" rel="noopener noreferrer" className="font-semibold text-emerald-700 hover:underline">
+              WhatsApp {site.whatsapp.display}
+            </a>
+          </p>
         </div>
       </section>
 

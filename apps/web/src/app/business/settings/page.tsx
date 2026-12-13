@@ -1,4 +1,4 @@
-import { Card, PageHeader } from "@/components/ui";
+import { ButtonLink, Card, PageHeader } from "@/components/ui";
 import { site } from "@/config/site";
 import { requireBusiness } from "@/lib/auth";
 import { BusinessForm } from "./business-form";
@@ -26,6 +26,18 @@ export default async function SettingsPage() {
         <h2 className="mb-1 font-semibold">Tax and invoices</h2>
         <p className="mb-4 text-sm text-neutral-500">Used for the receipts and GST invoices your clients can download.</p>
         <TaxForm defaults={{ legal_name: business.legal_name, gstin: business.gstin, gst_rate: business.gst_rate }} />
+      </Card>
+      <Card className="p-6">
+        <h2 className="mb-1 font-semibold">Export your data</h2>
+        <p className="mb-4 text-sm text-neutral-500">Your data is yours. Download it as a spreadsheet (CSV) any time. To delete your account and data, email {site.supportEmail}.</p>
+        <div className="flex flex-wrap gap-3">
+          <ButtonLink href="/business/export?type=clients" prefetch={false} variant="outline" size="sm">
+            Download clients
+          </ButtonLink>
+          <ButtonLink href="/business/export?type=appointments" prefetch={false} variant="outline" size="sm">
+            Download appointments
+          </ButtonLink>
+        </div>
       </Card>
       <Card className="p-6">
         <h2 className="mb-4 font-semibold">Details</h2>
