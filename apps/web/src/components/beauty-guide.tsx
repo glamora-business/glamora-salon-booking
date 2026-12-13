@@ -1,0 +1,211 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import {
+  fillGuideText,
+  findGuideTopics,
+  GUIDE_TOPICS,
+  type GuideGroup,
+  type GuideTopic,
+  type GuideVars,
+} from "@app/core";
+import { MessageCircleQuestion, X, ArrowLeft } from "lucide-react";
+import { useI18n } from "@/i18n/provider";
+
+const GROUPS: GuideGroup[] = ["care", "app", "business"];
+
+/**
+ * Beauty Guide: a small help widget with curated answers. No AI and nothing is
+ * sent or stored; matching runs in the browser against reviewed content.
+ */
+export function BeautyGuide({ vars }: { vars: GuideVars }) {
+  const { t, locale } = useI18n();
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [topic, setTopic] = useState<GuideTopic | null>(null);
+  const [suggestions, setSuggestions] = useState<GuideTopic[] | null>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const launcherRef = useRef<HTMLButtonElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    inputRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        launcherRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  // The salon and booking pages have a fixed bottom action bar on mobile.
+  if (pathname.startsWith("/s/")) return null;
+
+  const fill = (s: string) => fillGuideText(s, vars);
+
+  function ask(e: React.FormEvent) {
+    e.preventDefault();
+    const { topics, confident } = findGuideTopics(query);
+    if (topics.length === 0) {
+      setTopic(null);
+      setSuggestions([]);
+    } else if (confident) {
+      setTopic(topics[0]);
+      setSuggestions(null);
+    } else {
+      setTopic(null);
+      setSuggestions(topics);
+    }
+  }
+
+  function reset() {
+    setTopic(null);
+    setSuggestions(null);
+    setQuery("");
+  }
+
+  function pick(next: GuideTopic) {
+    setTopic(next);
+    setSuggestions(null);
+  }
+
+  const chip =
+    "rounded-full border border-neutral-200 bg-white px-3 py-1.5 text-left text-sm text-neutral-800 transition hover:border-brand-400 hover:bg-brand-50";
+
+  return (
+    <>
+      {!open && (
+        <button
+          ref={launcherRef}
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-haspopup="dialog"
+          className="fixed bottom-4 right-4 z-40 inline-flex items-center gap-2 rounded-full bg-brand-600 px-4 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+        >
+          <MessageCircleQuestion className="h-5 w-5" aria-hidden />
+          {t("guide.open")}
+        </button>
+      )}
+
+      {open && (
+        <div
+          ref={panelRef}
+          role="dialog"
+          aria-label={t("guide.title")}
+          className="fixed inset-x-3 bottom-3 z-50 flex max-h-[80vh] flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl sm:inset-x-auto sm:right-4 sm:bottom-4 sm:w-[380px]"
+        >
+          <div className="flex items-start justify-between gap-3 bg-brand-600 px-4 py-3 text-white">
+            <div>
+              <p className="font-semibold">{t("guide.title")}</p>
+              <p className="text-xs text-white/85">{t("guide.subtitle")}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                launcherRef.current?.focus();
+              }}
+              aria-label={t("guide.close")}
+              className="rounded-full p-1 hover:bg-white/15"
+            >
+              <X className="h-5 w-5" aria-hidden />
+            </button>
+          </div>
+
+          <div className="flex-1 overflow-y-auto p-4" aria-live="polite">
+            {topic ? (
+              <div>
+                <button
+                  type="button"
+                  onClick={reset}
+                  className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-brand-700 hover:underline"
+                >
+                  <ArrowLeft className="h-4 w-4" aria-hidden /> {t("guide.back")}
+                </button>
+                <h3 className="font-semibold text-neutral-900">{topic.q[locale]}</h3>
+                <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-neutral-700">
+                  {fill(topic.a[locale])}
+                </p>
+                {topic.cta && (
+                  <Link
+                    href={topic.cta.href}
+                    onClick={() => setOpen(false)}
+                    className="mt-4 inline-block rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+                  >
+                    {topic.cta.label[locale]}
+                  </Link>
+                )}
+                {topic.advice && (
+                  <p className="mt-4 text-xs text-neutral-500">{t("guide.disclaimer")}</p>
+                )}
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {suggestions && (
+                  <div>
+                    <p className="mb-2 text-sm text-neutral-700">
+                      {suggestions.length === 0
+                        ? t("guide.noMatch", { email: vars.supportEmail })
+                        : t("guide.didYouMean")}
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {suggestions.map((s) => (
+                        <button key={s.id} type="button" className={chip} onClick={() => pick(s)}>
+                          {s.q[locale]}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {(suggestions === null || suggestions.length === 0) &&
+                  GROUPS.map((g) => (
+                    <div key={g}>
+                      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-neutral-500">
+                        {t(`guide.group.${g}`)}
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {GUIDE_TOPICS.filter((x) => x.group === g).map((x) => (
+                          <button key={x.id} type="button" className={chip} onClick={() => pick(x)}>
+                            {x.q[locale]}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                {suggestions && suggestions.length > 0 && (
+                  <button type="button" onClick={reset} className="text-sm font-medium text-brand-700 hover:underline">
+                    {t("guide.more")}
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+
+          <form onSubmit={ask} className="flex gap-2 border-t border-neutral-200 p-3">
+            <input
+              ref={inputRef}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              maxLength={120}
+              placeholder={t("guide.placeholder")}
+              aria-label={t("guide.placeholder")}
+              className="min-w-0 flex-1 rounded-full border border-neutral-300 bg-white px-4 py-2 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-brand-500 focus:outline-none"
+            />
+            <button
+              type="submit"
+              className="rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+            >
+              {t("guide.send")}
+            </button>
+          </form>
+        </div>
+      )}
+    </>
+  );
+}

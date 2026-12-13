@@ -1,0 +1,273 @@
+/**
+ * Beauty Guide: curated, offline Q&A for the marketplace help widget.
+ * No AI and no network calls: topics are matched by keywords, so answers are
+ * predictable and reviewed. Keywords include Hindi and Hinglish spellings.
+ */
+
+export type GuideLocale = "en" | "hi";
+export type GuideGroup = "care" | "app" | "business";
+
+export interface GuideTopic {
+  id: string;
+  group: GuideGroup;
+  /** Lower-case words/phrases (English, Hindi script, Hinglish). */
+  keywords: string[];
+  q: Record<GuideLocale, string>;
+  a: Record<GuideLocale, string>;
+  /** Optional call to action. `href` may use {city}-free internal paths only. */
+  cta?: { href: string; label: Record<GuideLocale, string> };
+  /** True for skin/hair advice, which gets a disclaimer in the UI. */
+  advice?: boolean;
+}
+
+export interface GuideVars {
+  priceInr: number;
+  trialDays: number;
+  supportEmail: string;
+}
+
+const find = (en: string, hi: string) => ({ en, hi });
+
+export const GUIDE_TOPICS: GuideTopic[] = [
+  {
+    id: "oily-skin",
+    group: "care",
+    advice: true,
+    keywords: ["oily", "oil skin", "greasy", "shiny face", "tel", "tel wali", "chikna", "chikni", "तैलीय", "ऑयली", "चिपचिपी"],
+    q: find("Oily skin routine", "ऑयली स्किन रूटीन"),
+    a: find(
+      "• Wash with a gentle gel cleanser twice a day.\n• Use a light, oil-free moisturiser. Skipping it makes skin oilier.\n• Use sunscreen (SPF 30+) every morning.\n• Clay mask once a week; don't over-scrub.\n• A facial every 4–6 weeks keeps pores clear.",
+      "• दिन में दो बार माइल्ड जेल क्लींज़र से चेहरा धोएं।\n• हल्का, ऑयल-फ्री मॉइस्चराइज़र लगाएं। इसे छोड़ने से स्किन और तैलीय होती है।\n• रोज़ सुबह SPF 30+ सनस्क्रीन लगाएं।\n• हफ़्ते में एक बार क्ले मास्क; ज़्यादा स्क्रब न करें।\n• हर 4–6 हफ़्ते में फ़ेशियल से पोर्स साफ़ रहते हैं।",
+    ),
+    cta: { href: "/search?q=facial", label: find("Find a facial", "फ़ेशियल खोजें") },
+  },
+  {
+    id: "dry-skin",
+    group: "care",
+    advice: true,
+    keywords: ["dry skin", "dry", "flaky", "rough skin", "dull skin", "sukhi", "sukha", "रूखी", "सूखी", "रूखापन"],
+    q: find("Dry skin routine", "ड्राई स्किन रूटीन"),
+    a: find(
+      "• Use a creamy, fragrance-free cleanser; avoid hot water.\n• Moisturise right after washing, while skin is damp.\n• Drink enough water and use sunscreen daily.\n• Exfoliate gently once a week, no more.\n• A hydrating facial helps before events.",
+      "• क्रीमी, बिना खुशबू वाला क्लींज़र लें; गर्म पानी से बचें।\n• चेहरा धोते ही, नम स्किन पर मॉइस्चराइज़र लगाएं।\n• पर्याप्त पानी पिएं और रोज़ सनस्क्रीन लगाएं।\n• हफ़्ते में सिर्फ़ एक बार हल्का एक्सफ़ोलिएट करें।\n• इवेंट से पहले हाइड्रेटिंग फ़ेशियल फ़ायदेमंद है।",
+    ),
+    cta: { href: "/search?q=facial", label: find("Find a facial", "फ़ेशियल खोजें") },
+  },
+  {
+    id: "acne",
+    group: "care",
+    advice: true,
+    keywords: ["acne", "pimple", "pimples", "pimple", "breakout", "daag", "dane", "muhase", "मुंहासे", "पिंपल", "दाने", "एक्ने"],
+    q: find("Pimples and acne", "पिंपल और मुंहासे"),
+    a: find(
+      "• Wash twice a day with a gentle cleanser.\n• Don't pick or squeeze pimples; it causes marks.\n• Change pillow covers often; keep hair off your face.\n• Use oil-free products and sunscreen.\n• Painful or lasting acne needs a dermatologist.",
+      "• दिन में दो बार माइल्ड क्लींज़र से धोएं।\n• पिंपल को न नोचें, न दबाएं; इससे दाग पड़ते हैं।\n• तकिए का कवर बार-बार बदलें; बाल चेहरे से दूर रखें।\n• ऑयल-फ्री प्रोडक्ट और सनस्क्रीन इस्तेमाल करें।\n• दर्द वाले या लंबे समय के एक्ने में स्किन डॉक्टर को दिखाएं।",
+    ),
+    cta: { href: "/search?q=facial", label: find("Find a facial", "फ़ेशियल खोजें") },
+  },
+  {
+    id: "hair-fall",
+    group: "care",
+    advice: true,
+    keywords: ["hair fall", "hairfall", "hair loss", "falling hair", "baal jhad", "baal girna", "balo ka girna", "बाल झड़", "बाल गिर", "झड़ते"],
+    q: find("Hair fall", "बाल झड़ना"),
+    a: find(
+      "• Oil gently 1–2 times a week and shampoo regularly.\n• Avoid tight hairstyles and too much heat styling.\n• Eat enough protein, iron and greens.\n• Use a wide-tooth comb on wet hair.\n• Sudden or heavy hair fall: see a doctor.",
+      "• हफ़्ते में 1–2 बार हल्की तेल मालिश करें और नियमित शैंपू करें।\n• टाइट हेयरस्टाइल और ज़्यादा हीट स्टाइलिंग से बचें।\n• प्रोटीन, आयरन और हरी सब्ज़ियां खाएं।\n• गीले बालों में चौड़े दांत वाली कंघी इस्तेमाल करें।\n• अचानक या बहुत ज़्यादा झड़ने पर डॉक्टर को दिखाएं।",
+    ),
+    cta: { href: "/search?q=hair spa", label: find("Find a hair spa", "हेयर स्पा खोजें") },
+  },
+  {
+    id: "dandruff",
+    group: "care",
+    advice: true,
+    keywords: ["dandruff", "flakes", "itchy scalp", "scalp", "khujli", "rusi", "रूसी", "डैंड्रफ", "खुजली"],
+    q: find("Dandruff", "डैंड्रफ़ (रूसी)"),
+    a: find(
+      "• Use an anti-dandruff shampoo 2–3 times a week; leave it on for 2–3 minutes.\n• Rinse well; don't scratch.\n• Wash combs and pillow covers often.\n• Keep oil on the scalp light.\n• If it lasts over a month, see a doctor.",
+      "• हफ़्ते में 2–3 बार एंटी-डैंड्रफ़ शैंपू लगाएं और 2–3 मिनट रखें।\n• अच्छी तरह धोएं; खुजलाएं नहीं।\n• कंघी और तकिए का कवर बार-बार धोएं।\n• स्कैल्प पर तेल हल्का रखें।\n• एक महीने से ज़्यादा रहे तो डॉक्टर को दिखाएं।",
+    ),
+    cta: { href: "/search?q=hair spa", label: find("Find a hair spa", "हेयर स्पा खोजें") },
+  },
+  {
+    id: "frizzy-hair",
+    group: "care",
+    advice: true,
+    keywords: ["frizz", "frizzy", "dry hair", "rough hair", "dull hair", "damaged hair", "uljhe", "rukhe baal", "रूखे बाल", "उलझे", "फ्रिज़ी"],
+    q: find("Frizzy or dry hair", "रूखे या फ्रिज़ी बाल"),
+    a: find(
+      "• Use a mild shampoo and always condition the lengths.\n• Deep-condition or do a hair spa every 2–3 weeks.\n• Pat hair dry; don't rub with a towel.\n• Use a heat protectant before styling.\n• Trim split ends every 2–3 months.",
+      "• माइल्ड शैंपू करें और लंबाई पर कंडीशनर ज़रूर लगाएं।\n• हर 2–3 हफ़्ते में डीप कंडीशनिंग या हेयर स्पा करवाएं।\n• बालों को तौलिए से रगड़ें नहीं, दबाकर सुखाएं।\n• स्टाइलिंग से पहले हीट प्रोटेक्टेंट लगाएं।\n• हर 2–3 महीने में स्प्लिट एंड्स कटवाएं।",
+    ),
+    cta: { href: "/search?q=hair spa", label: find("Find a hair spa", "हेयर स्पा खोजें") },
+  },
+  {
+    id: "bridal",
+    group: "care",
+    advice: true,
+    keywords: ["bridal", "bride", "wedding", "pre bridal", "prebridal", "shaadi", "shadi", "dulhan", "दुल्हन", "शादी", "ब्राइडल"],
+    q: find("Pre-bridal skin care", "प्री-ब्राइडल स्किन केयर"),
+    a: find(
+      "• Start 2–3 months before the wedding.\n• Daily: cleanse, moisturise, sunscreen. Drink plenty of water.\n• Facials every 3–4 weeks; do a trial of any new treatment early.\n• Book the makeup artist and a makeup trial well in advance.\n• Don't try new products in the last week.",
+      "• शादी से 2–3 महीने पहले शुरू करें।\n• रोज़: क्लींज़िंग, मॉइस्चराइज़र, सनस्क्रीन। खूब पानी पिएं।\n• हर 3–4 हफ़्ते में फ़ेशियल; कोई भी नया ट्रीटमेंट पहले ट्रायल करके देखें।\n• मेकअप आर्टिस्ट और मेकअप ट्रायल पहले से बुक करें।\n• आखिरी हफ़्ते में नए प्रोडक्ट न आज़माएं।",
+    ),
+    cta: { href: "/search?q=bridal", label: find("Find bridal services", "ब्राइडल सर्विस खोजें") },
+  },
+  {
+    id: "sun-tan",
+    group: "care",
+    advice: true,
+    keywords: ["tan", "tanning", "sunscreen", "sun", "dhoop", "suntan", "टैन", "धूप", "सनस्क्रीन"],
+    q: find("Sun tan and sunscreen", "टैन और सनस्क्रीन"),
+    a: find(
+      "• Apply SPF 30+ every morning, even indoors or on cloudy days.\n• Reapply every 2–3 hours outdoors.\n• Cover up with a scarf or hat in strong sun.\n• A de-tan or cleanup treatment helps fade existing tan.",
+      "• रोज़ सुबह SPF 30+ लगाएं, घर के अंदर या बादल में भी।\n• बाहर हर 2–3 घंटे में दोबारा लगाएं।\n• तेज़ धूप में स्कार्फ़ या टोपी से ढकें।\n• मौजूदा टैन के लिए डी-टैन या क्लीनअप ट्रीटमेंट मदद करता है।",
+    ),
+    cta: { href: "/search?q=de-tan", label: find("Find de-tan", "डी-टैन खोजें") },
+  },
+  {
+    id: "how-to-book",
+    group: "app",
+    keywords: ["book", "how to book", "book appointment", "make a booking", "reserve", "slot", "bukking", "बुक कर", "बुकिंग कैसे", "बुकिंग करनी", "बुकिंग करना"],
+    q: find("How do I book?", "बुकिंग कैसे करें?"),
+    a: find(
+      "1. Search a service and city, then open a salon.\n2. Pick a service, a professional and a time.\n3. Confirm. You'll get a confirmation and can see it under My bookings.",
+      "1. सर्विस और शहर खोजें, फिर कोई सैलून खोलें।\n2. सर्विस, प्रोफ़ेशनल और समय चुनें।\n3. कन्फ़र्म करें। आपको कन्फ़र्मेशन मिलेगा और बुकिंग \"मेरी बुकिंग\" में दिखेगी।",
+    ),
+    cta: { href: "/search", label: find("Find a salon", "सैलून खोजें") },
+  },
+  {
+    id: "cancel",
+    group: "app",
+    keywords: ["cancel", "cancellation", "refund", "money back", "paisa wapas", "रद्द", "कैंसल", "रिफंड", "रिफ़ंड", "पैसे वापस"],
+    q: find("Cancel or refund", "कैंसल या रिफ़ंड"),
+    a: find(
+      "• Cancel from My bookings, free up to 2 hours before the appointment.\n• If you paid online, the amount is refunded when you cancel.\n• Bookings paid at the venue need no refund.\n• Charged by mistake? Email {email}.",
+      "• \"मेरी बुकिंग\" से कैंसल करें, अपॉइंटमेंट से 2 घंटे पहले तक मुफ़्त।\n• ऑनलाइन भुगतान किया हो तो कैंसल करने पर रकम रिफ़ंड होती है।\n• वेन्यू पर भुगतान वाली बुकिंग में रिफ़ंड की ज़रूरत नहीं।\n• गलती से चार्ज हुआ? {email} पर ईमेल करें।",
+    ),
+    cta: { href: "/account", label: find("My bookings", "मेरी बुकिंग") },
+  },
+  {
+    id: "reschedule",
+    group: "app",
+    keywords: ["reschedule", "change time", "change date", "change booking", "postpone", "badal", "समय बदल", "तारीख बदल", "रीशेड्यूल", "बदलना"],
+    q: find("Change my booking time", "बुकिंग का समय बदलें"),
+    a: find(
+      "You can't edit a booking yourself yet. Cancel it from My bookings (free up to 2 hours before) and book a new time. Or contact the salon to move it.",
+      "अभी आप बुकिंग खुद एडिट नहीं कर सकते। \"मेरी बुकिंग\" से उसे कैंसल करें (2 घंटे पहले तक मुफ़्त) और नया समय बुक करें। या सैलून से संपर्क करें।",
+    ),
+    cta: { href: "/account", label: find("My bookings", "मेरी बुकिंग") },
+  },
+  {
+    id: "payment",
+    group: "app",
+    keywords: ["pay", "payment", "upi", "card", "cash", "online payment", "price", "charge", "bhugtan", "paise", "भुगतान", "पेमेंट", "पैसे", "कीमत"],
+    q: find("How do I pay?", "भुगतान कैसे करें?"),
+    a: find(
+      "• Booking on Glamora is free; you pay the salon for the service.\n• Most salons take payment at the venue.\n• Some offer online payment at checkout (UPI, cards).\n• The price is shown before you confirm.",
+      "• Glamora पर बुकिंग मुफ़्त है; सर्विस का भुगतान सैलून को करें।\n• ज़्यादातर सैलून वेन्यू पर भुगतान लेते हैं।\n• कुछ सैलून चेकआउट पर ऑनलाइन भुगतान (UPI, कार्ड) देते हैं।\n• कन्फ़र्म करने से पहले कीमत दिखती है।",
+    ),
+  },
+  {
+    id: "receipt",
+    group: "app",
+    keywords: ["receipt", "invoice", "bill", "gst", "rasid", "रसीद", "बिल", "इनवॉइस"],
+    q: find("Get a receipt", "रसीद पाएं"),
+    a: find(
+      "Open My bookings and tap the receipt link on a booking to view or print it.",
+      "\"मेरी बुकिंग\" खोलें और बुकिंग पर रसीद लिंक दबाकर देखें या प्रिंट करें।",
+    ),
+    cta: { href: "/account", label: find("My bookings", "मेरी बुकिंग") },
+  },
+  {
+    id: "password",
+    group: "app",
+    keywords: ["password", "forgot", "reset", "login", "log in", "sign in", "cant login", "पासवर्ड", "भूल", "लॉगिन", "लॉग इन"],
+    q: find("Forgot password / can't log in", "पासवर्ड भूल गए / लॉग इन नहीं हो रहा"),
+    a: find(
+      "On the log in page, tap \"Forgot password?\" and enter your email. We'll send a reset link. Check spam if it doesn't arrive in a few minutes.",
+      "लॉग इन पेज पर \"पासवर्ड भूल गए?\" दबाएं और अपना ईमेल डालें। हम रीसेट लिंक भेजेंगे। कुछ मिनट में न आए तो स्पैम देखें।",
+    ),
+    cta: { href: "/login", label: find("Log in", "लॉग इन") },
+  },
+  {
+    id: "list-salon",
+    group: "business",
+    keywords: ["list my salon", "add my salon", "register salon", "salon owner", "business", "join", "partner", "sign up salon", "salon kholna", "सैलून जोड़", "बिज़नेस", "मालिक", "रजिस्टर"],
+    q: find("List my salon", "मेरा सैलून जोड़ें"),
+    a: find(
+      "Sign up, choose \"for business\", add your services, staff and hours, and publish. It takes a few minutes. You get a {trial}-day free trial.",
+      "साइन अप करें, \"व्यवसाय के लिए\" चुनें, अपनी सर्विस, स्टाफ़ और समय जोड़ें और पब्लिश करें। इसमें कुछ ही मिनट लगते हैं। {trial} दिन का फ़्री ट्रायल मिलता है।",
+    ),
+    cta: { href: "/for-business", label: find("For businesses", "व्यवसायों के लिए") },
+  },
+  {
+    id: "pricing",
+    group: "business",
+    keywords: ["pricing", "plan", "subscription", "monthly", "fees", "commission", "free trial", "trial", "cost for salon", "प्लान", "सब्सक्रिप्शन", "कमीशन", "ट्रायल", "फ्री"],
+    q: find("Pricing for salons", "सैलून के लिए प्लान और कीमत"),
+    a: find(
+      "₹{price}/month + GST, with a {trial}-day free trial. One flat price, no commission on bookings.",
+      "₹{price}/माह + GST, {trial} दिन के फ़्री ट्रायल के साथ। एक तय कीमत, बुकिंग पर कोई कमीशन नहीं।",
+    ),
+    cta: { href: "/for-business", label: find("See plan", "प्लान देखें") },
+  },
+];
+
+const STOP = new Set([
+  "i", "a", "an", "the", "is", "are", "my", "me", "how", "do", "to", "for", "of", "and", "in", "on", "can", "what", "kya", "hai", "ka", "ki", "ke", "se", "ko", "mujhe", "kaise", "karu", "kare", "kar",
+]);
+
+export function normalizeQuery(input: string): string {
+  return input
+    .toLowerCase()
+    .normalize("NFC")
+    .replace(/[^\p{L}\p{M}\p{N}₹\s]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function score(query: string, tokens: string[], topic: GuideTopic): number {
+  let s = 0;
+  for (const kw of topic.keywords) {
+    const k = normalizeQuery(kw);
+    if (!k) continue;
+    if (k.includes(" ")) {
+      if (query.includes(k)) s += 3 + k.length / 10;
+    } else if (tokens.includes(k)) {
+      s += 3 + k.length / 10;
+    } else if (k.length >= 4 && tokens.some((t) => t.length >= 4 && (t.startsWith(k) || k.startsWith(t)))) {
+      s += 1.5;
+    } else if (!/^[\x00-\x7f]+$/.test(k) && query.includes(k)) {
+      // Devanagari has no word boundaries for inflections ("झड़ते"): match substrings.
+      s += 3;
+    }
+  }
+  return s;
+}
+
+/**
+ * Ranked topics for a free-text query. Returns [] when nothing matches.
+ * `confident` is true when the best topic clearly beats the runner-up.
+ */
+export function findGuideTopics(
+  input: string,
+  limit = 3,
+): { topics: GuideTopic[]; confident: boolean } {
+  const query = normalizeQuery(input);
+  if (!query) return { topics: [], confident: false };
+  const tokens = query.split(" ").filter((t) => t && !STOP.has(t));
+  const ranked = GUIDE_TOPICS.map((t) => ({ t, s: score(query, tokens, t) }))
+    .filter((x) => x.s > 0)
+    .sort((a, b) => b.s - a.s);
+  if (ranked.length === 0) return { topics: [], confident: false };
+  const confident = ranked.length === 1 || ranked[0].s >= ranked[1].s * 1.5;
+  return { topics: ranked.slice(0, limit).map((x) => x.t), confident };
+}
+
+export function fillGuideText(text: string, vars: GuideVars): string {
+  return text
+    .replaceAll("{price}", String(vars.priceInr))
+    .replaceAll("{trial}", String(vars.trialDays))
+    .replaceAll("{email}", vars.supportEmail);
+}

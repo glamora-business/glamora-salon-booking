@@ -1,8 +1,10 @@
+import { BeautyGuide } from "@/components/beauty-guide";
 import { AnnouncementMarquee } from "@/components/announcement-marquee";
 import { SetupNotice } from "@/components/setup-notice";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { announcements } from "@/config/announcements";
+import { site } from "@/config/site";
 import { getT } from "@/i18n/server";
 
 export default async function MarketplaceLayout({
@@ -27,6 +29,13 @@ export default async function MarketplaceLayout({
       />
       <main id="main">{children}</main>
       <SiteFooter />
+      <BeautyGuide
+        vars={{
+          priceInr: site.plan.priceInr,
+          trialDays: site.plan.trialDays,
+          supportEmail: site.supportEmail,
+        }}
+      />
     </>
   );
 }
