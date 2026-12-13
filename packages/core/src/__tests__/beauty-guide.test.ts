@@ -21,6 +21,13 @@ describe("findGuideTopics", () => {
     expect(top("dandruf")).toBe("dandruff");
     expect(top("cancle booking")).toBe("cancel");
   });
+  it("covers more topics and refuses medical questions safely", () => {
+    expect(top("hand pain")).toBe("medical");
+    expect(top("haath me dard")).toBe("medical");
+    expect(top("manicure tips")).toBe("hand-foot");
+    expect(top("waxing kaise kare")).toBe("waxing");
+    expect(top("hair colour kitne din")).toBe("hair-colour");
+  });
   it("returns nothing for gibberish or empty input", () => {
     expect(findGuideTopics("").topics).toEqual([]);
     expect(findGuideTopics("qwxzv").topics).toEqual([]);

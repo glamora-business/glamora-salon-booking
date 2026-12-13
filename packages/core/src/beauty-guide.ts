@@ -126,6 +126,64 @@ export const GUIDE_TOPICS: GuideTopic[] = [
     cta: { href: "/search?q=de-tan", label: find("Find de-tan", "डी-टैन खोजें") },
   },
   {
+    id: "medical",
+    group: "care",
+    advice: true,
+    keywords: ["pain", "hurt", "hurts", "injury", "swelling", "swollen", "rash", "allergy", "infection", "bleeding", "burn", "fever", "dard", "chot", "sujan", "allergy", "दर्द", "चोट", "सूजन", "एलर्जी", "इन्फेक्शन", "जलन"],
+    q: find("Pain, injury or allergy", "दर्द, चोट या एलर्जी"),
+    a: find(
+      "I can't help with medical problems like pain, injury, swelling, rashes or allergies. Please see a doctor.\nIf a salon product or treatment caused a reaction, stop using it, tell the salon, and get medical advice.",
+      "मैं दर्द, चोट, सूजन, रैश या एलर्जी जैसी मेडिकल समस्याओं में मदद नहीं कर सकता। कृपया डॉक्टर को दिखाएं।\nसैलून के किसी प्रोडक्ट या ट्रीटमेंट से रिएक्शन हुआ हो तो उसे बंद करें, सैलून को बताएं और डॉक्टर से सलाह लें।",
+    ),
+  },
+  {
+    id: "hand-foot",
+    group: "care",
+    advice: true,
+    keywords: ["hand", "hands", "feet", "foot", "nail", "nails", "manicure", "pedicure", "cracked heels", "heels", "haath", "pair", "nakhun", "हाथ", "पैर", "नाखून", "मैनीक्योर", "पेडीक्योर", "एड़ी"],
+    q: find("Hand, foot and nail care", "हाथ, पैर और नाखूनों की देखभाल"),
+    a: find(
+      "• Moisturise hands and feet daily, especially after washing.\n• Keep nails trimmed; don't cut cuticles yourself.\n• Soak feet in warm water, then scrub gently for cracked heels.\n• A manicure or pedicure every 3–4 weeks keeps them neat.",
+      "• हाथ-पैरों पर रोज़ मॉइस्चराइज़र लगाएं, खासकर धोने के बाद।\n• नाखून छोटे रखें; क्यूटिकल खुद न काटें।\n• फटी एड़ियों के लिए पैर गुनगुने पानी में भिगोकर हल्का स्क्रब करें।\n• हर 3–4 हफ़्ते में मैनीक्योर या पेडीक्योर करवाएं।",
+    ),
+    cta: { href: "/search?q=manicure", label: find("Find manicure", "मैनीक्योर खोजें") },
+  },
+  {
+    id: "waxing",
+    group: "care",
+    advice: true,
+    keywords: ["wax", "waxing", "threading", "hair removal", "unwanted hair", "laser", "bikini", "वैक्स", "वैक्सिंग", "थ्रेडिंग", "अनचाहे बाल"],
+    q: find("Waxing and hair removal", "वैक्सिंग और अनचाहे बाल"),
+    a: find(
+      "• Hair should be about 1/4 inch long for waxing (3–4 weeks of growth).\n• Skip waxing on sunburnt, irritated or broken skin.\n• Avoid hot showers and tight clothes for a day after.\n• Tell the salon about allergies or skin conditions first.",
+      "• वैक्सिंग के लिए बाल लगभग 1/4 इंच (3–4 हफ़्ते की ग्रोथ) के हों।\n• धूप से जली, इरिटेट या कटी स्किन पर वैक्स न करवाएं।\n• बाद में एक दिन गर्म शॉवर और टाइट कपड़ों से बचें।\n• एलर्जी या स्किन की समस्या हो तो पहले सैलून को बताएं।",
+    ),
+    cta: { href: "/search?q=waxing", label: find("Find waxing", "वैक्सिंग खोजें") },
+  },
+  {
+    id: "hair-colour",
+    group: "care",
+    advice: true,
+    keywords: ["hair colour", "hair color", "colour", "color", "dye", "highlights", "balayage", "grey hair", "white hair", "safed baal", "रंग", "कलर", "हेयर कलर", "सफ़ेद बाल", "सफेद बाल"],
+    q: find("Hair colour", "हेयर कलर"),
+    a: find(
+      "• Do a patch test 48 hours before colouring.\n• Use colour-safe shampoo and a conditioner after.\n• Wait 48 hours before washing; avoid hot water.\n• Touch up roots every 4–6 weeks.",
+      "• कलर से 48 घंटे पहले पैच टेस्ट करें।\n• कलर-सेफ़ शैंपू और बाद में कंडीशनर इस्तेमाल करें।\n• 48 घंटे तक बाल न धोएं; गर्म पानी से बचें।\n• हर 4–6 हफ़्ते में जड़ों का टच-अप करवाएं।",
+    ),
+    cta: { href: "/search?q=hair colour", label: find("Find hair colour", "हेयर कलर खोजें") },
+  },
+  {
+    id: "makeup-haircut",
+    group: "care",
+    keywords: ["makeup", "make up", "haircut", "hair cut", "trim", "beard", "shave", "grooming", "style", "party", "मेकअप", "हेयरकट", "दाढ़ी", "बाल कटवाना", "ग्रूमिंग"],
+    q: find("Makeup, haircut and grooming", "मेकअप, हेयरकट और ग्रूमिंग"),
+    a: find(
+      "• Book a few days before an event so you have time to fix anything.\n• Show the stylist a photo of the look you want.\n• For makeup, tell them your skin type and any allergies.\n• Check each salon's page for the exact services and prices.",
+      "• इवेंट से कुछ दिन पहले बुक करें ताकि सुधार का समय रहे।\n• स्टाइलिस्ट को अपने पसंदीदा लुक की फ़ोटो दिखाएं।\n• मेकअप के लिए अपनी स्किन टाइप और एलर्जी बताएं।\n• सही सर्विस और कीमत के लिए सैलून का पेज देखें।",
+    ),
+    cta: { href: "/search", label: find("Find a salon", "सैलून खोजें") },
+  },
+  {
     id: "how-to-book",
     group: "app",
     keywords: ["book", "how to book", "book appointment", "make a booking", "reserve", "slot", "bukking", "बुक कर", "बुकिंग कैसे", "बुकिंग करनी", "बुकिंग करना"],
@@ -272,7 +330,7 @@ export function findGuideTopics(
   const query = normalizeQuery(input);
   if (!query) return { topics: [], confident: false };
   const tokens = query.split(" ").filter((t) => t && !STOP.has(t));
-  const ranked = GUIDE_TOPICS.map((t) => ({ t, s: score(query, tokens, t) }))
+  const ranked = GUIDE_TOPICS.map((t) => ({ t, s: score(query, tokens, t) * (t.id === "medical" ? 2 : 1) }))
     .filter((x) => x.s > 0)
     .sort((a, b) => b.s - a.s);
   if (ranked.length === 0) return { topics: [], confident: false };
