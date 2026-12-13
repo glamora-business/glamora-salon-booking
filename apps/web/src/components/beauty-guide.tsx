@@ -30,6 +30,7 @@ export function BeautyGuide({ vars }: { vars: GuideVars }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -51,6 +52,7 @@ export function BeautyGuide({ vars }: { vars: GuideVars }) {
 
   function ask(e: React.FormEvent) {
     e.preventDefault();
+    bodyRef.current?.scrollTo({ top: 0 });
     const { topics, confident } = findGuideTopics(query);
     if (topics.length === 0) {
       setTopic(null);
@@ -71,6 +73,7 @@ export function BeautyGuide({ vars }: { vars: GuideVars }) {
   }
 
   function pick(next: GuideTopic) {
+    bodyRef.current?.scrollTo({ top: 0 });
     setTopic(next);
     setSuggestions(null);
   }
@@ -118,7 +121,7 @@ export function BeautyGuide({ vars }: { vars: GuideVars }) {
             </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-4" aria-live="polite">
+          <div ref={bodyRef} className="flex-1 overflow-y-auto p-4" aria-live="polite">
             {topic ? (
               <div>
                 <button

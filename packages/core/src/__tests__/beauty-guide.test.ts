@@ -16,6 +16,11 @@ describe("findGuideTopics", () => {
     expect(top("बाल झड़ते हैं")).toBe("hair-fall");
     expect(top("पासवर्ड भूल गया")).toBe("password");
   });
+  it("handles spelling variants and typos", () => {
+    expect(top("baal jhar rhe")).toBe("hair-fall");
+    expect(top("dandruf")).toBe("dandruff");
+    expect(top("cancle booking")).toBe("cancel");
+  });
   it("returns nothing for gibberish or empty input", () => {
     expect(findGuideTopics("").topics).toEqual([]);
     expect(findGuideTopics("qwxzv").topics).toEqual([]);
