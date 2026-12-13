@@ -4,8 +4,10 @@
 
 @theme inline {
   /* Inter for body copy, Noto Sans Devanagari as the Hindi fallback, Plus Jakarta Sans for headings. */
-  --font-sans: var(--font-inter), var(--font-deva), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-jakarta), var(--font-deva), ui-sans-serif, system-ui, sans-serif;
+  --font-sans:
+    var(--font-inter), var(--font-deva), ui-sans-serif, system-ui, sans-serif;
+  --font-heading:
+    var(--font-jakarta), var(--font-deva), ui-sans-serif, system-ui, sans-serif;
   --breakpoint-3xl: 120rem;
 }
 
@@ -102,19 +104,24 @@ html {
 .dark {
   color-scheme: dark;
   --page-bg: #121016;
-  --surface: #1a171f;
+  --surface: #1c1923;
 
-  --color-neutral-50: #1a171f;
-  --color-neutral-100: #231f2a;
-  --color-neutral-200: #322d3b;
-  --color-neutral-300: #453f51;
-  --color-neutral-400: #8e879b;
-  --color-neutral-500: #a8a1b5;
-  --color-neutral-600: #bfb9cb;
-  --color-neutral-700: #d5d0df;
-  --color-neutral-800: #e6e2ee;
-  --color-neutral-900: #f2f0f7;
-  --color-neutral-950: #faf9fc;
+  --color-neutral-50: #1c1923;
+  --color-neutral-100: #26212e;
+  --color-neutral-200: #3a3446;
+  --color-neutral-300: #4f4860;
+  --color-neutral-400: #9a93a8;
+  --color-neutral-500: #b4aec1;
+  --color-neutral-600: #c9c4d4;
+  --color-neutral-700: #dcd8e5;
+  --color-neutral-800: #ebe8f1;
+  --color-neutral-900: #f5f3f9;
+  --color-neutral-950: #fcfbfe;
+
+  /* Warm tokens used for tinted sections and cards. They were light-only before, which left pale patches. */
+  --color-ivory: #1d1823;
+  --color-lavender: #251b30;
+  --color-beige: #2c2330;
 
   --color-brand-50: #241a3d;
   --color-brand-100: #2d2150;
@@ -145,6 +152,55 @@ html {
 }
 .dark .to-white {
   --tw-gradient-to: var(--page-bg);
+}
+
+/* Translucent white surfaces (chips, empty states) follow the dark surface colour at the same opacity. */
+.dark .bg-white\/60 {
+  background-color: color-mix(in oklab, var(--surface) 60%, transparent);
+}
+.dark .bg-white\/70 {
+  background-color: color-mix(in oklab, var(--surface) 70%, transparent);
+}
+.dark .bg-white\/80 {
+  background-color: color-mix(in oklab, var(--surface) 80%, transparent);
+}
+.dark .bg-white\/85 {
+  background-color: color-mix(in oklab, var(--surface) 85%, transparent);
+}
+.dark .hover\:bg-white:hover {
+  background-color: var(--color-neutral-100);
+}
+
+/* Light brand tints used as TEXT on plum or brand backgrounds must stay light (their tokens are mirrored above). */
+.dark .text-brand-200 {
+  color: #e8c6ec;
+}
+.dark .text-brand-300 {
+  color: #d9a3df;
+}
+
+/* Home hero: a soft pink-lavender wash in light mode, a deep plum wash in dark mode. */
+.hero-bg {
+  background-image: linear-gradient(
+    135deg,
+    #fbf1f8 0%,
+    #f0e5ef 50%,
+    #f6dcf0 100%
+  );
+}
+.hero-glow {
+  background-color: rgb(244 201 234 / 0.6);
+}
+.dark .hero-bg {
+  background-image: linear-gradient(
+    135deg,
+    #17111d 0%,
+    #1f1629 50%,
+    #2a1735 100%
+  );
+}
+.dark .hero-glow {
+  background-color: rgb(176 74 181 / 0.22);
 }
 
 /* Primary actions are near-black with white text in the light theme; use the brand colour in dark. */

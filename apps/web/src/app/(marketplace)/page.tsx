@@ -38,9 +38,9 @@ export default async function HomePage() {
   return (
     <>
       {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#fbf1f8] via-lavender to-[#f6dcf0]">
+      <section className="relative overflow-hidden hero-bg">
         <div className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-brand-200/50 blur-3xl" aria-hidden />
-        <div className="pointer-events-none absolute -right-20 bottom-0 h-80 w-80 rounded-full bg-[#f4c9ea]/60 blur-3xl" aria-hidden />
+        <div className="pointer-events-none absolute -right-20 bottom-0 h-80 w-80 rounded-full hero-glow blur-3xl" aria-hidden />
         <Container size="wide" className="relative grid items-center gap-10 pb-12 pt-10 sm:pb-16 sm:pt-14 lg:grid-cols-[1.1fr_1fr] lg:gap-12 lg:pb-20 lg:pt-16 xl:pt-20">
           <div className="min-w-0">
             {/* One sentence per line, with the last one (the brand line) in purple. */}
