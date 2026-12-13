@@ -23,7 +23,16 @@ export const getProfile = cache(async () => {
   if (!user) return null;
   const supabase = await createClient();
   const { data } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle();
-  return data as { id: string; full_name: string | null; email: string | null; phone: string | null; whatsapp_opt_in: boolean } | null;
+  return data as {
+    id: string;
+    full_name: string | null;
+    email: string | null;
+    phone: string | null;
+    avatar_url: string | null;
+    whatsapp_opt_in: boolean;
+    gender: "female" | "male" | "other" | null;
+    preferred_locale: "en" | "hi" | null;
+  } | null;
 });
 
 export const getCurrentBusiness = cache(async () => {

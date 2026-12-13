@@ -289,3 +289,18 @@ html {
     display: none;
   }
 }
+
+/* Default avatars: a gentle float and an occasional blink. Off when motion is reduced. */
+@keyframes avatar-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.5px); }
+}
+@keyframes avatar-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.1); }
+}
+.avatar-art { animation: avatar-float 4s ease-in-out infinite; }
+.avatar-eye { transform-box: fill-box; transform-origin: center; animation: avatar-blink 5s infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .avatar-art, .avatar-eye { animation: none; }
+}
