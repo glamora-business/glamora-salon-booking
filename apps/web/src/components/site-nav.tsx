@@ -2,22 +2,27 @@
 
 // Fresha-style header actions: hamburger only on phones/tablets, inline links from `lg`,
 // and one menu that is a full-screen panel on small screens and a dropdown on desktop.
-import { ArrowRight, ChevronRight, Menu } from "lucide-react";
+import { ArrowRight, ChevronDown, ChevronRight, Menu } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/i18n/provider";
 import type { Translate } from "@/i18n";
+import { Avatar, type AvatarGender } from "./avatar";
 import { Sheet } from "./sheet";
 import { buttonClass, cn } from "./ui";
 import { useMediaQuery } from "./use-media-query";
 
-type Props = { signedIn: boolean; hasBusiness: boolean };
+export type NavProfile = { name: string | null; email: string | null; avatarUrl: string | null; gender: AvatarGender };
+type Props = { signedIn: boolean; hasBusiness: boolean; profile?: NavProfile | null };
 type Item = { label: string; href: string; accent?: boolean; logout?: boolean };
 
 function menuFor(business: boolean, { signedIn, hasBusiness }: Props, t: Translate) {
   const account: Item[] = signedIn
-    ? [{ label: t("nav.myBookings"), href: "/account", accent: true }]
+    ? [
+        { label: t("nav.myBookings"), href: "/account", accent: true },
+        { label: t("nav.profile"), href: "/account/profile" },
+      ]
     : [{ label: t("nav.logInOrSignUp"), href: business ? "/login?next=/business/calendar" : "/user-flow", accent: true }];
   if (business) {
     return {
@@ -70,12 +75,27 @@ function Row({ item, dense }: { item: Item; dense: boolean }) {
   );
 }
 
+function ProfileHeader({ profile, dense }: { profile: NavProfile; dense: boolean }) {
+  return (
+    <Link href="/account/profile" className={cn("flex items-center gap-3 hover:bg-neutral-50", dense ? "rounded-lg px-3 py-2" : "rounded-2xl border border-neutral-200 bg-white p-4")}>
+      <Avatar url={profile.avatarUrl} name={profile.name} gender={profile.gender} size={dense ? 40 : 52} />
+      <span className="min-w-0">
+        <span className="block truncate text-sm font-semibold">{profile.name || profile.email}</span>
+        {profile.name && <span className="block truncate text-xs text-neutral-500">{profile.email}</span>}
+      </span>
+    </Link>
+  );
+}
+
 function MenuBody({ business, dense, ...props }: Props & { business: boolean; dense: boolean }) {
   const { t } = useI18n();
   const menu = menuFor(business, props, t);
+  const head = props.signedIn && props.profile ? <ProfileHeader profile={props.profile} dense={dense} /> : null;
   if (dense)
     return (
       <div className="p-2">
+        {head}
+        {head && <div className="my-2 border-t border-neutral-200" />}
         <p className="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wider text-neutral-400">{menu.title}</p>
         {menu.groups.flat().map((item) => (
           <Row key={item.label} item={item} dense />
@@ -89,6 +109,7 @@ function MenuBody({ business, dense, ...props }: Props & { business: boolean; de
   return (
     <div className="space-y-4">
       <p className="text-[1.75rem] font-bold tracking-tight">{menu.title}</p>
+      {head}
       {menu.groups.map((group, i) => (
         <div key={i} className="overflow-hidden rounded-2xl border border-neutral-200 bg-white py-1.5">
           {group.map((item) => (
@@ -200,12 +221,22 @@ export function SiteNav(props: Props) {
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
-          className="flex h-10 items-center gap-2 rounded-full px-2 text-sm font-semibold hover:bg-neutral-100 lg:border lg:border-neutral-200 lg:px-4"
+          className={cn("flex h-10 items-center gap-2 rounded-full px-2 text-sm font-semibold hover:bg-neutral-100 lg:border lg:border-neutral-200", signedIn && props.profile ? "lg:pl-1.5 lg:pr-3" : "lg:px-4")}
           aria-label={t("nav.menu")}
           aria-expanded={open}
         >
-          <span className="hidden lg:inline">{t("nav.menu")}</span>
-          <Menu className="h-6 w-6 lg:h-5 lg:w-5" />
+          {signedIn && props.profile ? (
+            <>
+              <Avatar url={props.profile.avatarUrl} name={props.profile.name} gender={props.profile.gender} size={32} />
+              <span className="hidden max-w-[8rem] truncate lg:inline">{props.profile.name?.split(" ")[0] || t("nav.menu")}</span>
+              <ChevronDown className="hidden h-4 w-4 lg:block" aria-hidden />
+            </>
+          ) : (
+            <>
+              <span className="hidden lg:inline">{t("nav.menu")}</span>
+              <Menu className="h-6 w-6 lg:h-5 lg:w-5" />
+            </>
+          )}
         </button>
         {open && desktop && (
           <div role="menu" className="absolute right-0 top-12 z-40 w-64 rounded-2xl border border-neutral-200 bg-white shadow-xl">

@@ -12,6 +12,8 @@ export interface Profile {
   phone: string | null;
   avatar_url: string | null;
   whatsapp_opt_in?: boolean;
+  gender?: "female" | "male" | "other" | null;
+  preferred_locale?: "en" | "hi" | null;
 }
 
 export type PaymentMode = "none" | "deposit" | "full";

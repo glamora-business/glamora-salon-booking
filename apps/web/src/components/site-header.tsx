@@ -1,6 +1,6 @@
 import { Search } from "lucide-react";
 import Link from "next/link";
-import { getCurrentBusiness, getUser } from "@/lib/auth";
+import { getCurrentBusiness, getProfile, getUser } from "@/lib/auth";
 import { getT } from "@/i18n/server";
 import { HeaderShell } from "./header-shell";
 import { LanguageSwitcher } from "./language-switcher";
@@ -11,7 +11,7 @@ import { ThemeToggle } from "./theme-toggle";
 
 export async function SiteHeader() {
   const user = await getUser();
-  const business = user ? await getCurrentBusiness() : null;
+  const [business, profile] = user ? await Promise.all([getCurrentBusiness(), getProfile()]) : [null, null];
   const t = await getT();
 
   return (
@@ -37,7 +37,11 @@ export async function SiteHeader() {
           <LanguageSwitcher variant="header" />
           <ThemeToggle />
           {user && <NotificationBell userId={user.id} />}
-          <SiteNav signedIn={!!user} hasBusiness={!!business} />
+          <SiteNav
+            signedIn={!!user}
+            hasBusiness={!!business}
+            profile={user ? { name: profile?.full_name ?? null, email: profile?.email ?? user.email ?? null, avatarUrl: profile?.avatar_url ?? null, gender: profile?.gender } : null}
+          />
         </div>
       </div>
     </HeaderShell>
