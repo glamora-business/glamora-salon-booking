@@ -6,6 +6,8 @@ export const site = {
     "Discover and book top salons, barbers and spas near you. Free, easy salon software for businesses to manage bookings, clients and staff.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   supportEmail: "myglamora.business@gmail.com",
+  // Business WhatsApp number: digits with country code for links, and a readable form for display.
+  whatsapp: { number: "919631223883", display: "+91 96312 23883" },
   // Add full profile URLs here to show social icons in the footer, e.g.
   // { label: "Instagram", href: "https://www.instagram.com/<handle>" }. Empty list hides the row.
   social: [] as { label: "Instagram" | "X" | "YouTube" | "LinkedIn" | "Facebook"; href: string }[],
@@ -25,3 +27,8 @@ export const site = {
     ],
   },
 } as const;
+
+/** wa.me link that opens a WhatsApp chat with an optional prefilled message. */
+export function whatsappLink(text?: string) {
+  return `https://wa.me/${site.whatsapp.number}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
+}

@@ -1,6 +1,6 @@
-import { Mail, ShieldCheck } from "lucide-react";
+import { Mail, MessageCircle, ShieldCheck } from "lucide-react";
 import Link from "next/link";
-import { site } from "@/config/site";
+import { site, whatsappLink } from "@/config/site";
 import { getT } from "@/i18n/server";
 import { Logo } from "./logo";
 
@@ -25,6 +25,16 @@ export async function SiteFooter() {
           <p className="mt-3 max-w-sm text-sm text-neutral-600">{t("footer.description")}</p>
           <a href={`mailto:${site.supportEmail}`} className="mt-4 inline-flex items-center gap-2 py-1.5 text-sm font-medium hover:text-brand-700">
             <Mail className="h-4 w-4" aria-hidden /> {site.supportEmail}
+          </a>
+          <a
+            href={whatsappLink(`Hi ${site.name}, I need help.`)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block w-fit py-1.5 text-sm font-medium hover:text-emerald-700"
+          >
+            <span className="inline-flex items-center gap-2">
+              <MessageCircle className="h-4 w-4" aria-hidden /> WhatsApp {site.whatsapp.display}
+            </span>
           </a>
           {site.social.length > 0 && (
             <ul className="mt-3 flex flex-wrap gap-2">
