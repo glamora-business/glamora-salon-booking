@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fillGuideText, findGuideTopics, GUIDE_TOPICS } from "../beauty-guide";
+import { buildGuidePrompt, cleanGuideReply, fillGuideText, findGuideTopics, GUIDE_TOPICS } from "../beauty-guide";
 
 const top = (q: string) => findGuideTopics(q).topics[0]?.id;
 
@@ -51,5 +51,19 @@ describe("content", () => {
   });
   it("fills placeholders", () => {
     expect(fillGuideText("₹{price} {trial} {email}", { priceInr: 999, trialDays: 14, supportEmail: "a@b.c" })).toBe("₹999 14 a@b.c");
+  });
+});
+
+describe("AI prompt helpers", () => {
+  const vars = { priceInr: 999, trialDays: 14, supportEmail: "help@example.com" };
+  it("grounds the prompt in the reviewed answers", () => {
+    const p = buildGuidePrompt(vars);
+    expect(p).toContain("2 hours");
+    expect(p).toContain("₹999");
+    expect(p).toContain("help@example.com");
+    expect(p).not.toContain("{price}");
+  });
+  it("cleans markdown from replies", () => {
+    expect(cleanGuideReply("**Hi**\n\n\n\n* one\n- two")).toBe("Hi\n\n• one\n• two");
   });
 });

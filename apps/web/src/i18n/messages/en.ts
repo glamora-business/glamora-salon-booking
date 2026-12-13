@@ -81,6 +81,8 @@ export const en = {
   "guide.noMatch": "I couldn't find that. Try one of these, or email {email}.",
   "guide.didYouMean": "Did you mean:",
   "guide.more": "More questions",
+  "guide.thinking": "Thinking…",
+  "guide.aiNote": "AI-generated answer, it can make mistakes. Not medical advice. For anything serious see a doctor.",
   "error.eyebrow": "Unexpected error",
   "error.title": "Something went wrong",
   "error.text": "Sorry about that. Please try again. If the problem continues, contact support and mention the reference below.",
