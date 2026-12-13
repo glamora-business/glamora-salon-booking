@@ -2,7 +2,7 @@ import { ArrowUpRight, MapPin } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
-const tints = ["bg-lavender", "bg-ivory", "bg-brand-50", "bg-[#f3e8df]"];
+const tints = ["bg-lavender", "bg-ivory", "bg-brand-50", "bg-beige/40"];
 
 /** Cities that have a local landmark photo in public/images/cities. Others get a soft tinted card. */
 const photos: Record<string, string> = {
