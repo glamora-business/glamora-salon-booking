@@ -2,6 +2,7 @@ import { Mail, MessageCircle, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { site, whatsappLink } from "@/config/site";
 import { getT } from "@/i18n/server";
+import { citySlug } from "@/lib/seo";
 import { Logo } from "./logo";
 
 const link = "inline-block py-1.5 hover:text-neutral-950";
@@ -70,7 +71,7 @@ export async function SiteFooter() {
 
         <Column title={t("footer.popularCities")}>
           {site.cities.slice(0, 6).map((c) => (
-            <li key={c}><Link className={link} href={`/search?city=${encodeURIComponent(c)}`}>{t("home.salonsIn", { city: c })}</Link></li>
+            <li key={c}><Link className={link} href={`/salons/${citySlug(c)}`}>{t("home.salonsIn", { city: c })}</Link></li>
           ))}
         </Column>
 
