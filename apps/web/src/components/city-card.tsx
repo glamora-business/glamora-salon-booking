@@ -1,3 +1,4 @@
+import { citySlug } from "@/lib/seo";
 import { ArrowUpRight, MapPin } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -21,7 +22,7 @@ export function CityCard({ city, label, cta, index }: { city: string; label: str
   const photo = photos[city];
   return (
     <Link
-      href={`/search?city=${encodeURIComponent(city)}`}
+      href={`/salons/${citySlug(city)}`}
       className={`group relative flex aspect-[4/3] flex-col justify-end overflow-hidden rounded-2xl p-4 ring-1 ring-black/5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg sm:aspect-[4/4.4] sm:p-5 ${photo ? "bg-neutral-900" : tints[index % tints.length]}`}
     >
       {photo ? (
