@@ -205,6 +205,13 @@ export default async function SalonPage({ params }: Props) {
                   <Card key={r.id} className="p-4">
                     <Stars rating={r.rating} />
                     {r.comment && <p className="mt-2 text-sm">{r.comment}</p>}
+                    {r.photos && r.photos.length > 0 && <Gallery compact photos={r.photos.map((url, i) => ({ id: `${r.id}-${i}`, url }))} name={b.name} />}
+                    {r.owner_reply && (
+                      <div className="mt-3 rounded-xl bg-neutral-50 p-3 text-sm">
+                        <p className="text-xs font-semibold text-neutral-600">{t("salon.ownerReply", { name: b.name })}</p>
+                        <p className="mt-1 whitespace-pre-line text-neutral-700">{r.owner_reply}</p>
+                      </div>
+                    )}
                     <p className="mt-2 text-xs text-neutral-500">{t("salon.verified")} · {formatDate(r.created_at, { day: "numeric", month: "short", year: "numeric" })}</p>
                   </Card>
                 ))}

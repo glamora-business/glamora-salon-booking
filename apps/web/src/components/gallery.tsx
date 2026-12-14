@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useI18n } from "@/i18n/provider";
 
 /** Photo grid for the salon page. Tapping a photo opens a full-screen viewer (arrows, Esc, swipe). */
-export function Gallery({ photos, name }: { photos: { id: string; url: string }[]; name: string }) {
+export function Gallery({ photos, name, compact = false }: { photos: { id: string; url: string }[]; name: string; compact?: boolean }) {
   const { t } = useI18n();
   const [index, setIndex] = useState<number | null>(null);
   const touchX = useRef<number | null>(null);
@@ -41,7 +41,7 @@ export function Gallery({ photos, name }: { photos: { id: string; url: string }[
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+      <div className={compact ? "mt-3 grid max-w-xs grid-cols-3 gap-1.5" : "grid grid-cols-2 gap-2 sm:grid-cols-3"}>
         {shown.map((p, i) => (
           <button
             key={p.id}
@@ -51,7 +51,7 @@ export function Gallery({ photos, name }: { photos: { id: string; url: string }[
               setIndex(i);
             }}
             aria-label={t("gallery.open", { n: i + 1 })}
-            className="group relative aspect-[4/3] overflow-hidden rounded-xl bg-neutral-100"
+            className={`group relative overflow-hidden bg-neutral-100 ${compact ? "aspect-square rounded-lg" : "aspect-[4/3] rounded-xl"}`}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={p.url} alt={alt(i)} loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />

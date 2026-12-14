@@ -123,7 +123,7 @@ function AppointmentCard({ a, upcoming, userId }: { a: CustomerAppointment; upco
           )}
           {a.review && <span className="text-sm text-neutral-500">You rated {a.review.rating}★</span>}
         </div>
-        {canReview && <ReviewForm appointmentId={a.id} businessId={a.business_id} />}
+        {canReview && <ReviewForm appointmentId={a.id} businessId={a.business_id} userId={userId} />}
       </div>
     </Card>
   );
