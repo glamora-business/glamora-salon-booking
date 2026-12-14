@@ -13,6 +13,7 @@ import {
   type ServiceCategory,
   type Staff,
 } from "@app/core";
+import { WaitlistPrompt } from "./waitlist-prompt";
 import { ArrowLeft, Check, Users } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -323,6 +324,15 @@ export function BookingFlow(props: {
                   <Button variant="outline" className="mt-4" onClick={() => setDate(addDays(date, 1))}>
                     {t("book.nextDay")}
                   </Button>
+                  {serviceId && (
+                    <WaitlistPrompt
+                      businessId={business.id}
+                      serviceId={serviceId}
+                      date={date}
+                      isLoggedIn={isLoggedIn}
+                      loginNext={`/s/${business.slug}/book?service=${serviceId}&date=${date}`}
+                    />
+                  )}
                 </Card>
               ) : (
                 <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-4 xl:grid-cols-5">
