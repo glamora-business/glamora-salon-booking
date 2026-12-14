@@ -136,6 +136,11 @@ export async function cancelMyAppointment(db: Db, appointmentId: string) {
   check(await db.rpc("cancel_my_appointment", { p_appointment_id: appointmentId }));
 }
 
+/** Moves the customer's own upcoming booking to another available slot (enforced in the database). */
+export async function rescheduleMyAppointment(db: Db, appointmentId: string, newStartsAt: string) {
+  check(await db.rpc("reschedule_my_appointment", { p_appointment_id: appointmentId, p_new_starts_at: newStartsAt }));
+}
+
 export async function addReview(
   db: Db,
   params: { businessId: string; appointmentId: string; customerId: string; rating: number; comment?: string },

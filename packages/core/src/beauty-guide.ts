@@ -211,8 +211,8 @@ export const GUIDE_TOPICS: GuideTopic[] = [
     keywords: ["reschedule", "change time", "change date", "change booking", "postpone", "badal", "समय बदल", "तारीख बदल", "रीशेड्यूल", "बदलना"],
     q: find("Change my booking time", "बुकिंग का समय बदलें"),
     a: find(
-      "You can't edit a booking yourself yet. Cancel it from My bookings (free up to 2 hours before) and book a new time. Or contact the salon to move it.",
-      "अभी आप बुकिंग खुद एडिट नहीं कर सकते। \"मेरी बुकिंग\" से उसे कैंसल करें (2 घंटे पहले तक मुफ़्त) और नया समय बुक करें। या सैलून से संपर्क करें।",
+      "Open My bookings and tap Reschedule on an upcoming booking. Pick a new day and time. You can do this up to 2 hours before the appointment, and twice per booking. Beyond that, cancel and rebook or call the salon.",
+      "\"मेरी बुकिंग\" खोलें और आने वाली बुकिंग पर Reschedule दबाएं। नया दिन और समय चुनें। यह अपॉइंटमेंट से 2 घंटे पहले तक, और हर बुकिंग पर दो बार हो सकता है। इसके बाद कैंसल करके दोबारा बुक करें या सैलून को कॉल करें।",
     ),
     cta: { href: "/account", label: find("My bookings", "मेरी बुकिंग") },
   },

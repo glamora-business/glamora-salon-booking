@@ -126,6 +126,7 @@ export interface Appointment {
   amount_due_online: number;
   amount_paid_online: number;
   payment_expires_at: string | null;
+  reschedule_count?: number;
   created_at: string;
 }
 

@@ -1,7 +1,7 @@
 "use server";
 
 import { reviewSchema } from "@app/core";
-import { addReview, cancelMyAppointment } from "@app/db";
+import { addReview, cancelMyAppointment, rescheduleMyAppointment } from "@app/db";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
 import { processPendingRefunds } from "@/lib/refunds";
@@ -15,6 +15,18 @@ export async function cancelAppointment(id: string): Promise<ActionState> {
     await cancelMyAppointment(await createClient(), id);
     // A paid booking is queued for refund by the database; send the money back right away.
     await processPendingRefunds(id).catch((e) => console.error("refund failed", e));
+  } catch (e) {
+    return { error: (e as Error).message };
+  }
+  revalidatePath("/account");
+  return { ok: true };
+}
+
+export async function rescheduleAppointment(id: string, startsAt: string): Promise<ActionState> {
+  await requireUser();
+  if (Number.isNaN(Date.parse(startsAt))) return { error: "Please pick a time." };
+  try {
+    await rescheduleMyAppointment(await createClient(), id, new Date(startsAt).toISOString());
   } catch (e) {
     return { error: (e as Error).message };
   }

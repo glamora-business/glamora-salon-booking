@@ -8,6 +8,7 @@ import { Alert, Badge, ButtonLink, Card, EmptyState } from "@/components/ui";
 import { getProfile, requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { CancelButton, PayNowButton, ReviewForm } from "./client-parts";
+import { RescheduleButton } from "./reschedule-button";
 
 export const metadata = { title: "My bookings" };
 
@@ -80,6 +81,9 @@ function AppointmentCard({ a, upcoming, userId }: { a: CustomerAppointment; upco
   const tone = a.status === "cancelled" || a.status === "no_show" ? "red" : a.status === "completed" ? "green" : "brand";
   const canReview = !upcoming && userId && !a.review && !["cancelled", "no_show"].includes(a.status);
   const awaiting = a.payment_status === "pending" && a.status !== "cancelled" && !!a.payment_expires_at && new Date(a.payment_expires_at).getTime() > Date.now();
+  // Same 2-hour cut-off as cancelling; at most 2 reschedules; not while a payment is still pending.
+  const canReschedule =
+    !!upcoming && !awaiting && a.payment_status !== "pending" && (a.reschedule_count ?? 0) < 2 && new Date(a.starts_at).getTime() > Date.now() + 2 * 60 * 60 * 1000;
   return (
     <Card className="flex flex-col gap-4 p-4 sm:flex-row">
       <Link href={`/s/${a.business?.slug}`} className="aspect-[2/1] w-full shrink-0 overflow-hidden rounded-xl sm:aspect-auto sm:h-24 sm:w-32">
@@ -102,6 +106,7 @@ function AppointmentCard({ a, upcoming, userId }: { a: CustomerAppointment; upco
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           {awaiting && <PayNowButton id={a.id} label={`Pay ${formatINR(a.amount_due_online)} now`} />}
+          {canReschedule && <RescheduleButton id={a.id} businessId={a.business_id} serviceId={a.service_id} />}
           {upcoming && <CancelButton id={a.id} />}
           {!upcoming && (
             <ButtonLink href={`/s/${a.business?.slug}/book?service=${a.service_id}`} variant="outline" size="sm">
