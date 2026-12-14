@@ -1,6 +1,8 @@
 import { formatINR, type SalonSearchResult } from "@app/core";
 import { MapPin, Star } from "lucide-react";
 import Link from "next/link";
+import type { FavouriteState } from "@/lib/favourites";
+import { FavouriteButton } from "./favourite-button";
 
 /** Two compact cards per row on phones, up to five on wide desktops. */
 export const salonGrid =
@@ -29,9 +31,11 @@ export function SalonCover({ name, url, category, className = "" }: { name: stri
   return <img src={categoryPhoto(category)} alt={name} className={`h-full w-full object-cover ${className}`} loading="lazy" decoding="async" />;
 }
 
-export function SalonCard({ salon }: { salon: SalonSearchResult }) {
+export function SalonCard({ salon, favourites }: { salon: SalonSearchResult; favourites?: FavouriteState }) {
   const place = [salon.area, salon.city].filter(Boolean).join(", ");
   return (
+    // The heart is a sibling of the link (a button inside a link is invalid HTML).
+    <div className="relative">
     <Link href={`/s/${salon.slug}`} className="group block rounded-2xl focus-visible:outline-offset-4">
       <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-neutral-100 ring-1 ring-black/5 transition-shadow group-hover:shadow-lg">
         <SalonCover name={salon.name} url={salon.cover_url} category={salon.category} className="transition-transform duration-500 group-hover:scale-105" />
@@ -61,5 +65,9 @@ export function SalonCard({ salon }: { salon: SalonSearchResult }) {
         </p>
       </div>
     </Link>
+    {favourites && (
+      <FavouriteButton businessId={salon.id} saved={favourites.ids.has(salon.id)} signedIn={favourites.signedIn} className="absolute right-2.5 top-2.5" />
+    )}
+    </div>
   );
 }

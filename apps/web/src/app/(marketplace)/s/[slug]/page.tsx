@@ -8,7 +8,9 @@ import { Gallery } from "@/components/gallery";
 import { JsonLd } from "@/components/json-ld";
 import { SalonCover } from "@/components/salon-card";
 import { ButtonLink, Card, Stars } from "@/components/ui";
+import { FavouriteButton } from "@/components/favourite-button";
 import { getT } from "@/i18n/server";
+import { getFavouriteState } from "@/lib/favourites";
 import { absoluteUrl, citySlug } from "@/lib/seo";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { SectionTabs } from "./section-tabs";
@@ -39,6 +41,7 @@ export default async function SalonPage({ params }: Props) {
   if (!salon) notFound();
   const { business: b, services, categories, staff, hours, reviews, rating, photos } = salon;
   const t = await getT();
+  const favourites = await getFavouriteState();
 
   // Opening hours = earliest start / latest end across the team, per weekday.
   const opening = WEEKDAYS.map((day, i) => {
@@ -101,7 +104,10 @@ export default async function SalonPage({ params }: Props) {
       <div className="mb-3 hidden truncate text-sm text-neutral-500 sm:mb-4 sm:block">
         <Link href="/" className="hover:text-brand-700">{t("nav.home")}</Link> · <Link href={`/salons/${citySlug(b.city)}`} className="hover:text-brand-700">{b.city}</Link> · {b.name}
       </div>
-      <h1 className="mt-4 text-[1.75rem] font-bold leading-tight tracking-tight sm:mt-0 sm:text-3xl lg:text-4xl">{b.name}</h1>
+      <div className="mt-4 flex items-start justify-between gap-3 sm:mt-0">
+        <h1 className="text-[1.75rem] font-bold leading-tight tracking-tight sm:text-3xl lg:text-4xl">{b.name}</h1>
+        <FavouriteButton businessId={b.id} saved={favourites.ids.has(b.id)} signedIn={favourites.signedIn} variant="pill" className="shrink-0" />
+      </div>
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
         {rating ? (
           <span className="flex items-center gap-1">
