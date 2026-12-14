@@ -4,9 +4,11 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Alert, Button, Field, Input } from "@/components/ui";
+import { useI18n } from "@/i18n/provider";
 import { createClient } from "@/lib/supabase/client";
 
 export function ForgotPasswordForm() {
+  const { t } = useI18n();
   const params = useSearchParams();
   const [error, setError] = useState<string | null>(params.get("error"));
   const [sent, setSent] = useState(false);
@@ -27,8 +29,8 @@ export function ForgotPasswordForm() {
     if (error && (error.status === 429 || /rate limit|fetch/i.test(error.message))) {
       setError(
         error.status === 429 || /rate limit/i.test(error.message)
-          ? "Too many requests. Please wait a few minutes and try again."
-          : "Could not reach the server. Check your connection and try again.",
+          ? t("fp.rateLimit")
+          : t("fp.network"),
       );
       return;
     }
@@ -37,34 +39,34 @@ export function ForgotPasswordForm() {
 
   return (
     <div className="w-full max-w-sm">
-      <h1 className="text-3xl font-bold tracking-tight">Forgot your password?</h1>
-      <p className="mt-2 text-sm text-neutral-500">Enter your email and we&apos;ll send you a link to set a new one.</p>
+      <h1 className="text-3xl font-bold tracking-tight">{t("fp.title")}</h1>
+      <p className="mt-2 text-sm text-neutral-500">{t("fp.sub")}</p>
 
       {sent ? (
         <div className="mt-8 space-y-4">
           <Alert tone="green">
-            If an account exists for that email, a reset link is on its way. Open it in this same browser. The link expires after a while.
+            {t("fp.sent")}
           </Alert>
           <Button variant="outline" size="lg" className="w-full" type="button" onClick={() => setSent(false)}>
-            Use a different email
+            {t("fp.other")}
           </Button>
         </div>
       ) : (
         <form onSubmit={onSubmit} className="mt-8 space-y-4">
-          <Field label="Email">
+          <Field label={t("auth.email")}>
             <Input name="email" type="email" required autoComplete="email" />
           </Field>
           {error && <Alert>{error}</Alert>}
           <Button size="lg" className="w-full" disabled={loading}>
-            {loading ? "Please wait…" : "Send reset link"}
+            {loading ? t("auth.wait") : t("fp.send")}
           </Button>
         </form>
       )}
 
       <p className="mt-6 text-center text-sm text-neutral-500">
-        Remembered it?{" "}
+        {t("fp.remembered")}{" "}
         <Link href="/login" className="font-semibold text-brand-700">
-          Back to log in
+          {t("fp.back")}
         </Link>
       </p>
     </div>
