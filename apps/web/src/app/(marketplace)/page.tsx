@@ -12,6 +12,7 @@ import { ButtonLink, Container, SectionHeading } from "@/components/ui";
 import { site } from "@/config/site";
 import { JsonLd } from "@/components/json-ld";
 import { getLocale, getT } from "@/i18n/server";
+import { getFavouriteState } from "@/lib/favourites";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 
 // `label` is the search term (kept in English so it matches service names); `image` lives in public/images/services.
@@ -32,6 +33,7 @@ const byId = (ids: string[]) => ids.map((id) => GUIDE_TOPICS.find((x) => x.id ==
 
 export default async function HomePage() {
   const t = await getT();
+  const favourites = await getFavouriteState();
   const locale = await getLocale();
   const vars = { priceInr: site.plan.priceInr, trialDays: site.plan.trialDays, supportEmail: site.supportEmail };
   const fill = (x: string) => fillGuideText(x, vars);
@@ -164,7 +166,7 @@ export default async function HomePage() {
             >
               {salons.map((s) => (
                 <div key={s.id} className="w-64 shrink-0 xl:w-72">
-                  <SalonCard salon={s} />
+                  <SalonCard salon={s} favourites={favourites} />
                 </div>
               ))}
             </Carousel>

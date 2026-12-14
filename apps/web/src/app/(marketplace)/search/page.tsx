@@ -8,6 +8,7 @@ import { Container, EmptyState } from "@/components/ui";
 import { site } from "@/config/site";
 import { getT } from "@/i18n/server";
 import { applyFilters } from "@/lib/search-filters";
+import { getFavouriteState } from "@/lib/favourites";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 
 type SearchParams = Promise<{ q?: string; city?: string; sort?: string; rating?: string; price?: string }>;
@@ -22,6 +23,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
 export default async function SearchPage({ searchParams }: { searchParams: SearchParams }) {
   const { q = "", city = "", sort, rating, price } = await searchParams;
   const t = await getT();
+  const favourites = await getFavouriteState();
   const all = isSupabaseConfigured() ? await searchSalons(await createClient(), { query: q, city, limit: 60 }) : [];
   const salons = applyFilters(all, { sort, rating, price });
   const heading = [q || t("search.salons"), city && t("search.inCity", { city })].filter(Boolean).join(" ");
@@ -43,7 +45,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
           {salons.length ? (
             <div className={salonGrid}>
               {salons.map((s) => (
-                <SalonCard key={s.id} salon={s} />
+                <SalonCard key={s.id} salon={s} favourites={favourites} />
               ))}
             </div>
           ) : (

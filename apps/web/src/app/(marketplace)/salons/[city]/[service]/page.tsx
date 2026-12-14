@@ -7,6 +7,7 @@ import { SalonCard, salonGrid } from "@/components/salon-card";
 import { Container, EmptyState } from "@/components/ui";
 import { site } from "@/config/site";
 import { absoluteUrl, citySlug, cityFromSlug, serviceFromSlug, serviceLandings } from "@/lib/seo";
+import { getFavouriteState } from "@/lib/favourites";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 
 type Props = { params: Promise<{ city: string; service: string }> };
@@ -35,6 +36,7 @@ export default async function CityServicePage({ params }: Props) {
   const salons = isSupabaseConfigured()
     ? await searchSalons(await createClient(), { city, query: service.query, limit: 60 }).catch(() => [])
     : [];
+  const favourites = await getFavouriteState();
 
   return (
     <Container size="wide" className="py-8 sm:py-10">
@@ -66,7 +68,7 @@ export default async function CityServicePage({ params }: Props) {
         {salons.length ? (
           <div className={salonGrid}>
             {salons.map((s) => (
-              <SalonCard key={s.id} salon={s} />
+              <SalonCard key={s.id} salon={s} favourites={favourites} />
             ))}
           </div>
         ) : (
