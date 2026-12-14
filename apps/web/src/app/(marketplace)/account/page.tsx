@@ -9,6 +9,7 @@ import { getProfile, requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { CancelButton, PayNowButton, ReviewForm } from "./client-parts";
 import { RescheduleButton } from "./reschedule-button";
+import { WaitlistSection } from "./waitlist-section";
 
 export const metadata = { title: "My bookings" };
 
@@ -50,6 +51,8 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         ) : (
           <EmptyState title="No upcoming appointments" description="Your next booking will show up here." action={<ButtonLink href="/search">Find a salon</ButtonLink>} />
         )}
+
+        <WaitlistSection />
 
         {past.length > 0 && (
           <>
