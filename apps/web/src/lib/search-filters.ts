@@ -3,6 +3,7 @@ import type { SalonSearchResult } from "@app/core";
 // `label` is a translation key (see i18n/messages) so the filter bar follows the selected language.
 export const SORTS = [
   { value: "", label: "filter.sort.recommended" },
+  { value: "nearest", label: "filter.sort.nearest" },
   { value: "rating", label: "filter.sort.rating" },
   { value: "price_asc", label: "filter.sort.priceAsc" },
   { value: "price_desc", label: "filter.sort.priceDesc" },

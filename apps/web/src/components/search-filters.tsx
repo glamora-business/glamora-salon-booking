@@ -4,7 +4,7 @@ import { PRICES, RATINGS, SORTS, type SearchFilters } from "@/lib/search-filters
 import { Select } from "./ui";
 
 /** Plain GET form: works without JavaScript and keeps every filter in the URL. Collapsible on phones. */
-export async function SearchFilterBar({ q, city, values }: { q: string; city: string; values: SearchFilters }) {
+export async function SearchFilterBar({ q, city, near, values }: { q: string; city: string; near?: string; values: SearchFilters }) {
   const t = await getT();
   const active = [values.sort, values.rating, values.price].filter(Boolean).length;
   const field = (name: string, label: string, options: readonly { value: string; label: string }[], current = "") => (
@@ -28,13 +28,14 @@ export async function SearchFilterBar({ q, city, values }: { q: string; city: st
       <form action="/search" className="grid gap-3 p-4 pt-1 sm:grid-cols-2 md:flex md:flex-wrap md:items-end md:pt-4">
         {q && <input type="hidden" name="q" value={q} />}
         {city && <input type="hidden" name="city" value={city} />}
+        {near && <input type="hidden" name="near" value={near} />}
         {field("sort", t("search.sortBy"), SORTS, values.sort)}
         {field("rating", t("search.rating"), RATINGS, values.rating)}
         {field("price", t("search.price"), PRICES, values.price)}
         <div className="flex items-center gap-3 sm:col-span-2 md:col-span-1">
           <button className="h-10 rounded-full bg-brand-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-700">{t("search.apply")}</button>
           {active > 0 && (
-            <a href={`/search?${new URLSearchParams({ ...(q && { q }), ...(city && { city }) }).toString()}`} className="py-2 text-sm font-semibold text-brand-700 hover:underline">
+            <a href={`/search?${new URLSearchParams({ ...(q && { q }), ...(city && { city }), ...(near && { near }) }).toString()}`} className="py-2 text-sm font-semibold text-brand-700 hover:underline">
               {t("search.clear")}
             </a>
           )}

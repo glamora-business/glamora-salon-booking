@@ -41,6 +41,9 @@ export default async function SalonPage({ params }: Props) {
   if (!salon) notFound();
   const { business: b, services, categories, staff, hours, reviews, rating, photos } = salon;
   const t = await getT();
+  const hasCoords = b.latitude != null && b.longitude != null;
+  const lat = Number(b.latitude);
+  const lng = Number(b.longitude);
   const favourites = await getFavouriteState();
 
   // Opening hours = earliest start / latest end across the team, per weekday.
@@ -74,6 +77,7 @@ export default async function SalonPage({ params }: Props) {
     url: absoluteUrl(`/s/${b.slug}`),
     image: photos.length ? photos.slice(0, 6).map((p) => p.url) : (b.cover_url ?? undefined),
     telephone: b.phone ?? undefined,
+    ...(hasCoords ? { geo: { "@type": "GeoCoordinates", latitude: lat, longitude: lng } } : {}),
     priceRange: fromPrice != null ? `From ${formatINR(fromPrice)}` : undefined,
     address: {
       "@type": "PostalAddress",
@@ -232,6 +236,17 @@ export default async function SalonPage({ params }: Props) {
                 {t("salon.bookNow")}
               </ButtonLink>
             </div>
+            {hasCoords && (
+              <div className="mt-6 overflow-hidden rounded-xl border border-neutral-200">
+                <iframe
+                  title={t("salon.mapTitle", { name: b.name })}
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  className="h-44 w-full"
+                  src={`https://www.openstreetmap.org/export/embed.html?bbox=${lng - 0.005}%2C${lat - 0.003}%2C${lng + 0.005}%2C${lat + 0.003}&layer=mapnik&marker=${lat}%2C${lng}`}
+                />
+              </div>
+            )}
             <div className="mt-6 space-y-3 text-sm">
               <p className="flex gap-2 break-words">
                 <MapPin className="h-4 w-4 shrink-0 text-neutral-400" />
@@ -259,7 +274,11 @@ export default async function SalonPage({ params }: Props) {
               className="mt-4 block text-sm font-semibold text-brand-700"
               target="_blank"
               rel="noreferrer"
-              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([b.name, b.address, b.area, b.city].filter(Boolean).join(", "))}`}
+              href={
+                hasCoords
+                  ? `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`
+                  : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([b.name, b.address, b.area, b.city].filter(Boolean).join(", "))}`
+              }
             >
               {t("salon.directions")} →
             </a>
