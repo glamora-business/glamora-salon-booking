@@ -11,6 +11,7 @@ import { resumePayment, verifyPayment } from "../s/[slug]/book/actions";
 import { cancelAppointment, submitReview } from "./actions";
 
 export function CancelButton({ id }: { id: string }) {
+  const { t } = useI18n();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   return (
@@ -20,14 +21,14 @@ export function CancelButton({ id }: { id: string }) {
         size="sm"
         disabled={pending}
         onClick={() => {
-          if (!confirm("Cancel this appointment?")) return;
+          if (!confirm(t("account.cancelConfirm"))) return;
           start(async () => {
             const res = await cancelAppointment(id);
             if (res?.error) setError(res.error);
           });
         }}
       >
-        {pending ? "Cancelling…" : "Cancel booking"}
+        {pending ? t("account.cancelling") : t("account.cancel")}
       </Button>
       {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
     </div>
@@ -36,6 +37,7 @@ export function CancelButton({ id }: { id: string }) {
 
 /** Re-opens Razorpay Checkout for a booking whose 15-minute payment hold is still running. */
 export function PayNowButton({ id, label }: { id: string; label: string }) {
+  const { t } = useI18n();
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -66,7 +68,7 @@ export function PayNowButton({ id, label }: { id: string; label: string }) {
           })
         }
       >
-        {pending ? "Opening…" : label}
+        {pending ? t("account.opening") : label}
       </Button>
       {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
     </div>
@@ -110,15 +112,15 @@ export function ReviewForm({ appointmentId, businessId, userId }: { appointmentI
       <input type="hidden" name="business_id" value={businessId} />
       <input type="hidden" name="rating" value={rating} />
       <input type="hidden" name="photos" value={JSON.stringify(photos)} />
-      <p className="text-sm font-medium">How was your visit?</p>
+      <p className="text-sm font-medium">{t("review.how")}</p>
       <div className="-ml-1 flex gap-0.5">
         {[1, 2, 3, 4, 5].map((n) => (
-          <button type="button" key={n} onClick={() => setRating(n)} className={`p-1 text-3xl leading-none sm:text-2xl ${n <= rating ? "text-amber-500" : "text-neutral-300"}`} aria-label={`${n} stars`}>
+          <button type="button" key={n} onClick={() => setRating(n)} className={`p-1 text-3xl leading-none sm:text-2xl ${n <= rating ? "text-amber-500" : "text-neutral-300"}`} aria-label={t("review.stars", { n })}>
             ★
           </button>
         ))}
       </div>
-      <Textarea name="comment" placeholder="Share a few words (optional)" maxLength={1000} />
+      <Textarea name="comment" placeholder={t("review.commentPh")} maxLength={1000} />
       <div>
         {photos.length > 0 && (
           <ul className="mb-2 flex flex-wrap gap-2">
@@ -148,7 +150,7 @@ export function ReviewForm({ appointmentId, businessId, userId }: { appointmentI
       </div>
       {state?.error && <Alert>{state.error}</Alert>}
       <Button size="sm" disabled={pending || uploading || rating === 0}>
-        Submit review
+        {t("review.submit")}
       </Button>
     </form>
   );

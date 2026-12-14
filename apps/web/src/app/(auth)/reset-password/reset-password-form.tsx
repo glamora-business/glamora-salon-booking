@@ -4,9 +4,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Alert, Button, Field, Input } from "@/components/ui";
+import { useI18n } from "@/i18n/provider";
 import { createClient } from "@/lib/supabase/client";
 
 export function ResetPasswordForm() {
+  const { t } = useI18n();
   const router = useRouter();
   // null = still checking, false = no recovery session (link missing/expired), true = ready
   const [ready, setReady] = useState<boolean | null>(null);
@@ -26,7 +28,7 @@ export function ResetPasswordForm() {
     const form = new FormData(e.currentTarget);
     const password = String(form.get("password"));
     if (password !== String(form.get("confirm"))) {
-      setError("Passwords do not match.");
+      setError(t("rp.mismatch"));
       return;
     }
 
@@ -35,9 +37,9 @@ export function ResetPasswordForm() {
     if (error) {
       setError(
         /same|different/i.test(error.message)
-          ? "Your new password must be different from the old one."
+          ? t("rp.same")
           : /expired|session|not authenticated/i.test(error.message)
-            ? "This reset link has expired. Please request a new one."
+            ? t("rp.expiredErr")
             : error.message,
       );
       setLoading(false);
@@ -52,17 +54,17 @@ export function ResetPasswordForm() {
     }, 1500);
   }
 
-  if (ready === null) return <p className="text-sm text-neutral-500">Checking your reset link…</p>;
+  if (ready === null) return <p className="text-sm text-neutral-500">{t("rp.checking")}</p>;
 
   if (!ready) {
     return (
       <div className="w-full max-w-sm">
-        <h1 className="text-3xl font-bold tracking-tight">Link expired</h1>
+        <h1 className="text-3xl font-bold tracking-tight">{t("rp.expiredTitle")}</h1>
         <div className="mt-6 space-y-4">
-          <Alert>This password reset link is invalid, already used, or has expired.</Alert>
+          <Alert>{t("rp.expiredText")}</Alert>
           <Link href="/forgot-password" className="block">
             <Button size="lg" className="w-full" type="button">
-              Request a new link
+              {t("rp.requestNew")}
             </Button>
           </Link>
         </div>
@@ -72,24 +74,24 @@ export function ResetPasswordForm() {
 
   return (
     <div className="w-full max-w-sm">
-      <h1 className="text-3xl font-bold tracking-tight">Set a new password</h1>
-      <p className="mt-2 text-sm text-neutral-500">Choose a password you haven&apos;t used here before.</p>
+      <h1 className="text-3xl font-bold tracking-tight">{t("rp.title")}</h1>
+      <p className="mt-2 text-sm text-neutral-500">{t("rp.sub")}</p>
 
       {done ? (
         <div className="mt-8">
-          <Alert tone="green">Password updated. Taking you to your account…</Alert>
+          <Alert tone="green">{t("rp.done")}</Alert>
         </div>
       ) : (
         <form onSubmit={onSubmit} className="mt-8 space-y-4">
-          <Field label="New password" hint="At least 6 characters">
+          <Field label={t("rp.newPassword")} hint={t("rp.hint")}>
             <Input name="password" type="password" required minLength={6} autoComplete="new-password" />
           </Field>
-          <Field label="Confirm new password">
+          <Field label={t("rp.confirm")}>
             <Input name="confirm" type="password" required minLength={6} autoComplete="new-password" />
           </Field>
           {error && <Alert>{error}</Alert>}
           <Button size="lg" className="w-full" disabled={loading}>
-            {loading ? "Please wait…" : "Update password"}
+            {loading ? t("auth.wait") : t("rp.update")}
           </Button>
         </form>
       )}

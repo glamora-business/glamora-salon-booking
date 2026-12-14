@@ -1,8 +1,9 @@
-import { APPOINTMENT_STATUS_LABEL, formatDateTime, formatDuration, formatINR } from "@app/core";
+import { formatDateTime, formatDuration, formatINR } from "@app/core";
 import { getMyAppointments, type CustomerAppointment } from "@app/db";
 import Link from "next/link";
 import { Avatar } from "@/components/avatar";
 import { getT } from "@/i18n/server";
+import type { MessageKey } from "@/i18n/messages/en";
 import { SalonCover } from "@/components/salon-card";
 import { Alert, Badge, ButtonLink, Card, EmptyState } from "@/components/ui";
 import { getProfile, requireUser } from "@/lib/auth";
@@ -10,6 +11,8 @@ import { createClient } from "@/lib/supabase/server";
 import { CancelButton, PayNowButton, ReviewForm } from "./client-parts";
 import { RescheduleButton } from "./reschedule-button";
 import { WaitlistSection } from "./waitlist-section";
+
+type T = (key: MessageKey, vars?: Record<string, string | number>) => string;
 
 export const metadata = { title: "My bookings" };
 
@@ -28,38 +31,38 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   return (
     <div className="mx-auto grid max-w-6xl gap-8 px-4 py-6 sm:px-6 sm:py-10 lg:grid-cols-[1fr_320px] lg:gap-10 lg:px-8">
       <div className="min-w-0">
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">My bookings</h1>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{t("account.title")}</h1>
         {booked && payment === "pending" ? (
           <div className="mt-4">
-            <Alert tone="amber">Your slot is held for 15 minutes. Complete the payment below to confirm it, or it will be released.</Alert>
+            <Alert tone="amber">{t("account.held")}</Alert>
           </div>
         ) : (
           booked && (
             <div className="mt-4">
-              <Alert tone="green">Your booking is confirmed! We’ve sent the details to your email.</Alert>
+              <Alert tone="green">{t("account.confirmed")}</Alert>
             </div>
           )
         )}
 
-        <h2 className="mb-4 mt-8 text-lg font-semibold">Upcoming</h2>
+        <h2 className="mb-4 mt-8 text-lg font-semibold">{t("account.upcoming")}</h2>
         {upcoming.length ? (
           <div className="space-y-4">
             {upcoming.map((a) => (
-              <AppointmentCard key={a.id} a={a} upcoming />
+              <AppointmentCard key={a.id} a={a} t={t} upcoming />
             ))}
           </div>
         ) : (
-          <EmptyState title="No upcoming appointments" description="Your next booking will show up here." action={<ButtonLink href="/search">Find a salon</ButtonLink>} />
+          <EmptyState title={t("account.noUpcoming")} description={t("account.noUpcomingText")} action={<ButtonLink href="/search">{t("account.findSalon")}</ButtonLink>} />
         )}
 
         <WaitlistSection />
 
         {past.length > 0 && (
           <>
-            <h2 className="mb-4 mt-10 text-lg font-semibold">Past</h2>
+            <h2 className="mb-4 mt-10 text-lg font-semibold">{t("account.past")}</h2>
             <div className="space-y-4">
               {past.map((a) => (
-                <AppointmentCard key={a.id} a={a} userId={user.id} />
+                <AppointmentCard key={a.id} a={a} t={t} userId={user.id} />
               ))}
             </div>
           </>
@@ -80,7 +83,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   );
 }
 
-function AppointmentCard({ a, upcoming, userId }: { a: CustomerAppointment; upcoming?: boolean; userId?: string }) {
+function AppointmentCard({ a, t, upcoming, userId }: { a: CustomerAppointment; t: T; upcoming?: boolean; userId?: string }) {
   const tone = a.status === "cancelled" || a.status === "no_show" ? "red" : a.status === "completed" ? "green" : "brand";
   const canReview = !upcoming && userId && !a.review && !["cancelled", "no_show"].includes(a.status);
   const awaiting = a.payment_status === "pending" && a.status !== "cancelled" && !!a.payment_expires_at && new Date(a.payment_expires_at).getTime() > Date.now();
@@ -97,31 +100,31 @@ function AppointmentCard({ a, upcoming, userId }: { a: CustomerAppointment; upco
           <Link href={`/s/${a.business?.slug}`} className="font-semibold">
             {a.business?.name}
           </Link>
-          <Badge tone={tone}>{APPOINTMENT_STATUS_LABEL[a.status]}</Badge>
-          {awaiting && <Badge tone="amber">Awaiting payment</Badge>}
-          {a.payment_status === "paid" && <Badge tone="green">Paid online {formatINR(a.amount_paid_online)}</Badge>}
-          {a.payment_status === "refund_pending" && <Badge tone="amber">Refund in progress</Badge>}
-          {a.payment_status === "refunded" && <Badge tone="neutral">Refunded {formatINR(a.amount_paid_online)}</Badge>}
+          <Badge tone={tone}>{t(`status.${a.status}` as MessageKey)}</Badge>
+          {awaiting && <Badge tone="amber">{t("account.awaiting")}</Badge>}
+          {a.payment_status === "paid" && <Badge tone="green">{t("account.paidOnline", { amount: formatINR(a.amount_paid_online) })}</Badge>}
+          {a.payment_status === "refund_pending" && <Badge tone="amber">{t("account.refundPending")}</Badge>}
+          {a.payment_status === "refunded" && <Badge tone="neutral">{t("account.refunded", { amount: formatINR(a.amount_paid_online) })}</Badge>}
         </div>
         <p className="mt-1 text-sm">{formatDateTime(a.starts_at)}</p>
         <p className="text-sm text-neutral-500">
-          {a.service?.name} · {formatDuration(a.service?.duration_min ?? 0)} · with {a.staff?.name} · {formatINR(a.price)}
+          {t("account.detail", { service: a.service?.name ?? "", duration: formatDuration(a.service?.duration_min ?? 0), staff: a.staff?.name ?? "", price: formatINR(a.price) })}
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
-          {awaiting && <PayNowButton id={a.id} label={`Pay ${formatINR(a.amount_due_online)} now`} />}
+          {awaiting && <PayNowButton id={a.id} label={t("account.payNow", { amount: formatINR(a.amount_due_online) })} />}
           {canReschedule && <RescheduleButton id={a.id} businessId={a.business_id} serviceId={a.service_id} />}
           {upcoming && <CancelButton id={a.id} />}
           {!upcoming && (
             <ButtonLink href={`/s/${a.business?.slug}/book?service=${a.service_id}`} variant="outline" size="sm">
-              Book again
+              {t("account.bookAgain")}
             </ButtonLink>
           )}
           {a.status === "completed" && (
             <ButtonLink href={`/receipt/${a.id}`} target="_blank" variant="outline" size="sm">
-              Receipt
+              {t("account.receipt")}
             </ButtonLink>
           )}
-          {a.review && <span className="text-sm text-neutral-500">You rated {a.review.rating}★</span>}
+          {a.review && <span className="text-sm text-neutral-500">{t("account.rated", { n: a.review.rating })}</span>}
         </div>
         {canReview && <ReviewForm appointmentId={a.id} businessId={a.business_id} userId={userId} />}
       </div>
