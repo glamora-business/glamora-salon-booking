@@ -1,4 +1,4 @@
-import { formatINR, type SalonSearchResult } from "@app/core";
+import { formatDistance, formatINR, type SalonSearchResult } from "@app/core";
 import { MapPin, Star } from "lucide-react";
 import Link from "next/link";
 import type { FavouriteState } from "@/lib/favourites";
@@ -31,7 +31,7 @@ export function SalonCover({ name, url, category, className = "" }: { name: stri
   return <img src={categoryPhoto(category)} alt={name} className={`h-full w-full object-cover ${className}`} loading="lazy" decoding="async" />;
 }
 
-export function SalonCard({ salon, favourites }: { salon: SalonSearchResult; favourites?: FavouriteState }) {
+export function SalonCard({ salon, favourites, distanceKm }: { salon: SalonSearchResult; favourites?: FavouriteState; distanceKm?: number | null }) {
   const place = [salon.area, salon.city].filter(Boolean).join(", ");
   return (
     // The heart is a sibling of the link (a button inside a link is invalid HTML).
@@ -56,6 +56,7 @@ export function SalonCard({ salon, favourites }: { salon: SalonSearchResult; fav
           <p className="mt-1 flex items-center gap-1 text-sm text-neutral-600">
             <MapPin className="h-3.5 w-3.5 shrink-0 text-neutral-400" aria-hidden />
             <span className="truncate">{place}</span>
+            {distanceKm != null && <span className="shrink-0 font-medium text-brand-700">· {formatDistance(distanceKm)}</span>}
           </p>
         )}
         <p className="mt-1.5 flex items-center justify-between gap-2 text-sm">

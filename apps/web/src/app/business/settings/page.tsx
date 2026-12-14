@@ -4,6 +4,7 @@ import { requireBusiness } from "@/lib/auth";
 import { BusinessForm } from "./business-form";
 import { CoverUpload } from "./cover-upload";
 import { GalleryManager } from "./gallery-manager";
+import { LocationForm } from "./location-form";
 import { TaxForm } from "./tax-form";
 
 export const metadata = { title: "Settings" };
@@ -28,6 +29,13 @@ export default async function SettingsPage() {
         <h2 className="mb-1 font-semibold">Photo gallery</h2>
         <p className="mb-4 text-sm text-neutral-500">Show your work. Customers see these photos on your salon page. Up to 12 photos.</p>
         <GalleryManager businessId={business.id} photos={photos ?? []} />
+      </Card>
+      <Card className="p-6">
+        <h2 className="mb-4 font-semibold">Map location</h2>
+        <LocationForm
+          current={business.latitude != null && business.longitude != null ? `${business.latitude}, ${business.longitude}` : ""}
+          mapsQuery={[business.name, business.address, business.area, business.city].filter(Boolean).join(", ")}
+        />
       </Card>
       <Card className="p-6">
         <h2 className="mb-1 font-semibold">Tax and invoices</h2>

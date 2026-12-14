@@ -20,6 +20,8 @@ export type PaymentMode = "none" | "deposit" | "full";
 export type PaymentStatus = "none" | "pending" | "paid" | "refund_pending" | "refunded" | "failed";
 
 export interface Business {
+  latitude?: number | null;
+  longitude?: number | null;
   id: string;
   owner_id: string;
   name: string;

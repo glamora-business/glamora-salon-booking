@@ -1,8 +1,10 @@
+import { distanceKm, parseCoordinates } from "@app/core";
 import { searchSalons } from "@app/db";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SalonCard, salonGrid } from "@/components/salon-card";
 import { SearchBar } from "@/components/search-bar";
+import { NearMeButton } from "@/components/near-me-button";
 import { SearchFilterBar } from "@/components/search-filters";
 import { Container, EmptyState } from "@/components/ui";
 import { site } from "@/config/site";
@@ -11,7 +13,7 @@ import { applyFilters } from "@/lib/search-filters";
 import { getFavouriteState } from "@/lib/favourites";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 
-type SearchParams = Promise<{ q?: string; city?: string; sort?: string; rating?: string; price?: string }>;
+type SearchParams = Promise<{ q?: string; city?: string; sort?: string; rating?: string; price?: string; near?: string }>;
 
 export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
   const { q = "", city = "" } = await searchParams;
@@ -21,11 +23,23 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
 }
 
 export default async function SearchPage({ searchParams }: { searchParams: SearchParams }) {
-  const { q = "", city = "", sort, rating, price } = await searchParams;
+  const { q = "", city = "", sort, rating, price, near = "" } = await searchParams;
   const t = await getT();
   const favourites = await getFavouriteState();
   const all = isSupabaseConfigured() ? await searchSalons(await createClient(), { query: q, city, limit: 60 }) : [];
-  const salons = applyFilters(all, { sort, rating, price });
+  const here = parseCoordinates(near);
+  // Distances come from salon coordinates and the visitor's position in the URL; nothing is stored.
+  const coords = new Map<string, { lat: number; lng: number }>();
+  if (here && all.length && isSupabaseConfigured()) {
+    const { data } = await (await createClient()).rpc("business_coords", { p_ids: all.map((s) => s.id) });
+    for (const r of (data ?? []) as { id: string; latitude: number; longitude: number }[]) coords.set(r.id, { lat: Number(r.latitude), lng: Number(r.longitude) });
+  }
+  const km = (id: string) => (here && coords.has(id) ? distanceKm(here, coords.get(id)!) : null);
+  let salons = applyFilters(all, { sort, rating, price });
+  if (here && sort === "nearest") {
+    // Salons without a saved location go last, in their usual order.
+    salons = [...salons].sort((a, b) => (km(a.id) ?? Number.POSITIVE_INFINITY) - (km(b.id) ?? Number.POSITIVE_INFINITY));
+  }
   const heading = [q || t("search.salons"), city && t("search.inCity", { city })].filter(Boolean).join(" ");
 
   return (
@@ -40,12 +54,13 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
         <p className="mt-1 text-sm text-neutral-600" aria-live="polite">
           {t(salons.length === 1 ? "search.count.one" : "search.count.many", { n: salons.length })}
         </p>
-        <SearchFilterBar q={q} city={city} values={{ sort, rating, price }} />
+        <NearMeButton active={!!here} />
+        <SearchFilterBar q={q} city={city} near={here ? near : undefined} values={{ sort, rating, price }} />
         <div className="mt-6">
           {salons.length ? (
             <div className={salonGrid}>
               {salons.map((s) => (
-                <SalonCard key={s.id} salon={s} favourites={favourites} />
+                <SalonCard key={s.id} salon={s} favourites={favourites} distanceKm={km(s.id)} />
               ))}
             </div>
           ) : (
