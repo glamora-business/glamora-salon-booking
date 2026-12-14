@@ -3,6 +3,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type {
   Appointment,
+  BusinessPhoto,
   AvailableSlot,
   Business,
   Review,
@@ -39,6 +40,7 @@ export interface SalonDetail {
   staffServices: { staff_id: string; service_id: string }[];
   hours: StaffHours[];
   reviews: (Review & { author: string | null })[];
+  photos: BusinessPhoto[];
   rating: number | null;
 }
 
@@ -46,13 +48,15 @@ export async function getSalonBySlug(db: Db, slug: string): Promise<SalonDetail 
   const { data: business } = await db.from("businesses").select("*").eq("slug", slug).maybeSingle<Business>();
   if (!business) return null;
   const id = business.id;
-  const [categories, services, staff, staffServices, hours, reviews] = await Promise.all([
+  const [categories, services, staff, staffServices, hours, reviews, photos] = await Promise.all([
     db.from("service_categories").select("*").eq("business_id", id).order("sort_order"),
     db.from("services").select("*").eq("business_id", id).eq("is_active", true).order("created_at"),
     db.from("staff").select("*").eq("business_id", id).eq("is_active", true).order("sort_order"),
     db.from("staff_services").select("staff_id, service_id").eq("business_id", id),
     db.from("staff_hours").select("*").eq("business_id", id),
     db.from("reviews").select("*").eq("business_id", id).order("created_at", { ascending: false }).limit(20),
+    // Tolerate the gallery table not existing yet (migration not applied): treat as no photos.
+    db.from("business_photos").select("*").eq("business_id", id).order("sort_order"),
   ]);
   const reviewRows = check<Review[]>(reviews) ?? [];
   const rating = reviewRows.length
@@ -67,6 +71,7 @@ export async function getSalonBySlug(db: Db, slug: string): Promise<SalonDetail 
     hours: check<StaffHours[]>(hours) ?? [],
     // Reviewer names are private; show a friendly label instead.
     reviews: reviewRows.map((r) => ({ ...r, author: null })),
+    photos: photos.error ? [] : ((photos.data as BusinessPhoto[] | null) ?? []),
     rating,
   };
 }

@@ -3,12 +3,14 @@ import { site } from "@/config/site";
 import { requireBusiness } from "@/lib/auth";
 import { BusinessForm } from "./business-form";
 import { CoverUpload } from "./cover-upload";
+import { GalleryManager } from "./gallery-manager";
 import { TaxForm } from "./tax-form";
 
 export const metadata = { title: "Settings" };
 
 export default async function SettingsPage() {
-  const { business } = await requireBusiness();
+  const { business, supabase } = await requireBusiness();
+  const { data: photos } = await supabase.from("business_photos").select("id, url").eq("business_id", business.id).order("sort_order");
   const bookingUrl = `${site.url}/s/${business.slug}`;
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -21,6 +23,11 @@ export default async function SettingsPage() {
       <Card className="p-6">
         <h2 className="mb-4 font-semibold">Cover photo</h2>
         <CoverUpload businessId={business.id} current={business.cover_url} />
+      </Card>
+      <Card className="p-6">
+        <h2 className="mb-1 font-semibold">Photo gallery</h2>
+        <p className="mb-4 text-sm text-neutral-500">Show your work. Customers see these photos on your salon page. Up to 12 photos.</p>
+        <GalleryManager businessId={business.id} photos={photos ?? []} />
       </Card>
       <Card className="p-6">
         <h2 className="mb-1 font-semibold">Tax and invoices</h2>

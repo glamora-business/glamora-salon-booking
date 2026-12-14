@@ -4,6 +4,7 @@ import { MapPin, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Gallery } from "@/components/gallery";
 import { JsonLd } from "@/components/json-ld";
 import { SalonCover } from "@/components/salon-card";
 import { ButtonLink, Card, Stars } from "@/components/ui";
@@ -36,7 +37,7 @@ export default async function SalonPage({ params }: Props) {
   const { slug } = await params;
   const salon = await load(slug);
   if (!salon) notFound();
-  const { business: b, services, categories, staff, hours, reviews, rating } = salon;
+  const { business: b, services, categories, staff, hours, reviews, rating, photos } = salon;
   const t = await getT();
 
   // Opening hours = earliest start / latest end across the team, per weekday.
@@ -56,6 +57,7 @@ export default async function SalonPage({ params }: Props) {
   const fromPrice = bookable.length ? Math.min(...bookable.map((s) => s.price)) : null;
   const tabs = [
     { id: "services", label: t("salon.services") },
+    ...(photos.length ? [{ id: "photos", label: t("salon.photos") }] : []),
     ...(staff.length ? [{ id: "team", label: t("salon.team") }] : []),
     { id: "reviews", label: t("salon.reviews") },
     { id: "about", label: t("salon.about") },
@@ -67,7 +69,7 @@ export default async function SalonPage({ params }: Props) {
     name: b.name,
     description: b.description ?? undefined,
     url: absoluteUrl(`/s/${b.slug}`),
-    image: b.cover_url ?? undefined,
+    image: photos.length ? photos.slice(0, 6).map((p) => p.url) : (b.cover_url ?? undefined),
     telephone: b.phone ?? undefined,
     priceRange: fromPrice != null ? `From ${formatINR(fromPrice)}` : undefined,
     address: {
@@ -158,6 +160,13 @@ export default async function SalonPage({ params }: Props) {
               ))}
             </div>
           </section>
+
+          {photos.length > 0 && (
+            <section id="photos" className="scroll-mt-36">
+              <h2 className="mb-4 text-xl font-bold sm:text-2xl">{t("salon.photos")}</h2>
+              <Gallery photos={photos} name={b.name} />
+            </section>
+          )}
 
           {staff.length > 0 && (
             <section id="team" className="scroll-mt-36">

@@ -130,6 +130,13 @@ export interface Appointment {
   created_at: string;
 }
 
+export interface BusinessPhoto {
+  id: string;
+  business_id: string;
+  url: string;
+  sort_order: number;
+}
+
 export interface Review {
   id: string;
   business_id: string;
