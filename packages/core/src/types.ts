@@ -147,6 +147,9 @@ export interface Review {
   rating: number;
   comment: string | null;
   created_at: string;
+  photos?: string[];
+  owner_reply?: string | null;
+  owner_replied_at?: string | null;
 }
 
 export interface SalonSearchResult {

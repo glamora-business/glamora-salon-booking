@@ -38,6 +38,15 @@ export async function submitReview(_: ActionState, form: FormData): Promise<Acti
   const user = await requireUser();
   const parsed = reviewSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: "Please choose a rating." };
+  // Photos were uploaded by the browser into the customer's own folder; only accept URLs from there.
+  let photos: string[] = [];
+  try {
+    const raw = JSON.parse(String(form.get("photos") ?? "[]"));
+    const prefix = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/review-photos/${user.id}/`;
+    if (Array.isArray(raw)) photos = raw.filter((u): u is string => typeof u === "string" && u.startsWith(prefix) && !u.slice(prefix.length).includes("..")).slice(0, 3);
+  } catch {
+    photos = [];
+  }
   try {
     await addReview(await createClient(), {
       businessId: String(form.get("business_id")),
@@ -45,6 +54,7 @@ export async function submitReview(_: ActionState, form: FormData): Promise<Acti
       customerId: user.id,
       rating: parsed.data.rating,
       comment: parsed.data.comment || undefined,
+      photos,
     });
   } catch (e) {
     return { error: (e as Error).message };

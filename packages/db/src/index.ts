@@ -148,7 +148,7 @@ export async function rescheduleMyAppointment(db: Db, appointmentId: string, new
 
 export async function addReview(
   db: Db,
-  params: { businessId: string; appointmentId: string; customerId: string; rating: number; comment?: string },
+  params: { businessId: string; appointmentId: string; customerId: string; rating: number; comment?: string; photos?: string[] },
 ) {
   check(
     await db.from("reviews").insert({
@@ -157,6 +157,7 @@ export async function addReview(
       customer_id: params.customerId,
       rating: params.rating,
       comment: params.comment || null,
+      photos: params.photos ?? [],
     }),
   );
 }
