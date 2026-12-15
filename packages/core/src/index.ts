@@ -8,3 +8,4 @@ export * from "./geo";
 export * from "./calendar";
 export * from "./ratings";
 export * from "./pwa";
+export * from "./rewards";
