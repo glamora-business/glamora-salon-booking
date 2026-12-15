@@ -201,6 +201,8 @@ export const en = {
   "confirm.share": "Share with a friend",
   "confirm.copied": "Copied!",
   "confirm.shareText": "I booked {service} at {salon} on {when} using Glamora.",
+  "salon.verifiedVisit": "Verified visit",
+  "salon.reviewCount": "{n} reviews",
   "review.photoAdd": "Add photos (up to 3)",
   "review.photoUploading": "Uploading…",
   "review.photoRemove": "Remove photo",

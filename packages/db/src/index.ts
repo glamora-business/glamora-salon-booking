@@ -6,6 +6,7 @@ import type {
   BusinessPhoto,
   AvailableSlot,
   Business,
+  RatingStats,
   Review,
   SalonSearchResult,
   Service,
@@ -13,6 +14,7 @@ import type {
   Staff,
   StaffHours,
 } from "@app/core";
+import { ratingStats } from "@app/core";
 
 export type Db = SupabaseClient;
 
@@ -42,13 +44,15 @@ export interface SalonDetail {
   reviews: (Review & { author: string | null })[];
   photos: BusinessPhoto[];
   rating: number | null;
+  /** Computed from every review, not just the latest ones returned in `reviews`. */
+  reviewStats: RatingStats;
 }
 
 export async function getSalonBySlug(db: Db, slug: string): Promise<SalonDetail | null> {
   const { data: business } = await db.from("businesses").select("*").eq("slug", slug).maybeSingle<Business>();
   if (!business) return null;
   const id = business.id;
-  const [categories, services, staff, staffServices, hours, reviews, photos] = await Promise.all([
+  const [categories, services, staff, staffServices, hours, reviews, photos, allRatings] = await Promise.all([
     db.from("service_categories").select("*").eq("business_id", id).order("sort_order"),
     db.from("services").select("*").eq("business_id", id).eq("is_active", true).order("created_at"),
     db.from("staff").select("*").eq("business_id", id).eq("is_active", true).order("sort_order"),
@@ -57,11 +61,14 @@ export async function getSalonBySlug(db: Db, slug: string): Promise<SalonDetail 
     db.from("reviews").select("*").eq("business_id", id).order("created_at", { ascending: false }).limit(20),
     // Tolerate the gallery table not existing yet (migration not applied): treat as no photos.
     db.from("business_photos").select("*").eq("business_id", id).order("sort_order"),
+    db.from("reviews").select("rating").eq("business_id", id).limit(5000),
   ]);
   const reviewRows = check<Review[]>(reviews) ?? [];
-  const rating = reviewRows.length
-    ? Math.round((reviewRows.reduce((s, r) => s + r.rating, 0) / reviewRows.length) * 10) / 10
-    : null;
+  // The rating and the star breakdown use every review; `reviews` only carries the latest 20 to display.
+  const reviewStats = allRatings.error
+    ? ratingStats(reviewRows.map((r) => r.rating))
+    : ratingStats(((allRatings.data as { rating: number }[] | null) ?? []).map((r) => r.rating));
+  const rating = reviewStats.average;
   return {
     business,
     categories: check<ServiceCategory[]>(categories) ?? [],
@@ -73,6 +80,7 @@ export async function getSalonBySlug(db: Db, slug: string): Promise<SalonDetail 
     reviews: reviewRows.map((r) => ({ ...r, author: null })),
     photos: photos.error ? [] : ((photos.data as BusinessPhoto[] | null) ?? []),
     rating,
+    reviewStats,
   };
 }
 
