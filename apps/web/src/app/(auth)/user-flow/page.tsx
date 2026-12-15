@@ -34,7 +34,7 @@ export default async function UserFlowPage() {
         ))}
       </div>
       <div className="mt-auto flex justify-center pt-16">
-        <Link href="/legal/contact" className="flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-brand-700 hover:bg-brand-50">
+        <Link href="/contact" className="flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-brand-700 hover:bg-brand-50">
           <LifeBuoy className="h-4 w-4" /> {t("uf.help")}
         </Link>
       </div>

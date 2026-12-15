@@ -18,7 +18,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry("/search", 0.8, "daily"),
     entry("/for-business", 0.7, "monthly"),
     entry("/pricing", 0.7, "monthly"),
-    ...["terms", "privacy", "refunds", "contact"].map((p) => entry(`/legal/${p}`, 0.2, "monthly")),
+    entry("/contact", 0.5, "monthly"),
+    ...["terms", "privacy", "refunds"].map((p) => entry(`/legal/${p}`, 0.2, "monthly")),
   ];
   const cityPages = site.cities.flatMap((city) => [
     entry(`/salons/${citySlug(city)}`, 0.8, "daily"),
