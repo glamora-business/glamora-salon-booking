@@ -1,8 +1,9 @@
-import { addDays, formatINR, istDateString, istToDate } from "@app/core";
+import { addDays, formatINR, istDateString, istToDate, startOfWeek, weeklyTrend } from "@app/core";
 import Link from "next/link";
 import { Card, cn, PageHeader } from "@/components/ui";
 import { requireBusiness } from "@/lib/auth";
 import { DailyChart } from "./daily-chart";
+import { WeeklyTrend } from "./weekly-trend";
 
 export const metadata = { title: "Reports" };
 
@@ -21,6 +22,18 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
     .eq("business_id", business.id)
     .gte("starts_at", istToDate(from, "00:00").toISOString())
     .lt("starts_at", istToDate(addDays(today, 1), "00:00").toISOString());
+
+  // The trend always covers the last 8 whole weeks, whatever range is selected above.
+  const trendFrom = addDays(startOfWeek(today), -49);
+  const { data: trendData } = await supabase
+    .from("appointments")
+    .select("starts_at, status, price, paid")
+    .eq("business_id", business.id)
+    .eq("status", "completed")
+    .gte("starts_at", istToDate(trendFrom, "00:00").toISOString())
+    .lt("starts_at", istToDate(addDays(today, 1), "00:00").toISOString())
+    .limit(5000);
+  const weeks = weeklyTrend((trendData ?? []) as { starts_at: string; status: string; price: number; paid: boolean }[], today, 8);
 
   const rows = (data ?? []) as unknown as {
     starts_at: string;
@@ -90,6 +103,10 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
 
       <Card className="mt-6 p-4 sm:p-5">
         <DailyChart data={byDay} from={from} to={today} />
+      </Card>
+
+      <Card className="mt-6 p-4 sm:p-5">
+        <WeeklyTrend weeks={weeks} />
       </Card>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">

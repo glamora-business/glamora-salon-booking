@@ -22,6 +22,9 @@ export type PaymentStatus = "none" | "pending" | "paid" | "refund_pending" | "re
 export interface Business {
   latitude?: number | null;
   longitude?: number | null;
+  /** Optional until the weekly summary migration is applied. */
+  weekly_summary?: boolean;
+  weekly_summary_sent_for?: string | null;
   id: string;
   owner_id: string;
   name: string;
