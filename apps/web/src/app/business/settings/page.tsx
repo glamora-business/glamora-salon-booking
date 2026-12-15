@@ -5,6 +5,7 @@ import { BusinessForm } from "./business-form";
 import { CoverUpload } from "./cover-upload";
 import { GalleryManager } from "./gallery-manager";
 import { LocationForm } from "./location-form";
+import { SummaryForm } from "./summary-form";
 import { TaxForm } from "./tax-form";
 
 export const metadata = { title: "Settings" };
@@ -41,6 +42,10 @@ export default async function SettingsPage() {
         <h2 className="mb-1 font-semibold">Tax and invoices</h2>
         <p className="mb-4 text-sm text-neutral-500">Used for the receipts and GST invoices your clients can download.</p>
         <TaxForm defaults={{ legal_name: business.legal_name, gstin: business.gstin, gst_rate: business.gst_rate }} />
+      </Card>
+      <Card className="p-6">
+        <h2 className="mb-4 font-semibold">Weekly summary email</h2>
+        <SummaryForm enabled={business.weekly_summary !== false} />
       </Card>
       <Card className="p-6">
         <h2 className="mb-1 font-semibold">Export your data</h2>

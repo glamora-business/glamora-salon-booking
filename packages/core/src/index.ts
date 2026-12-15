@@ -10,3 +10,4 @@ export * from "./ratings";
 export * from "./pwa";
 export * from "./rewards";
 export * from "./setup-checklist";
+export * from "./insights";
