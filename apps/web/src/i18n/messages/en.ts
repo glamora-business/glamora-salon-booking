@@ -339,6 +339,8 @@ export const en = {
   "guide.didYouMean": "Did you mean:",
   "guide.more": "More questions",
   "guide.thinking": "Thinking…",
+  "guide.teaser": "Hi! Not sure which service to pick, or need a skin or hair tip? Ask the Beauty Guide.",
+  "guide.teaserClose": "Dismiss",
   "guide.aiNote": "AI-generated answer, it can make mistakes. Not medical advice. For anything serious see a doctor.",
   "error.eyebrow": "Unexpected error",
   "error.title": "Something went wrong",
