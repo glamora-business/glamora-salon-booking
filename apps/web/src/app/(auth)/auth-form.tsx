@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { normalizeReferralCode } from "@app/core";
 import { Alert, Button, Field, Input } from "@/components/ui";
 import { useI18n } from "@/i18n/provider";
 import { createClient } from "@/lib/supabase/client";
@@ -24,6 +25,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const params = useSearchParams();
   const next = params.get("next") || "/";
   const isBusiness = next.startsWith("/business");
+  const ref = normalizeReferralCode(params.get("ref"));
   const [error, setError] = useState<string | null>(params.get("error"));
   const [message, setMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -64,7 +66,11 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         password,
         options: {
           emailRedirectTo: callbackUrl(),
-          data: { full_name: String(form.get("full_name")), phone: String(form.get("phone") || "") },
+          data: {
+            full_name: String(form.get("full_name")),
+            phone: String(form.get("phone") || ""),
+            ...(normalizeReferralCode(String(form.get("referral_code") ?? "")) ? { referral_code: normalizeReferralCode(String(form.get("referral_code"))) } : {}),
+          },
         },
       });
       if (error) {
@@ -82,7 +88,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
     router.refresh();
   }
 
-  const swapHref = `${mode === "login" ? "/signup" : "/login"}?next=${encodeURIComponent(next)}`;
+  const swapHref = `${mode === "login" ? "/signup" : "/login"}?next=${encodeURIComponent(next)}${ref ? `&ref=${ref}` : ""}`;
 
   return (
     <div className="w-full max-w-sm">
@@ -110,6 +116,11 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
             <Field label={t("auth.mobile")}>
               <Input name="phone" type="tel" placeholder="+91" autoComplete="tel" />
             </Field>
+            {!isBusiness && (
+              <Field label={t("auth.referral")}>
+                <Input name="referral_code" defaultValue={ref ?? ""} maxLength={20} autoCapitalize="characters" />
+              </Field>
+            )}
           </>
         )}
         <Field label={t("auth.email")}>
