@@ -6,3 +6,4 @@ export * from "./beauty-guide";
 export * from "./csv";
 export * from "./geo";
 export * from "./calendar";
+export * from "./ratings";

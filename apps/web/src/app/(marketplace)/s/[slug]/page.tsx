@@ -1,12 +1,13 @@
 import { formatClock, formatDate, formatDuration, formatINR, WEEKDAYS } from "@app/core";
 import { getSalonBySlug } from "@app/db";
-import { MapPin, Phone } from "lucide-react";
+import { MapPin, Phone, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Gallery } from "@/components/gallery";
 import { JsonLd } from "@/components/json-ld";
 import { SalonCover } from "@/components/salon-card";
+import { RatingBreakdown } from "@/components/rating-breakdown";
 import { ButtonLink, Card, Stars } from "@/components/ui";
 import { FavouriteButton } from "@/components/favourite-button";
 import { getT } from "@/i18n/server";
@@ -39,7 +40,7 @@ export default async function SalonPage({ params }: Props) {
   const { slug } = await params;
   const salon = await load(slug);
   if (!salon) notFound();
-  const { business: b, services, categories, staff, hours, reviews, rating, photos } = salon;
+  const { business: b, services, categories, staff, hours, reviews, rating, photos, reviewStats } = salon;
   const t = await getT();
   const hasCoords = b.latitude != null && b.longitude != null;
   const lat = Number(b.latitude);
@@ -87,7 +88,7 @@ export default async function SalonPage({ params }: Props) {
       addressCountry: "IN",
     },
     // Only publish a rating when real reviews exist; fake or empty ratings violate search guidelines.
-    ...(rating && reviews.length ? { aggregateRating: { "@type": "AggregateRating", ratingValue: Number(rating.toFixed(1)), reviewCount: reviews.length, bestRating: 5, worstRating: 1 } } : {}),
+    ...(rating && reviewStats.count ? { aggregateRating: { "@type": "AggregateRating", ratingValue: Number(rating.toFixed(1)), reviewCount: reviewStats.count, bestRating: 5, worstRating: 1 } } : {}),
   };
   const breadcrumbs = {
     "@context": "https://schema.org",
@@ -115,7 +116,7 @@ export default async function SalonPage({ params }: Props) {
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
         {rating ? (
           <span className="flex items-center gap-1">
-            <strong>{rating.toFixed(1)}</strong> <Stars rating={rating} /> <span className="text-neutral-500">({reviews.length})</span>
+            <strong>{rating.toFixed(1)}</strong> <Stars rating={rating} /> <span className="text-neutral-500">({reviewStats.count})</span>
           </span>
         ) : (
           <span className="text-neutral-500">{t("salon.new")}</span>
@@ -200,6 +201,8 @@ export default async function SalonPage({ params }: Props) {
             {reviews.length === 0 ? (
               <p className="text-neutral-500">{t("salon.noReviews")}</p>
             ) : (
+              <>
+              <RatingBreakdown stats={reviewStats} label={(n) => t("salon.reviewCount", { n })} />
               <div className="grid gap-4 sm:grid-cols-2">
                 {reviews.map((r) => (
                   <Card key={r.id} className="p-4">
@@ -212,10 +215,16 @@ export default async function SalonPage({ params }: Props) {
                         <p className="mt-1 whitespace-pre-line text-neutral-700">{r.owner_reply}</p>
                       </div>
                     )}
-                    <p className="mt-2 text-xs text-neutral-500">{t("salon.verified")} · {formatDate(r.created_at, { day: "numeric", month: "short", year: "numeric" })}</p>
+                    <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-neutral-500">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-green-50 px-2 py-0.5 font-medium text-green-700">
+                        <ShieldCheck className="h-3.5 w-3.5" aria-hidden /> {t("salon.verifiedVisit")}
+                      </span>
+                      {formatDate(r.created_at, { day: "numeric", month: "short", year: "numeric" })}
+                    </p>
                   </Card>
                 ))}
               </div>
+              </>
             )}
           </section>
 
@@ -234,7 +243,7 @@ export default async function SalonPage({ params }: Props) {
             <h2 className="text-xl font-bold">{b.name}</h2>
             {rating && (
               <p className="mt-1 text-sm">
-                <strong>{rating.toFixed(1)}</strong> <Stars rating={rating} /> ({reviews.length})
+                <strong>{rating.toFixed(1)}</strong> <Stars rating={rating} /> ({reviewStats.count})
               </p>
             )}
             {/* Wrapper carries `hidden`: the button's own inline-flex would override it. */}

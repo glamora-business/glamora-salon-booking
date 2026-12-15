@@ -200,6 +200,8 @@ export const hi: Record<MessageKey, string> = {
   "confirm.share": "दोस्त के साथ शेयर करें",
   "confirm.copied": "कॉपी हो गया!",
   "confirm.shareText": "मैंने Glamora पर {when} को {salon} में {service} बुक किया है।",
+  "salon.verifiedVisit": "वेरिफ़ाइड विज़िट",
+  "salon.reviewCount": "{n} रिव्यू",
   "review.photoAdd": "फ़ोटो जोड़ें (3 तक)",
   "review.photoUploading": "अपलोड हो रहा है…",
   "review.photoRemove": "फ़ोटो हटाएं",
