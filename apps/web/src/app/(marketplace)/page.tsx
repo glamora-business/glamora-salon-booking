@@ -1,10 +1,12 @@
 import { fillGuideText, GUIDE_TOPICS, type GuideTopic } from "@app/core";
 import { searchSalons } from "@app/db";
-import { CalendarCheck, Check, ChevronDown, Eye, Search, ShieldCheck, Sparkles, Star, Zap } from "lucide-react";
+import { CalendarCheck, Check, ChevronDown, Eye, ShieldCheck, Sparkles, Star, Zap } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Carousel } from "@/components/carousel";
 import { CityCard } from "@/components/city-card";
+import { HomeFeatureCards } from "@/components/home-feature-cards";
+import { HomeHowItWorks } from "@/components/home-how-it-works";
 import { SalonCard } from "@/components/salon-card";
 import { SearchBar } from "@/components/search-bar";
 import { ServiceTile } from "@/components/service-tile";
@@ -39,11 +41,6 @@ export default async function HomePage() {
   const fill = (x: string) => fillGuideText(x, vars);
   const tips = byId(TIP_IDS);
   const faqs = byId(FAQ_IDS);
-  const steps = [
-    { icon: Search, title: t("home.how.s1.title"), text: t("home.how.s1.text") },
-    { icon: CalendarCheck, title: t("home.how.s2.title"), text: t("home.how.s2.text") },
-    { icon: Sparkles, title: t("home.how.s3.title"), text: t("home.how.s3.text") },
-  ];
   const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -119,17 +116,26 @@ export default async function HomePage() {
                 className="object-cover object-[50%_30%]"
               />
             </div>
-            <div className="absolute -left-6 top-14 hidden items-center gap-3 rounded-2xl bg-white p-3.5 pr-5 shadow-xl ring-1 ring-black/5 xl:flex" aria-hidden>
+            <div className="absolute -left-6 top-14 hidden items-center gap-3 rounded-2xl bg-white p-3.5 pr-5 shadow-xl ring-1 ring-black/5 lg:flex" aria-hidden>
               <span className="grid h-10 w-10 place-items-center rounded-full bg-amber-100 text-amber-600">
                 <Star className="h-5 w-5 fill-current" />
               </span>
               <span className="text-sm font-semibold text-neutral-900">{t("home.feature1.title")}</span>
             </div>
-            <div className="absolute -bottom-5 -left-4 hidden items-center gap-3 rounded-2xl bg-white p-3.5 pr-5 shadow-xl ring-1 ring-black/5 xl:flex" aria-hidden>
+            <div className="absolute -bottom-5 -left-4 hidden items-center gap-3 rounded-2xl bg-white p-3.5 pr-5 shadow-xl ring-1 ring-black/5 lg:flex" aria-hidden>
               <span className="grid h-10 w-10 place-items-center rounded-full bg-brand-100 text-brand-700">
                 <CalendarCheck className="h-5 w-5" />
               </span>
               <span className="text-sm font-semibold text-neutral-900">{t("home.feature2.title")}</span>
+            </div>
+            <div className="absolute -right-3 top-6 hidden items-center gap-3 rounded-2xl bg-white p-3.5 pr-5 shadow-xl ring-1 ring-black/5 xl:flex" aria-hidden>
+              <span className="grid h-10 w-10 place-items-center rounded-full bg-emerald-100 text-emerald-600">
+                <Check className="h-5 w-5" strokeWidth={3} />
+              </span>
+              <span>
+                <span className="block text-sm font-semibold text-neutral-900">{t("home.phone.booked")}</span>
+                <span className="block text-xs text-neutral-500">{t("home.phone.example")}</span>
+              </span>
             </div>
           </div>
         </Container>
@@ -189,29 +195,24 @@ export default async function HomePage() {
         </div>
       </Container>
 
-      {/* How it works */}
+      {/* How it works: tabs next to a phone that plays the flow */}
       <section className="py-12 sm:py-16">
         <Container size="wide">
           <SectionHeading eyebrow={t("home.how.eyebrow")} title={t("home.how.title")} />
-          <ol className="grid gap-4 sm:grid-cols-3 sm:gap-5">
-            {steps.map(({ icon: Icon, title, text }, i) => (
-              <li key={title} className="relative rounded-2xl bg-white p-6 ring-1 ring-neutral-200/70">
-                <span className="absolute right-5 top-4 text-5xl font-bold text-brand-100" aria-hidden>
-                  {i + 1}
-                </span>
-                <span className="grid h-11 w-11 place-items-center rounded-xl bg-brand-50 text-brand-700">
-                  <Icon className="h-5 w-5" aria-hidden />
-                </span>
-                <h3 className="mt-4 text-base font-semibold text-neutral-950">{title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-neutral-600">{text}</p>
-              </li>
-            ))}
-          </ol>
+          <HomeHowItWorks />
+        </Container>
+      </section>
+
+      {/* Feature cards */}
+      <section className="bg-ivory/60 py-12 sm:py-16">
+        <Container size="wide">
+          <SectionHeading eyebrow={t("home.fc.eyebrow")} title={t("home.fc.title")} />
+          <HomeFeatureCards />
         </Container>
       </section>
 
       {/* Beauty tips */}
-      <section className="bg-ivory/60 py-12 sm:py-16">
+      <section className="py-12 sm:py-16">
         <Container size="wide">
           <SectionHeading eyebrow={t("home.tips.eyebrow")} title={t("home.tips.title")} description={t("home.tips.text")} />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
