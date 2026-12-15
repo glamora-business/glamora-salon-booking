@@ -59,7 +59,7 @@ export async function SiteFooter() {
           <li><Link className={link} href="/search">{t("nav.findSalon")}</Link></li>
           <li><Link className={link} href="/account">{t("nav.myBookings")}</Link></li>
           <li><Link className={link} href="/legal/refunds">{t("footer.cancellations")}</Link></li>
-          <li><Link className={link} href="/legal/contact">{t("nav.help")}</Link></li>
+          <li><Link className={link} href="/contact">{t("nav.help")}</Link></li>
         </Column>
 
         <Column title={t("footer.forBusiness")}>
@@ -94,7 +94,7 @@ export async function SiteFooter() {
             <Link className="py-1.5 hover:text-neutral-900" href="/legal/terms">{t("footer.terms")}</Link>
             <Link className="py-1.5 hover:text-neutral-900" href="/legal/privacy">{t("footer.privacy")}</Link>
             <Link className="py-1.5 hover:text-neutral-900" href="/legal/refunds">{t("footer.refunds")}</Link>
-            <Link className="py-1.5 hover:text-neutral-900" href="/legal/contact">{t("footer.contact")}</Link>
+            <Link className="py-1.5 hover:text-neutral-900" href="/contact">{t("footer.contact")}</Link>
           </div>
         </div>
       </div>
