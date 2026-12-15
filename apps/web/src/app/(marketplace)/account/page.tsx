@@ -8,6 +8,7 @@ import { SalonCover } from "@/components/salon-card";
 import { Alert, Badge, ButtonLink, Card, EmptyState } from "@/components/ui";
 import { getProfile, requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { BookingConfirmation } from "./booking-confirmation";
 import { CancelButton, PayNowButton, ReviewForm } from "./client-parts";
 import { RescheduleButton } from "./reschedule-button";
 import { WaitlistSection } from "./waitlist-section";
@@ -38,9 +39,12 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           </div>
         ) : (
           booked && (
-            <div className="mt-4">
-              <Alert tone="green">{t("account.confirmed")}</Alert>
-            </div>
+            <>
+              <div className="mt-4">
+                <Alert tone="green">{t("account.confirmed")}</Alert>
+              </div>
+              <BookingConfirmation appointmentId={booked} userId={user.id} />
+            </>
           )
         )}
 
