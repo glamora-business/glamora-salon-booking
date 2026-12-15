@@ -11,6 +11,10 @@ const nextConfig: NextConfig = {
   // Shared workspace packages ship TypeScript source.
   transpilePackages: ["@app/core", "@app/db"],
   poweredByHeader: false,
+  async redirects() {
+    // The old contact URL now lives at /contact.
+    return [{ source: "/legal/contact", destination: "/contact", permanent: true }];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

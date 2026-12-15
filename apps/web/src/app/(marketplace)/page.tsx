@@ -7,6 +7,7 @@ import { Carousel } from "@/components/carousel";
 import { CityCard } from "@/components/city-card";
 import { HomeFeatureCards } from "@/components/home-feature-cards";
 import { HomeHowItWorks } from "@/components/home-how-it-works";
+import { HomeProductTour } from "@/components/home-product-tour";
 import { SalonCard } from "@/components/salon-card";
 import { SearchBar } from "@/components/search-bar";
 import { ServiceTile } from "@/components/service-tile";
@@ -200,6 +201,16 @@ export default async function HomePage() {
         <Container size="wide">
           <SectionHeading eyebrow={t("home.how.eyebrow")} title={t("home.how.title")} />
           <HomeHowItWorks />
+        </Container>
+      </section>
+
+      {/* Product tour: auto-playing phone walkthrough of every feature */}
+      <section className="py-12 sm:py-16">
+        <Container size="wide">
+          <SectionHeading eyebrow={t("tour.eyebrow")} title={t("tour.title")} description={t("tour.subtitle")} />
+          <div className="mt-8">
+            <HomeProductTour />
+          </div>
         </Container>
       </section>
 
