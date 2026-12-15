@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { site } from "@/config/site";
 
 // Starter policy pages (Razorpay requires these before activating live payments).
@@ -38,14 +38,6 @@ const pages: Record<string, { title: string; body: string[] }> = {
       `To request a refund, email ${site.supportEmail} with your registered email and the Razorpay payment ID.`,
     ],
   },
-  contact: {
-    title: "Contact Us",
-    body: [
-      `Email: ${site.supportEmail}`,
-      "Phone: [+91 XXXXX XXXXX] (Mon–Sat, 10am–6pm IST)",
-      `Address: ${LEGAL_ENTITY}, ${ADDRESS}`,
-    ],
-  },
 };
 
 export function generateStaticParams() {
@@ -57,7 +49,9 @@ export async function generateMetadata({ params }: { params: Promise<{ page: str
 }
 
 export default async function LegalPage({ params }: { params: Promise<{ page: string }> }) {
-  const content = pages[(await params).page];
+  const slug = (await params).page;
+  if (slug === "contact") redirect("/contact");
+  const content = pages[slug];
   if (!content) notFound();
   return (
     <article className="mx-auto max-w-3xl break-words px-4 py-8 sm:px-6 sm:py-12">

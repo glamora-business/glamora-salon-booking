@@ -36,7 +36,7 @@ function menuFor(business: boolean, { signedIn, hasBusiness }: Props, t: Transla
           { label: t("nav.features"), href: "/for-business#features" },
           { label: t("nav.pricing"), href: "/pricing" },
         ],
-        [{ label: t("nav.help"), href: "/legal/contact" }, ...(signedIn ? [{ label: t("nav.logOut"), href: "", logout: true }] : [])],
+        [{ label: t("nav.help"), href: "/contact" }, ...(signedIn ? [{ label: t("nav.logOut"), href: "", logout: true }] : [])],
       ] as Item[][],
       switchTo: { label: t("nav.forCustomers"), href: "/" },
     };
@@ -47,7 +47,7 @@ function menuFor(business: boolean, { signedIn, hasBusiness }: Props, t: Transla
       [
         ...account,
         { label: t("nav.findSalon"), href: "/search" },
-        { label: t("nav.help"), href: "/legal/contact" },
+        { label: t("nav.help"), href: "/contact" },
         ...(signedIn ? [{ label: t("nav.logOut"), href: "", logout: true }] : []),
       ],
     ] as Item[][],
