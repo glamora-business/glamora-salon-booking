@@ -304,3 +304,14 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .avatar-art, .avatar-eye { animation: none; }
 }
+
+/* Smooth cross-fade between pages in browsers that support cross-document view transitions. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.16s;
+  }
+}
