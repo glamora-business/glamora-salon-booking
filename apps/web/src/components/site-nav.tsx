@@ -34,7 +34,7 @@ function menuFor(business: boolean, { signedIn, hasBusiness }: Props, t: Transla
           ...(hasBusiness ? [{ label: t("nav.goToDashboard"), href: "/business/calendar", accent: true }] : account),
           { label: t("nav.home"), href: "/for-business" },
           { label: t("nav.features"), href: "/for-business#features" },
-          { label: t("nav.pricing"), href: "/for-business#pricing" },
+          { label: t("nav.pricing"), href: "/pricing" },
         ],
         [{ label: t("nav.help"), href: "/legal/contact" }, ...(signedIn ? [{ label: t("nav.logOut"), href: "", logout: true }] : [])],
       ] as Item[][],
@@ -137,7 +137,7 @@ export function MainNav({ hasBusiness }: { hasBusiness: boolean }) {
   const links = business
     ? [
         { label: t("nav.features"), href: "/for-business#features" },
-        { label: t("nav.pricing"), href: "/for-business#pricing" },
+        { label: t("nav.pricing"), href: "/pricing" },
         { label: t("nav.forCustomers"), href: "/" },
       ]
     : [

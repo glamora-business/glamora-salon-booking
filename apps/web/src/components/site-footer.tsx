@@ -64,7 +64,7 @@ export async function SiteFooter() {
 
         <Column title={t("footer.forBusiness")}>
           <li><Link className={link} href="/for-business">{t("footer.why", { name: site.name })}</Link></li>
-          <li><Link className={link} href="/for-business#pricing">{t("nav.pricing")}</Link></li>
+          <li><Link className={link} href="/pricing">{t("nav.pricing")}</Link></li>
           <li><Link className={link} href="/signup?next=/business/onboarding">{t("footer.listSalon")}</Link></li>
           <li><Link className={link} href="/login?next=/business/calendar">{t("footer.businessLogin")}</Link></li>
         </Column>
