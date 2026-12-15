@@ -30,8 +30,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${b.name} — ${b.category} in ${b.area ? `${b.area}, ` : ""}${b.city}`,
     description: b.description ?? undefined,
     alternates: { canonical: `/s/${b.slug}` },
-    openGraph: { type: "website", title: b.name, description: b.description ?? undefined, images: b.cover_url ? [b.cover_url] : [] },
-    twitter: { card: "summary_large_image", title: b.name, description: b.description ?? undefined, images: b.cover_url ? [b.cover_url] : [] },
+    openGraph: { type: "website", title: b.name, description: b.description ?? undefined },
+    twitter: { card: "summary_large_image", title: b.name, description: b.description ?? undefined },
   };
 }
 
