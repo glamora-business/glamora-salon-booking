@@ -1,4 +1,5 @@
 import { BeautyGuide } from "@/components/beauty-guide";
+import { InstallPrompt } from "@/components/install-prompt";
 import { AnnouncementMarquee } from "@/components/announcement-marquee";
 import { SetupNotice } from "@/components/setup-notice";
 import { SiteFooter } from "@/components/site-footer";
@@ -29,6 +30,7 @@ export default async function MarketplaceLayout({
       />
       <main id="main">{children}</main>
       <SiteFooter />
+      <InstallPrompt />
       <BeautyGuide
         vars={{
           priceInr: site.plan.priceInr,
