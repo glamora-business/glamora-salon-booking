@@ -338,6 +338,8 @@ export const hi: Record<MessageKey, string> = {
   "guide.didYouMean": "क्या आपका मतलब था:",
   "guide.more": "और सवाल",
   "guide.thinking": "सोच रहा हूं…",
+  "guide.teaser": "नमस्ते! कौन सी सर्विस चुनें या स्किन/बालों की टिप चाहिए? Beauty Guide से पूछें।",
+  "guide.teaserClose": "बंद करें",
   "guide.aiNote": "AI से बना जवाब, इसमें गलती हो सकती है। यह मेडिकल सलाह नहीं है। गंभीर समस्या में डॉक्टर को दिखाएं।",
   "error.eyebrow": "अनपेक्षित त्रुटि",
   "error.title": "कुछ गड़बड़ हो गई",

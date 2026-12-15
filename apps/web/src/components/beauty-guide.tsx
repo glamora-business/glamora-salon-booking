@@ -20,6 +20,8 @@ const GROUPS: GuideGroup[] = ["care", "app", "business"];
  * Beauty Guide: a small help widget with curated answers. No AI and nothing is
  * sent or stored; matching runs in the browser against reviewed content.
  */
+const TEASER_KEY = "glamora-guide-teaser";
+
 export function BeautyGuide({ vars }: { vars: GuideVars }) {
   const { t, locale } = useI18n();
   const pathname = usePathname();
@@ -33,6 +35,31 @@ export function BeautyGuide({ vars }: { vars: GuideVars }) {
   const launcherRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
+  const [teaser, setTeaser] = useState(false);
+
+  // A friendly nudge a few seconds after the page opens: once per browser session, and never once the guide has been opened.
+  useEffect(() => {
+    if (open) {
+      setTeaser(false);
+      return;
+    }
+    try {
+      if (sessionStorage.getItem(TEASER_KEY)) return;
+    } catch {
+      return;
+    }
+    const timer = setTimeout(() => setTeaser(true), 6000);
+    return () => clearTimeout(timer);
+  }, [open]);
+
+  function dismissTeaser() {
+    setTeaser(false);
+    try {
+      sessionStorage.setItem(TEASER_KEY, "1");
+    } catch {
+      /* private mode: the bubble may show again on the next page, which is fine */
+    }
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -105,11 +132,36 @@ export function BeautyGuide({ vars }: { vars: GuideVars }) {
 
   return (
     <>
+      {!open && teaser && (
+        <div className="fixed bottom-20 right-4 z-40 max-w-[15rem] rounded-2xl rounded-br-sm bg-white p-3.5 pr-9 text-sm text-neutral-800 shadow-xl ring-1 ring-black/5 motion-safe:animate-[fade-in_0.35s_ease-out]">
+          <button
+            type="button"
+            onClick={() => {
+              dismissTeaser();
+              setOpen(true);
+            }}
+            className="text-left font-medium hover:text-brand-700"
+          >
+            {t("guide.teaser")}
+          </button>
+          <button
+            type="button"
+            onClick={dismissTeaser}
+            aria-label={t("guide.teaserClose")}
+            className="absolute right-1.5 top-1.5 grid h-7 w-7 place-items-center rounded-full text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700"
+          >
+            ×
+          </button>
+        </div>
+      )}
       {!open && (
         <button
           ref={launcherRef}
           type="button"
-          onClick={() => setOpen(true)}
+          onClick={() => {
+            dismissTeaser();
+            setOpen(true);
+          }}
           aria-haspopup="dialog"
           className="fixed bottom-4 right-4 z-40 inline-flex items-center gap-2 rounded-full bg-brand-600 px-4 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
         >
