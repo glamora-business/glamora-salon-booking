@@ -326,3 +326,79 @@ html {
     transform: translateY(0);
   }
 }
+
+/* Phone preview on the home page: staggered entrance, tap highlight, drawn check mark and growing bars.
+   Each element's base style is its final state, so removing the animation (reduced motion) leaves a complete static screen. */
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+@keyframes select-in {
+  from {
+    background-color: #fff;
+    box-shadow: none;
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(0.96);
+  }
+}
+@keyframes draw-check {
+  from {
+    stroke-dashoffset: 30;
+  }
+}
+@keyframes ring-out {
+  from {
+    opacity: 0.55;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+@keyframes grow-up {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes step-progress {
+  from {
+    transform: scaleX(0);
+  }
+}
+.anim-in {
+  animation: pop-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0s) backwards;
+}
+.anim-select {
+  animation: select-in 0.5s ease var(--d, 1s) backwards;
+}
+.anim-check {
+  stroke-dasharray: 30;
+  animation: draw-check 0.55s ease-out var(--d, 0.3s) backwards;
+}
+.anim-ring {
+  opacity: 0;
+  animation: ring-out 1.4s ease-out var(--d, 0.5s) 2;
+}
+.anim-grow {
+  transform-origin: bottom;
+  animation: grow-up 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0s) backwards;
+}
+.anim-progress {
+  transform-origin: left;
+  animation: step-progress var(--dur, 3.4s) linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .anim-in,
+  .anim-select,
+  .anim-check,
+  .anim-ring,
+  .anim-grow,
+  .anim-progress {
+    animation: none;
+  }
+}
