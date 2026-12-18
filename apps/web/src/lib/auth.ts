@@ -1,3 +1,4 @@
+import { hasAccess, type AccessLevel, type Business, type BusinessRole } from "@app/core";
 import { getMyBusiness } from "@app/db";
 import { redirect } from "next/navigation";
 import { cache } from "react";
@@ -42,11 +43,41 @@ export const getCurrentBusiness = cache(async () => {
   return getMyBusiness(supabase, user.id);
 });
 
-/** For /business pages: signed-in owner with a business, else redirect. */
-export async function requireBusiness() {
-  const user = await requireUser("/business");
-  const business = await getCurrentBusiness();
-  if (!business) redirect("/business/onboarding");
+export type BusinessAccess = { business: Business; role: BusinessRole; staffId: string | null };
+
+async function lookupAccess(userId: string): Promise<BusinessAccess | null> {
   const supabase = await createClient();
-  return { user, business, supabase };
+  const own = await getMyBusiness(supabase, userId);
+  if (own) return { business: own, role: "owner", staffId: null };
+  const { data: m } = await supabase.from("business_members").select("business_id, role, staff_id").eq("user_id", userId).limit(1).maybeSingle();
+  if (!m) return null;
+  const { data: business } = await supabase.from("businesses").select("*").eq("id", m.business_id).maybeSingle<Business>();
+  return business ? { business, role: m.role as BusinessRole, staffId: (m.staff_id as string | null) ?? null } : null;
+}
+
+/** The salon the signed-in user owns or works for, with their role. Cheap; safe to call from public pages. */
+export const getBusinessAccess = cache(async () => {
+  const user = await getUser();
+  return user ? lookupAccess(user.id) : null;
+});
+
+/** Like getBusinessAccess, but first links any pending team invitation sent to this user's email. Used by the dashboard. */
+export const getBusinessAccessClaiming = cache(async () => {
+  const user = await getUser();
+  if (!user) return null;
+  const found = await lookupAccess(user.id);
+  if (found) return found;
+  const supabase = await createClient();
+  const { data: claimed } = await supabase.rpc("claim_team_invites");
+  return claimed ? lookupAccess(user.id) : null;
+});
+
+/** For /business pages: a signed-in owner or team member with enough access, else redirect. Owner only by default. */
+export async function requireBusiness(level: AccessLevel = "owner") {
+  const user = await requireUser("/business");
+  const access = await getBusinessAccessClaiming();
+  if (!access) redirect("/business/onboarding");
+  if (!hasAccess(access.role, level)) redirect("/business/calendar");
+  const supabase = await createClient();
+  return { user, business: access.business, role: access.role, staffId: access.staffId, supabase };
 }

@@ -7,7 +7,7 @@ import { NewClientButton } from "./client-form";
 export const metadata = { title: "Clients" };
 
 export default async function ClientsPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-  const { business, supabase } = await requireBusiness();
+  const { business, supabase } = await requireBusiness("operate");
   const { q = "" } = await searchParams;
   let query = supabase.from("clients").select("*").eq("business_id", business.id).order("created_at", { ascending: false }).limit(200);
   if (q) {

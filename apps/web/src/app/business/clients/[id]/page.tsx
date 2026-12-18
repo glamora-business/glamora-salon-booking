@@ -9,7 +9,7 @@ export const metadata = { title: "Client" };
 
 export default async function ClientPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { business, supabase } = await requireBusiness();
+  const { business, supabase } = await requireBusiness("operate");
   const { data: client } = await supabase.from("clients").select("*").eq("id", id).eq("business_id", business.id).maybeSingle<Client>();
   if (!client) notFound();
   const { data: history } = await supabase

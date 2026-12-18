@@ -6,7 +6,7 @@ import { ServicesManager } from "./services-manager";
 export const metadata = { title: "Services" };
 
 export default async function ServicesPage({ searchParams }: { searchParams: Promise<{ welcome?: string }> }) {
-  const { business, supabase } = await requireBusiness();
+  const { business, supabase } = await requireBusiness("manage");
   const { welcome } = await searchParams;
   const [services, categories, staff, links] = await Promise.all([
     supabase.from("services").select("*").eq("business_id", business.id).eq("is_active", true).order("created_at"),
