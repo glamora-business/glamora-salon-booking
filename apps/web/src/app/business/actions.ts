@@ -87,7 +87,7 @@ export async function setCoverUrl(url: string | null) {
 // ------------------------------------------------------------------ services
 
 export async function saveService(_: FormState, form: FormData): Promise<FormState> {
-  const { business, supabase } = await requireBusiness();
+  const { business, supabase } = await requireBusiness("manage");
   const raw = formObject(form);
   const parsed = serviceSchema.safeParse({ ...raw, online_booking: form.get("online_booking") === "on" });
   if (!parsed.success) return { error: firstIssue(parsed.error) };
@@ -110,13 +110,13 @@ export async function saveService(_: FormState, form: FormData): Promise<FormSta
 }
 
 export async function archiveService(id: string) {
-  const { business, supabase } = await requireBusiness();
+  const { business, supabase } = await requireBusiness("manage");
   await supabase.from("services").update({ is_active: false }).eq("id", id).eq("business_id", business.id);
   revalidatePath("/business/services");
 }
 
 export async function saveCategory(_: FormState, form: FormData): Promise<FormState> {
-  const { business, supabase } = await requireBusiness();
+  const { business, supabase } = await requireBusiness("manage");
   const name = String(form.get("name") ?? "").trim();
   if (name.length < 2) return { error: "Category name is required" };
   const id = String(form.get("id") ?? "");
@@ -129,7 +129,7 @@ export async function saveCategory(_: FormState, form: FormData): Promise<FormSt
 }
 
 export async function deleteCategory(id: string) {
-  const { business, supabase } = await requireBusiness();
+  const { business, supabase } = await requireBusiness("manage");
   await supabase.from("service_categories").delete().eq("id", id).eq("business_id", business.id);
   revalidatePath("/business/services");
 }
@@ -137,7 +137,7 @@ export async function deleteCategory(id: string) {
 // ------------------------------------------------------------------ team
 
 export async function saveStaff(_: FormState, form: FormData): Promise<FormState> {
-  const { business, supabase } = await requireBusiness();
+  const { business, supabase } = await requireBusiness("manage");
   const raw = formObject(form);
   const parsed = staffSchema.safeParse(raw);
   if (!parsed.success) return { error: firstIssue(parsed.error) };
@@ -171,13 +171,13 @@ export async function saveStaff(_: FormState, form: FormData): Promise<FormState
 }
 
 export async function setStaffActive(id: string, active: boolean) {
-  const { business, supabase } = await requireBusiness();
+  const { business, supabase } = await requireBusiness("manage");
   await supabase.from("staff").update({ is_active: active }).eq("id", id).eq("business_id", business.id);
   revalidatePath("/business/team");
 }
 
 export async function addTimeOff(_: FormState, form: FormData): Promise<FormState> {
-  const { business, supabase } = await requireBusiness();
+  const { business, supabase } = await requireBusiness("manage");
   const staff_id = String(form.get("staff_id"));
   const date = String(form.get("date"));
   const endDate = String(form.get("end_date") || date);
@@ -198,7 +198,7 @@ export async function addTimeOff(_: FormState, form: FormData): Promise<FormStat
 }
 
 export async function deleteTimeOff(id: string) {
-  const { business, supabase } = await requireBusiness();
+  const { business, supabase } = await requireBusiness("manage");
   await supabase.from("time_off").delete().eq("id", id).eq("business_id", business.id);
   revalidatePath("/business/team");
 }
@@ -206,7 +206,7 @@ export async function deleteTimeOff(id: string) {
 // ------------------------------------------------------------------ clients
 
 export async function saveClient(_: FormState, form: FormData): Promise<FormState> {
-  const { business, supabase } = await requireBusiness();
+  const { business, supabase } = await requireBusiness("operate");
   const raw = formObject(form);
   const parsed = clientSchema.safeParse(raw);
   if (!parsed.success) return { error: firstIssue(parsed.error) };
@@ -222,7 +222,7 @@ export async function saveClient(_: FormState, form: FormData): Promise<FormStat
 // ------------------------------------------------------------------ appointments
 
 export async function createAppointment(_: FormState, form: FormData): Promise<FormState> {
-  const { business, supabase } = await requireBusiness();
+  const { business, supabase } = await requireBusiness("operate");
   const raw = formObject(form);
 
   let clientId = raw.client_id;
@@ -272,7 +272,7 @@ export async function updateAppointment(
   id: string,
   patch: { status?: AppointmentStatus; paid?: boolean; payment_method?: string | null },
 ): Promise<FormState> {
-  const { business, supabase } = await requireBusiness();
+  const { business, supabase } = await requireBusiness("operate");
   const { error } = await supabase.from("appointments").update(patch).eq("id", id).eq("business_id", business.id);
   if (error) return { error: error.code === OVERLAP ? "That slot is now taken by another appointment." : error.message };
   if (patch.status === "cancelled") await processPendingRefunds(id).catch((e) => console.error("refund failed", e));
@@ -282,7 +282,7 @@ export async function updateAppointment(
 }
 
 export async function rescheduleAppointment(_: FormState, form: FormData): Promise<FormState> {
-  const { business, supabase } = await requireBusiness();
+  const { business, supabase } = await requireBusiness("operate");
   const id = String(form.get("id"));
   const { data: appt } = await supabase
     .from("appointments")

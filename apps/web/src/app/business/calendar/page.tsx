@@ -7,7 +7,7 @@ import { CalendarView } from "./calendar-view";
 export const metadata = { title: "Calendar" };
 
 export default async function CalendarPage({ searchParams }: { searchParams: Promise<{ date?: string; view?: string }> }) {
-  const { business, supabase } = await requireBusiness();
+  const { business, supabase, role } = await requireBusiness("team");
   const sp = await searchParams;
   const date = /^\d{4}-\d{2}-\d{2}$/.test(sp.date ?? "") ? sp.date! : istDateString();
   const view = sp.view === "week" ? "week" : "day";
@@ -39,7 +39,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <SetupChecklist checklist={checklist} />
+      {role === "owner" && <SetupChecklist checklist={checklist} />}
       <CalendarView
       view={view}
       date={date}
@@ -50,6 +50,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
       services={(services.data ?? []) as Service[]}
       clients={(clients.data ?? []) as Pick<Client, "id" | "full_name" | "phone">[]}
       timeOff={(timeOff.data ?? []) as TimeOff[]}
+      readOnly={role === "stylist"}
       />
     </>
   );

@@ -10,7 +10,7 @@ export const metadata = { title: "Reports" };
 const RANGES = { "7": "Last 7 days", "30": "Last 30 days", "90": "Last 90 days" } as const;
 
 export default async function ReportsPage({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
-  const { business, supabase } = await requireBusiness();
+  const { business, supabase } = await requireBusiness("manage");
   const sp = await searchParams;
   const days = sp.days && sp.days in RANGES ? Number(sp.days) : 30;
   const today = istDateString();

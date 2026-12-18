@@ -6,7 +6,7 @@ import { Logo } from "@/components/logo";
 import { NotificationBell } from "@/components/notification-bell";
 import { SetupNotice } from "@/components/setup-notice";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { getCurrentBusiness, requireUser } from "@/lib/auth";
+import { getBusinessAccessClaiming, requireUser } from "@/lib/auth";
 import { BusinessMobileBar, BusinessNav } from "./nav";
 
 export const metadata = { title: { default: "Dashboard", template: "%s · Dashboard" } };
@@ -14,7 +14,8 @@ export const metadata = { title: { default: "Dashboard", template: "%s · Dashbo
 export default async function BusinessLayout({ children }: { children: React.ReactNode }) {
   const path = (await headers()).get("x-pathname") ?? "/business";
   const user = await requireUser(path);
-  const business = await getCurrentBusiness();
+  const access = await getBusinessAccessClaiming();
+  const business = access?.business ?? null;
 
   if (!business) {
     if (path !== "/business/onboarding") redirect("/business/onboarding");
@@ -32,7 +33,20 @@ export default async function BusinessLayout({ children }: { children: React.Rea
     );
   }
 
+  const role = access!.role;
   const usable = isSubscriptionUsable(business);
+  if (!usable && role !== "owner") {
+    return (
+      <div className="mx-auto max-w-lg px-4 py-16 text-center">
+        <Logo />
+        <h1 className="mt-8 text-xl font-semibold">This salon&apos;s dashboard is paused</h1>
+        <p className="mt-2 text-neutral-600">Ask the salon owner to renew the subscription. You can use it again as soon as they do.</p>
+        <form action="/auth/signout" method="post" className="mt-6">
+          <button className="rounded-full px-4 py-2 text-sm text-neutral-600 ring-1 ring-neutral-300 hover:bg-neutral-100">Log out</button>
+        </form>
+      </div>
+    );
+  }
   if (!usable && path !== "/business/billing") redirect("/business/billing");
   const trialDaysLeft = Math.ceil((new Date(business.trial_ends_at).getTime() - Date.now()) / 86_400_000);
 
@@ -55,12 +69,12 @@ export default async function BusinessLayout({ children }: { children: React.Rea
             </span>
           </div>
         </div>
-        <BusinessNav slug={business.slug} />
+        <BusinessNav slug={business.slug} role={role} />
       </aside>
       <div className="min-w-0 flex-1">
-        <BusinessMobileBar slug={business.slug} name={business.name} userId={user.id} />
+        <BusinessMobileBar slug={business.slug} name={business.name} userId={user.id} role={role} />
         <SetupNotice />
-        {business.subscription_status === "trialing" && usable && (
+        {role === "owner" && business.subscription_status === "trialing" && usable && (
           <div className="flex flex-wrap items-center justify-center gap-2 bg-brand-600 px-4 py-2 text-center text-sm text-white">
             Free trial: {trialDaysLeft} day{trialDaysLeft === 1 ? "" : "s"} left (ends {formatDate(business.trial_ends_at, { day: "numeric", month: "short" })}).
             <Link href="/business/billing" className="font-semibold underline">
@@ -68,7 +82,7 @@ export default async function BusinessLayout({ children }: { children: React.Rea
             </Link>
           </div>
         )}
-        {business.subscription_status === "past_due" && (
+        {role === "owner" && business.subscription_status === "past_due" && (
           <div className="bg-amber-100 px-4 py-2 text-center text-sm text-amber-900">
             Your last payment failed. <Link href="/business/billing" className="font-semibold underline">Update billing</Link> to keep your account active.
           </div>

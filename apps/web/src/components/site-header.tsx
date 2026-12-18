@@ -1,6 +1,6 @@
 import { Search } from "lucide-react";
 import Link from "next/link";
-import { getCurrentBusiness, getProfile, getUser } from "@/lib/auth";
+import { getBusinessAccess, getProfile, getUser } from "@/lib/auth";
 import { getT } from "@/i18n/server";
 import { HeaderShell } from "./header-shell";
 import { LanguageSwitcher } from "./language-switcher";
@@ -11,7 +11,8 @@ import { ThemeToggle } from "./theme-toggle";
 
 export async function SiteHeader() {
   const user = await getUser();
-  const [business, profile] = user ? await Promise.all([getCurrentBusiness(), getProfile()]) : [null, null];
+  const [access, profile] = user ? await Promise.all([getBusinessAccess(), getProfile()]) : [null, null];
+  const business = access?.business ?? null;
   const t = await getT();
 
   return (

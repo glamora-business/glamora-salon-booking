@@ -41,6 +41,8 @@ type Props = {
   services: Service[];
   clients: Pick<Client, "id" | "full_name" | "phone">[];
   timeOff: TimeOff[];
+  /** Stylists can see their calendar but not change it. */
+  readOnly?: boolean;
 };
 
 type Draft = { date: string; time: string; staffId: string } | null;
@@ -111,9 +113,11 @@ export function CalendarView(props: Props) {
             </Link>
           ))}
         </div>
-        <Button size="sm" className="flex-1 md:flex-none" onClick={() => setDraft({ date, time: "10:00", staffId: staff[0]?.id ?? "" })}>
-          <Plus className="h-4 w-4" /> New appointment
-        </Button>
+        {!props.readOnly && (
+          <Button size="sm" className="flex-1 md:flex-none" onClick={() => setDraft({ date, time: "10:00", staffId: staff[0]?.id ?? "" })}>
+            <Plus className="h-4 w-4" /> New appointment
+          </Button>
+        )}
         </div>
       </div>
 
@@ -124,12 +128,12 @@ export function CalendarView(props: Props) {
       {staff.length === 0 ? (
         <EmptyState title="Add your team first" description="The calendar shows one column per team member." action={<Link href="/business/team" className={buttonClass()}>Go to Team</Link>} />
       ) : view === "day" ? (
-        <DayGrid {...props} onSelect={setSelected} onEmptyClick={setDraft} />
+        <DayGrid {...props} onSelect={setSelected} onEmptyClick={props.readOnly ? () => {} : setDraft} />
       ) : (
-        <WeekGrid {...props} staffFilter={staffFilter} onSelect={setSelected} onEmptyClick={setDraft} />
+        <WeekGrid {...props} staffFilter={staffFilter} onSelect={setSelected} onEmptyClick={props.readOnly ? () => {} : setDraft} />
       )}
 
-      {selected && <AppointmentPanel appt={selected} staff={staff} onClose={() => setSelected(null)} />}
+      {selected && <AppointmentPanel appt={selected} staff={staff} readOnly={props.readOnly} onClose={() => setSelected(null)} />}
       {draft && <NewAppointmentDialog {...props} draft={draft} onClose={() => setDraft(null)} />}
     </div>
   );
@@ -336,13 +340,13 @@ function Drawer({ title, onClose, children }: { title: string; onClose: () => vo
   );
 }
 
-function AppointmentPanel({ appt, staff, onClose }: { appt: CalendarAppointment; staff: Staff[]; onClose: () => void }) {
+function AppointmentPanel({ appt, staff, readOnly, onClose }: { appt: CalendarAppointment; staff: Staff[]; readOnly?: boolean; onClose: () => void }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [rescheduling, setRescheduling] = useState(false);
   const [state, action, saving] = useActionState(rescheduleAppointment, undefined);
   const member = staff.find((s) => s.id === appt.staff_id);
-  const active = appt.status === "booked" || appt.status === "confirmed";
+  const active = !readOnly && (appt.status === "booked" || appt.status === "confirmed");
 
   useEffect(() => {
     if (state?.ok) setRescheduling(false);
@@ -451,12 +455,12 @@ function AppointmentPanel({ appt, staff, onClose }: { appt: CalendarAppointment;
           </form>
         )}
 
-        {appt.status === "completed" && !appt.paid && (
+        {!readOnly && appt.status === "completed" && !appt.paid && (
           <Button className="w-full" disabled={pending} onClick={() => run({ paid: true, payment_method: "cash" })}>
             Mark as paid
           </Button>
         )}
-        {(appt.status === "cancelled" || appt.status === "no_show") && (
+        {!readOnly && (appt.status === "cancelled" || appt.status === "no_show") && (
           <Button variant="outline" className="w-full" disabled={pending} onClick={() => run({ status: "confirmed" })}>
             Restore appointment
           </Button>

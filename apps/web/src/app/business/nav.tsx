@@ -1,6 +1,7 @@
 "use client";
 
-import { BarChart3, CalendarDays, CreditCard, ExternalLink, FileText, Megaphone, Menu, MessageSquareText, Scissors, Tag, Settings, UserRound, Users, Wallet } from "lucide-react";
+import { canSeeSection, type BusinessRole } from "@app/core";
+import { BarChart3, CalendarDays, History, CreditCard, ExternalLink, FileText, Megaphone, Menu, MessageSquareText, Scissors, Tag, Settings, UserRound, Users, Wallet } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -21,15 +22,18 @@ const items = [
   { href: "/business/reviews", label: "Reviews", icon: MessageSquareText },
   { href: "/business/reports", label: "Reports", icon: BarChart3 },
   { href: "/business/invoices", label: "Invoices", icon: FileText },
+  { href: "/business/activity", label: "Activity", icon: History },
   { href: "/business/settings", label: "Settings", icon: Settings },
   { href: "/business/billing", label: "Billing", icon: CreditCard },
 ];
 
-export function BusinessNav({ slug }: { slug: string }) {
+const allowed = (role: BusinessRole, href: string) => canSeeSection(role, href.split("/").pop() ?? "");
+
+export function BusinessNav({ slug, role }: { slug: string; role: BusinessRole }) {
   const path = usePathname();
   return (
     <nav className="flex flex-col gap-1 px-3 pb-3">
-      {items.map(({ href, label, icon: Icon }) => (
+      {items.filter((i) => allowed(role, i.href)).map(({ href, label, icon: Icon }) => (
         <Link
           key={href}
           href={href}
@@ -56,7 +60,7 @@ export function BusinessNav({ slug }: { slug: string }) {
 }
 
 /** Below `lg`: sticky top bar with the current section and a slide-in drawer for the full nav. */
-export function BusinessMobileBar({ slug, name, userId }: { slug: string; name: string; userId: string }) {
+export function BusinessMobileBar({ slug, name, userId, role }: { slug: string; name: string; userId: string; role: BusinessRole }) {
   const [open, setOpen] = useState(false);
   const path = usePathname();
   useEffect(() => setOpen(false), [path]);
@@ -87,7 +91,7 @@ export function BusinessMobileBar({ slug, name, userId }: { slug: string; name: 
             <p className="mt-3 truncate text-sm font-medium text-neutral-600">{name}</p>
           </div>
           <div className="-mx-3">
-            <BusinessNav slug={slug} />
+            <BusinessNav slug={slug} role={role} />
           </div>
         </Sheet>
       )}
