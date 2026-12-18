@@ -25,6 +25,8 @@ const SECTION_LEVEL: Record<string, AccessLevel> = {
   team: "manage",
   reports: "manage",
   activity: "manage",
+  cash: "operate",
+  "staff-pay": "manage",
 };
 
 export function sectionLevel(section: string): AccessLevel {

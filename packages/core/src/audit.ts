@@ -10,6 +10,8 @@ const TABLE_LABEL: Record<string, string> = {
   coupons: "Offer",
   business_members: "Team access",
   inventory_items: "Product",
+  expenses: "Expense",
+  cash_closes: "Cash close",
 };
 const VERB: Record<AuditAction, string> = { insert: "added", update: "changed", delete: "deleted" };
 
@@ -34,6 +36,10 @@ const FIELD_LABEL: Record<string, string> = {
   code: "Code",
   value: "Value",
   quantity: "Stock",
+  amount: "Amount",
+  category: "Category",
+  counted_cash: "Counted cash",
+  commission_percent: "Commission %",
   low_stock_at: "Low stock at",
 };
 // Technical columns that would only add noise.

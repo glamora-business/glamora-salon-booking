@@ -158,6 +158,14 @@ export async function saveStaff(_: FormState, form: FormData): Promise<FormState
   if (res.error) return { error: res.error.message };
   const staffId = res.data.id as string;
 
+  // Commission is a separate write so a salon that has not applied the latest migration can still save its team.
+  if (raw.commission_percent !== undefined) {
+    const pct = Number(raw.commission_percent === "" ? 0 : raw.commission_percent);
+    if (!Number.isFinite(pct) || pct < 0 || pct > 100) return { error: "Commission must be between 0 and 100." };
+    const { error: pctError } = await supabase.from("staff").update({ commission_percent: pct }).eq("id", staffId).eq("business_id", business.id);
+    if (pctError && pctError.code !== "42703" && pctError.code !== "PGRST204") return { error: pctError.message };
+  }
+
   await supabase.from("staff_hours").delete().eq("staff_id", staffId);
   if (hours.length) await supabase.from("staff_hours").insert(hours.map((h) => ({ ...h, staff_id: staffId, business_id: business.id })));
 

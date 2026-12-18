@@ -61,6 +61,8 @@ export interface Staff {
   color: string;
   is_active: boolean;
   sort_order: number;
+  /** Share of completed-service sales paid to this person (0 to 100). Added by the cash and staff pay migration. */
+  commission_percent?: number;
 }
 
 export interface StaffHours {

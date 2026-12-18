@@ -38,6 +38,10 @@ describe("sections", () => {
     expect(canSeeSection("receptionist", "reports")).toBe(false);
     expect(canSeeSection("manager", "reports")).toBe(true);
     expect(canSeeSection("manager", "activity")).toBe(true);
+    expect(canSeeSection("receptionist", "cash")).toBe(true);
+    expect(canSeeSection("stylist", "cash")).toBe(false);
+    expect(canSeeSection("receptionist", "staff-pay")).toBe(false);
+    expect(canSeeSection("manager", "staff-pay")).toBe(true);
   });
 });
 

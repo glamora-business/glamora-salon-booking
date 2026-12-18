@@ -141,6 +141,9 @@ function StaffDialog({
           <Field label="Job title">
             <Input name="title" defaultValue={member?.title ?? ""} placeholder="e.g. Senior Stylist" />
           </Field>
+          <Field label="Commission (%)" hint="Share of completed service sales, used on the Staff pay page.">
+            <Input name="commission_percent" type="number" min="0" max="100" step="0.5" defaultValue={member?.commission_percent ?? 0} />
+          </Field>
         </div>
         <div>
           <p className="mb-2 text-sm font-medium">Calendar colour</p>
