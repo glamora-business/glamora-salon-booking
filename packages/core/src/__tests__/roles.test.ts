@@ -40,6 +40,8 @@ describe("sections", () => {
     expect(canSeeSection("manager", "activity")).toBe(true);
     expect(canSeeSection("receptionist", "cash")).toBe(true);
     expect(canSeeSection("stylist", "cash")).toBe(false);
+    expect(canSeeSection("receptionist", "inventory")).toBe(true);
+    expect(canSeeSection("stylist", "inventory")).toBe(false);
     expect(canSeeSection("receptionist", "staff-pay")).toBe(false);
     expect(canSeeSection("manager", "staff-pay")).toBe(true);
   });
