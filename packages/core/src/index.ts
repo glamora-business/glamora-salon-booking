@@ -14,3 +14,4 @@ export * from "./insights";
 export * from "./roles";
 export * from "./audit";
 export * from "./payroll";
+export * from "./inventory";

@@ -1,7 +1,7 @@
 "use client";
 
 import { canSeeSection, type BusinessRole } from "@app/core";
-import { Banknote, BarChart3, CalendarDays, HandCoins, History, CreditCard, ExternalLink, FileText, Megaphone, Menu, MessageSquareText, Scissors, Tag, Settings, UserRound, Users, Wallet } from "lucide-react";
+import { Banknote, BarChart3, CalendarDays, HandCoins, History, Package, CreditCard, ExternalLink, FileText, Megaphone, Menu, MessageSquareText, Scissors, Tag, Settings, UserRound, Users, Wallet } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -15,6 +15,7 @@ const items = [
   { href: "/business/calendar", label: "Calendar", icon: CalendarDays },
   { href: "/business/clients", label: "Clients", icon: UserRound },
   { href: "/business/cash", label: "Cash", icon: Banknote },
+  { href: "/business/inventory", label: "Inventory", icon: Package },
   { href: "/business/staff-pay", label: "Staff pay", icon: HandCoins },
   { href: "/business/services", label: "Services", icon: Scissors },
   { href: "/business/team", label: "Team", icon: Users },
