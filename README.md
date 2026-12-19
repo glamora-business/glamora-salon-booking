@@ -70,6 +70,7 @@ Copy [`apps/web/.env.example`](apps/web/.env.example) to `apps/web/.env.local` f
 | `CRON_SECRET` | Yes | Authorises the scheduled jobs |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Recommended | Transactional email. Without them, emails are only logged |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_PLAN_ID`, `RAZORPAY_WEBHOOK_SECRET` | For payments | Subscriptions, booking payments and refunds |
+| `SUBSCRIPTION_PRICE_INR` | Optional | Monthly plan price (e.g. `999`); lets the admin Overview show recurring revenue in rupees |
 | `WHATSAPP_*` | Optional | WhatsApp confirmations and reminders |
 
 > **Never put a secret in a `NEXT_PUBLIC_` variable.** Anything with that prefix is shipped to every visitor's browser. The service role key and any `sb_secret_...` key belong only in server-side variables. Supabase rejects secret keys used in a browser, so this mistake shows up as login failures.
@@ -120,3 +121,13 @@ Scheduled jobs run on Vercel Cron (see `apps/web/vercel.json`): `/api/cron/remin
 ## Contributing and security
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow, branch naming and pull request rules. Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md), not in public issues.
+
+## Admin dashboard (Glamora team)
+
+`/admin` is the back office for the Glamora team: overview numbers, all salons (suspend, extend trial, override status), users (disable or enable), the support inbox, featured listings and payment events, review moderation, and an audit log of every admin action.
+
+Nobody can become an admin from the website. After running the migrations, promote an account in the Supabase SQL editor:
+
+```sql
+update profiles set platform_role = 'super_admin' where email = 'you@example.com';  -- or 'support' (Users, Support, Reviews only)
+```

@@ -58,10 +58,10 @@ export async function getSalonBySlug(db: Db, slug: string): Promise<SalonDetail 
     db.from("staff").select("*").eq("business_id", id).eq("is_active", true).order("sort_order"),
     db.from("staff_services").select("staff_id, service_id").eq("business_id", id),
     db.from("staff_hours").select("*").eq("business_id", id),
-    db.from("reviews").select("*").eq("business_id", id).order("created_at", { ascending: false }).limit(20),
+    db.from("reviews").select("*").eq("business_id", id).eq("is_hidden", false).order("created_at", { ascending: false }).limit(20),
     // Tolerate the gallery table not existing yet (migration not applied): treat as no photos.
     db.from("business_photos").select("*").eq("business_id", id).order("sort_order"),
-    db.from("reviews").select("rating").eq("business_id", id).limit(5000),
+    db.from("reviews").select("rating").eq("business_id", id).eq("is_hidden", false).limit(5000),
   ]);
   const reviewRows = check<Review[]>(reviews) ?? [];
   // The rating and the star breakdown use every review; `reviews` only carries the latest 20 to display.

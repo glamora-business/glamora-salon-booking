@@ -1,4 +1,4 @@
-import { hasAccess, type AccessLevel, type Business, type BusinessRole } from "@app/core";
+import { canSeeAdminSection, hasAccess, isPlatformRole, type AccessLevel, type Business, type BusinessRole, type PlatformRole } from "@app/core";
 import { getMyBusiness } from "@app/db";
 import { redirect } from "next/navigation";
 import { cache } from "react";
@@ -80,4 +80,23 @@ export async function requireBusiness(level: AccessLevel = "owner") {
   if (!hasAccess(access.role, level)) redirect("/business/calendar");
   const supabase = await createClient();
   return { user, business: access.business, role: access.role, staffId: access.staffId, supabase };
+}
+
+/** The signed-in user's Glamora platform role (super_admin or support), or null for everyone else. */
+export const getPlatformRole = cache(async (): Promise<PlatformRole | null> => {
+  const user = await getUser();
+  if (!user) return null;
+  const supabase = await createClient();
+  const { data } = await supabase.from("profiles").select("platform_role").eq("id", user.id).maybeSingle();
+  const role = (data as { platform_role?: unknown } | null)?.platform_role;
+  return isPlatformRole(role) ? role : null;
+});
+
+/** For /admin pages and actions: only Glamora admins get through. `section` is the first path segment after /admin. */
+export async function requirePlatformAdmin(section = "") {
+  const user = await requireUser("/admin");
+  const role = await getPlatformRole();
+  if (!role) redirect("/");
+  if (!canSeeAdminSection(role, section)) redirect("/admin/support");
+  return { user, role };
 }
