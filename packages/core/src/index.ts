@@ -12,6 +12,7 @@ export * from "./rewards";
 export * from "./setup-checklist";
 export * from "./insights";
 export * from "./roles";
+export * from "./platform-roles";
 export * from "./audit";
 export * from "./payroll";
 export * from "./inventory";
