@@ -68,7 +68,7 @@ Reset local data any time: `npx supabase db reset`
    - Authorized redirect URIs: `https://YOUR_PROJECT_REF.supabase.co/auth/v1/callback`
 4. Copy the Client ID and Client secret → Supabase **Authentication → Sign In / Providers → Google** → enable and paste.
 
-Test: on your deployed site, click **Continue with Google**.
+Test: on your deployed site, click **Continue with Google**. A longer step-by-step with troubleshooting is in [docs/google-sign-in.md](docs/google-sign-in.md).
 
 ## 3. Deploy on Vercel
 
@@ -117,7 +117,7 @@ Customers who tick "WhatsApp updates" on their account page get booking confirma
 2. Create two **message templates** (category *Utility*) with four body variables: `{{1}}` customer name, `{{2}}` service, `{{3}}` salon, `{{4}}` date and time. Example: "Hi {{1}}, your {{2}} at {{3}} is confirmed for {{4}}." Wait for Meta to approve them.
 3. Set in Vercel: `WHATSAPP_TOKEN` (permanent system-user token), `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_TEMPLATE_CONFIRMATION`, `WHATSAPP_TEMPLATE_REMINDER` (the template names), `WHATSAPP_TEMPLATE_LANG` (e.g. `en`).
 4. Delivery receipts (optional): in the Meta app, WhatsApp, Configuration, set the webhook URL to `https://YOUR-DOMAIN/api/whatsapp/webhook`, verify token = `WHATSAPP_VERIFY_TOKEN`, subscribe to `messages`, and set `WHATSAPP_APP_SECRET` (App settings, Basic).
-5. Apply migration `20261206000000_whatsapp.sql`. Every attempt is stored in `message_log` (status sent, delivered, read or failed).
+5. Apply migration `20261206000000_whatsapp.sql`. Every attempt is stored in `message_log` (status sent, delivered, read or failed). A longer step-by-step is in [docs/whatsapp-setup.md](docs/whatsapp-setup.md).
 
 ## 6. Before your first paying salon
 
