@@ -1,24 +1,116 @@
-# Glamora
+<div align="center">
 
-Salon software and a booking marketplace for India. Customers discover and book salons online; salons run their business from one dashboard and pay a monthly subscription.
+<img src="docs/assets/banner.svg" alt="Glamora: book local beauty and wellness. Salon software and a booking marketplace for India." width="100%">
+
+<br>
 
 [![CI](https://github.com/glamora-business/glamora-salon-booking/actions/workflows/ci.yml/badge.svg)](https://github.com/glamora-business/glamora-salon-booking/actions/workflows/ci.yml)
+![Next.js 15](https://img.shields.io/badge/Next.js-15-000000?logo=nextdotjs&logoColor=white)
+![React 19](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-Postgres-3ecf8e?logo=supabase&logoColor=white)
+![Languages](https://img.shields.io/badge/languages-English%20%7C%20%E0%A4%B9%E0%A4%BF%E0%A4%A8%E0%A5%8D%E0%A4%A6%E0%A5%80-a93fb5)
+
+**[Live site](https://glamora-salon-booking-web.vercel.app)** ·
+**[Setup guide](SETUP.md)** ·
+**[Contributing](CONTRIBUTING.md)** ·
+**[Security](SECURITY.md)**
+
+</div>
+
+<img src="docs/assets/divider.svg" alt="" width="100%">
+
+## What is Glamora?
+
+Glamora has two sides that feed each other:
+
+- **A marketplace** where customers in India find a salon, spa or barber, see real availability, and book in a few taps, in English or Hindi.
+- **Salon software** where owners run the whole business from one dashboard (calendar, clients, staff, cash, stock, invoices, reports) for a flat monthly price with **no commission** on bookings.
+
+<table>
+  <tr>
+    <td width="68%"><img src="docs/assets/home.webp" alt="Glamora home page with search and the hero photo"></td>
+    <td width="32%"><img src="docs/assets/phone-home.webp" alt="Glamora home page on a phone"></td>
+  </tr>
+</table>
 
 ## What you get
 
 ### For customers
-- Search salons by service or city, with filters for rating and price. Sponsored listings are clearly labelled.
-- Live availability and a 4-step booking flow, with optional online payment.
-- An account area to view and cancel bookings, see receipts, and leave reviews.
-- English and Hindi, light and dark mode, and an installable app (PWA) with an offline page.
+- Search salons by service or city, with filters for rating and price, sorting (including nearest) and treatment suggestions. Sponsored listings are clearly labelled.
+- Live availability and a 4-step booking flow, with optional online payment (deposit or full).
+- A salon page with photos, team, reviews, opening hours, and a sticky Book / Share / Directions bar on phones.
+- An account area to view and cancel bookings, see receipts, earn rewards and referrals, and leave reviews.
+- English and Hindi, light and dark mode, an installable app (PWA) with an offline page, and an AI Beauty Guide.
 - In-app notifications, email confirmations and reminders, and optional WhatsApp messages.
 
 ### For salons
+- **Today** home screen: what needs attention, the day's bookings and money at a glance. Demo mode fills a new salon with clearly marked sample data that can be removed again.
 - Team calendar (day and week), walk-in and phone bookings, rescheduling, and checkout with cash, UPI or card.
-- Client CRM, services and prices, staff working hours and time off, offers and promo codes.
+- Client CRM with CSV import, services and prices, staff working hours and time off, offers and promo codes.
+- Daily **cash close**, expenses, **staff pay** with commission (CSV export), and **inventory** with low-stock alerts.
+- **Team roles** (owner, manager, receptionist, stylist) with an **activity log** of who changed what.
 - GST invoices, payment history, refunds, and revenue reports.
-- A public booking page that is listed on the marketplace, plus paid featured placement.
+- A public booking page listed on the marketplace, a **Share** page with a QR poster and Instagram bio, review requests after each visit, and paid featured placement.
 - A 14-day free trial, then a monthly subscription through Razorpay.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/assets/business.webp" alt="Glamora for business landing page"></td>
+    <td width="50%"><img src="docs/assets/pricing.webp" alt="Pricing page with the savings calculator"></td>
+  </tr>
+</table>
+
+<details>
+<summary><b>More on phones</b></summary>
+<br>
+<table>
+  <tr>
+    <td><img src="docs/assets/phone-business.webp" alt="For-business page on a phone" width="260"></td>
+    <td><img src="docs/assets/phone-pricing.webp" alt="Pricing page on a phone" width="260"></td>
+  </tr>
+</table>
+</details>
+
+## How it fits together
+
+```mermaid
+flowchart LR
+  C([Customer]) --> W
+  S([Salon team]) --> W
+  subgraph Vercel
+    W[Next.js app<br/>marketplace, account, dashboard]
+    J[[Cron jobs<br/>reminders, review requests, refunds]]
+  end
+  W <--> DB[(Supabase<br/>Postgres, Auth, Storage, Realtime<br/>Row Level Security)]
+  J --> DB
+  W --> P[Razorpay<br/>payments, subscriptions]
+  P -. webhooks .-> W
+  W --> E[Resend<br/>email]
+  W -. optional .-> WA[WhatsApp Cloud API]
+```
+
+The booking rules live in Postgres, not in the browser:
+
+```mermaid
+sequenceDiagram
+  participant U as Customer
+  participant A as Next.js app
+  participant D as Postgres
+  participant R as Razorpay
+  U->>A: Pick service, time, staff
+  A->>D: get_available_slots
+  D-->>A: Free slots
+  U->>A: Confirm (optionally pay)
+  A->>D: book_appointment / start_paid_booking
+  Note over D: A constraint makes a double booking impossible
+  opt Online payment
+    A->>R: Create order
+    R-->>A: Signed payment result
+    A->>D: Verify signature, confirm booking
+  end
+  A-->>U: Confirmation, email and receipt
+```
 
 ## Tech stack
 
@@ -35,9 +127,10 @@ Salon software and a booking marketplace for India. Customers discover and book 
 
 ```
 apps/web/          Next.js website: marketplace, customer account, business dashboard, API routes
-packages/core/     Shared types, validation (zod), IST time and rupee formatting, unit tests
+packages/core/     Shared types, validation (zod), IST time and rupee formatting, pure business rules, unit tests
 packages/db/       Shared Supabase queries (search, salon, slots, booking)
 supabase/          Migrations, security rules, booking functions, demo seed data
+docs/              Setup guides (Google sign-in, WhatsApp) and README assets
 .github/workflows/ Continuous integration
 ```
 
@@ -77,7 +170,7 @@ Copy [`apps/web/.env.example`](apps/web/.env.example) to `apps/web/.env.local` f
 
 ## Deploying to production
 
-The full step-by-step guide is in **[SETUP.md](SETUP.md)**. In short:
+The full step-by-step guide is in **[SETUP.md](SETUP.md)**, with detailed walk-throughs for **[Google sign-in](docs/google-sign-in.md)** and **[WhatsApp messages](docs/whatsapp-setup.md)**. In short:
 
 1. Create a Supabase project and run every file in `supabase/migrations/` in filename order. Do **not** load `supabase/seed.sql` into production; it is demo data.
 2. In Supabase **Authentication, URL Configuration**, set the Site URL to your domain and allow `https://your-domain/**` as a redirect URL.
@@ -117,6 +210,15 @@ Scheduled jobs run on Vercel Cron (see `apps/web/vercel.json`): `/api/cron/remin
 | Password reset link opens the wrong site | Site URL or redirect URLs are not set in Supabase **Authentication, URL Configuration** |
 | No emails arrive | `RESEND_API_KEY` is missing, or the sending domain is not verified in Resend |
 | A page looks outdated after a deploy | Hard refresh (Ctrl+Shift+R). If it persists, clear the site data once in the browser |
+
+## Roadmap
+
+Built: marketplace and booking, dashboard, payments, invoices, team roles, cash, stock, staff pay, demo mode, QR share kit, English and Hindi.
+
+Next, in rough order:
+- Gift cards, packages and memberships ([#15](https://github.com/glamora-business/glamora-salon-booking/issues/15))
+- "Open now" and gender filters, and a measured mobile performance budget ([#18](https://github.com/glamora-business/glamora-salon-booking/issues/18))
+- Going live with real credentials: custom domain, verified email domain, WhatsApp templates and Razorpay live mode (see the [setup guide](SETUP.md))
 
 ## Contributing and security
 
