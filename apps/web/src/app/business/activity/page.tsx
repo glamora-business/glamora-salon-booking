@@ -1,5 +1,7 @@
+import { History } from "lucide-react";
+import Link from "next/link";
 import { auditDetails, auditTitle, formatDateTime, type AuditAction } from "@app/core";
-import { EmptyState, PageHeader } from "@/components/ui";
+import { buttonClass, EmptyState, PageHeader } from "@/components/ui";
 import { requireBusiness } from "@/lib/auth";
 
 export const metadata = { title: "Activity" };
@@ -27,7 +29,12 @@ export default async function ActivityPage() {
     <div className="mx-auto max-w-3xl">
       <PageHeader title="Activity" description="Who changed what in the last 100 actions. Customer bookings and system updates show as Customer or System." />
       {rows.length === 0 ? (
-        <EmptyState title="Nothing yet" description="Changes to appointments, services, clients, offers and team access appear here." />
+        <EmptyState
+          icon={<History />}
+          title="Nothing yet"
+          description="Changes to appointments, services, clients, offers and team access appear here. Start by adding a service or a booking."
+          action={<Link href="/business/calendar" className={buttonClass()}>Open the calendar</Link>}
+        />
       ) : (
         <ul className="divide-y divide-neutral-200 rounded-2xl bg-white ring-1 ring-neutral-200">
           {rows.map((r) => {

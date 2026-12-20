@@ -1,9 +1,10 @@
 "use client";
 
 import { formatDateTime, stockLevel } from "@app/core";
-import { Plus } from "lucide-react";
+import { Package, Plus } from "lucide-react";
 import { useActionState, useState, useTransition } from "react";
 import { Alert, Badge, Button, Card, EmptyState, Field, Input, Select } from "@/components/ui";
+import { useSuccessToast } from "@/components/toast";
 import { addItem, changeStock, setItemActive } from "./actions";
 
 export type Item = { id: string; name: string; unit: string; quantity: number | string; low_stock_at: number | string; is_active: boolean };
@@ -31,7 +32,12 @@ export function InventoryManager({ items, movements, attention, canManage }: { i
       )}
 
       {items.length === 0 ? (
-        <EmptyState title="No products yet" description={canManage ? "Add shampoo, colour, wax or anything you want to keep count of." : "Ask the owner or a manager to add products."} />
+        <EmptyState
+          icon={<Package />}
+          title="No products yet"
+          description={canManage ? "Add shampoo, colour, wax or anything you want to keep count of. You will get an alert before it runs out." : "Ask the owner or a manager to add products."}
+          action={canManage && !adding ? <Button onClick={() => setAdding(true)}><Plus className="h-4 w-4" /> Add your first product</Button> : undefined}
+        />
       ) : (
         <ul className="space-y-3">
           {items.map((i) => (
@@ -67,6 +73,7 @@ export function InventoryManager({ items, movements, attention, canManage }: { i
 
 function ItemCard({ item, canManage, onToggle }: { item: Item; canManage: boolean; onToggle: () => void }) {
   const [state, action, pending] = useActionState(changeStock, undefined);
+  useSuccessToast(state, "Stock updated.");
   const level = stockLevel(item.quantity, item.low_stock_at);
   return (
     <Card className={`p-4 ${item.is_active ? "" : "opacity-60"}`}>
@@ -114,6 +121,7 @@ function NewItemForm({ onDone }: { onDone: () => void }) {
     if (res?.ok) onDone();
     return res;
   }, undefined);
+  useSuccessToast(state, "Product added.");
   return (
     <Card className="mt-3 p-4 sm:p-6">
       <form action={action} className="grid gap-3 sm:grid-cols-2">

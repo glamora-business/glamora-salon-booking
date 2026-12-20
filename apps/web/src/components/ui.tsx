@@ -148,9 +148,14 @@ export function PageHeader({ title, description, actions }: { title: string; des
   );
 }
 
-export function EmptyState({ title, description, action }: { title: string; description?: string; action?: ReactNode }) {
+export function EmptyState({ title, description, action, icon }: { title: string; description?: string; action?: ReactNode; icon?: ReactNode }) {
   return (
     <div className="rounded-2xl border border-dashed border-neutral-300 px-6 py-12 text-center">
+      {icon && (
+        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-brand-700 [&>svg]:h-6 [&>svg]:w-6" aria-hidden>
+          {icon}
+        </div>
+      )}
       <p className="font-semibold">{title}</p>
       {description && <p className="mx-auto mt-1 max-w-sm text-sm text-neutral-500">{description}</p>}
       {action && <div className="mt-4">{action}</div>}
