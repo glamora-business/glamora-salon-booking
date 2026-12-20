@@ -31,7 +31,7 @@ export async function inviteMember(_: FormState, form: FormData): Promise<FormSt
     subject: `${business.name} invited you to Glamora`,
     html: `<p>${esc(business.name)} added you to their team on ${esc(site.name)} as a <b>${ROLE_TEXT[role]}</b>.</p>
       <p>Sign up or log in with <b>${esc(email)}</b> to get access:</p>
-      <p><a href="${esc(site.url)}/login?next=/business/calendar">${esc(site.url)}/login</a></p>`,
+      <p><a href="${esc(site.url)}/login?next=/business">${esc(site.url)}/login</a></p>`,
   }).catch((e) => console.error("invite email failed", (e as Error).message));
 
   revalidatePath("/business/team");

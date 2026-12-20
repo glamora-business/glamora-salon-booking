@@ -10,7 +10,7 @@ export default async function UserFlowPage() {
   const t = await getT();
   const options = [
     { href: "/login", title: t("uf.customers", { name: site.name }), text: t("uf.customersText") },
-    { href: "/login?next=/business/calendar", title: t("uf.pros", { name: site.name }), text: t("uf.prosText") },
+    { href: "/login?next=/business", title: t("uf.pros", { name: site.name }), text: t("uf.prosText") },
   ];
   return (
     <div className="flex w-full max-w-md flex-col self-stretch">

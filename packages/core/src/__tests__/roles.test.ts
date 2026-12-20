@@ -33,6 +33,8 @@ describe("sections", () => {
   });
   it("shows each role only its sections", () => {
     expect(canSeeSection("stylist", "calendar")).toBe(true);
+    expect(canSeeSection("stylist", "today")).toBe(false);
+    expect(canSeeSection("receptionist", "today")).toBe(true);
     expect(canSeeSection("stylist", "clients")).toBe(false);
     expect(canSeeSection("receptionist", "clients")).toBe(true);
     expect(canSeeSection("receptionist", "reports")).toBe(false);
