@@ -19,6 +19,7 @@ export function hasAccess(role: BusinessRole | null | undefined, level: AccessLe
 
 /** The access level each dashboard section needs. Sections not listed are owner only. */
 const SECTION_LEVEL: Record<string, AccessLevel> = {
+  today: "operate",
   calendar: "team",
   clients: "operate",
   services: "manage",
