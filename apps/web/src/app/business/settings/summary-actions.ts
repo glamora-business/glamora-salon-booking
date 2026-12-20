@@ -11,3 +11,11 @@ export async function saveWeeklySummary(_: FormState, form: FormData): Promise<F
   revalidatePath("/business/settings");
   return { ok: true };
 }
+
+export async function saveReviewRequests(_: FormState, form: FormData): Promise<FormState> {
+  const { business, supabase } = await requireBusiness();
+  const { error } = await supabase.from("businesses").update({ review_requests: form.get("review_requests") === "on" }).eq("id", business.id);
+  if (error) return { error: error.message };
+  revalidatePath("/business/settings");
+  return { ok: true };
+}

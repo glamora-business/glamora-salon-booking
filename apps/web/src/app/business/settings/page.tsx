@@ -5,7 +5,7 @@ import { BusinessForm } from "./business-form";
 import { CoverUpload } from "./cover-upload";
 import { GalleryManager } from "./gallery-manager";
 import { LocationForm } from "./location-form";
-import { SummaryForm } from "./summary-form";
+import { ReviewRequestsForm, SummaryForm } from "./summary-form";
 import { TaxForm } from "./tax-form";
 
 export const metadata = { title: "Settings" };
@@ -46,6 +46,10 @@ export default async function SettingsPage() {
       <Card className="p-6">
         <h2 className="mb-4 font-semibold">Weekly summary email</h2>
         <SummaryForm enabled={business.weekly_summary !== false} />
+      </Card>
+      <Card className="p-6">
+        <h2 className="mb-4 font-semibold">Review requests</h2>
+        <ReviewRequestsForm enabled={business.review_requests !== false} />
       </Card>
       <Card className="p-6">
         <h2 className="mb-1 font-semibold">Export your data</h2>
