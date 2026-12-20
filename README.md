@@ -220,6 +220,16 @@ Next, in rough order:
 - "Open now" and gender filters, and a measured mobile performance budget ([#18](https://github.com/glamora-business/glamora-salon-booking/issues/18))
 - Going live with real credentials: custom domain, verified email domain, WhatsApp templates and Razorpay live mode (see the [setup guide](SETUP.md))
 
+## Team
+
+<table>
+  <tr>
+    <td align="center" width="200"><a href="https://github.com/Swati89923"><img src="https://github.com/Swati89923.png?size=120" width="96" alt="Swati"><br><b>Swati</b></a><br><sub>@Swati89923</sub></td>
+    <td align="center" width="200"><a href="https://github.com/MonisRepos"><img src="https://github.com/MonisRepos.png?size=120" width="96" alt="Monis"><br><b>Monis</b></a><br><sub>@MonisRepos</sub></td>
+    <td align="center" width="200"><a href="https://github.com/Aradhya6394"><img src="https://github.com/Aradhya6394.png?size=120" width="96" alt="Aradhya"><br><b>Aradhya</b></a><br><sub>@Aradhya6394</sub></td>
+  </tr>
+</table>
+
 ## Contributing and security
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow, branch naming and pull request rules. Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md), not in public issues.
