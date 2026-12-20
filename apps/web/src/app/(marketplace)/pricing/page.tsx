@@ -1,6 +1,7 @@
 import { formatINR } from "@app/core";
 import { Check } from "lucide-react";
 import type { Metadata } from "next";
+import { SavingsCalculator } from "@/components/savings-calculator";
 import { FaqList } from "@/components/landing-extras";
 import { JsonLd } from "@/components/json-ld";
 import { ButtonLink, Card } from "@/components/ui";
@@ -62,6 +63,8 @@ export default async function PricingPage() {
         </ButtonLink>
         <p className="mt-3 text-center text-xs text-neutral-500">{t("pricing.noCard")}</p>
       </Card>
+
+      <SavingsCalculator planPrice={site.plan.priceInr} />
 
       <section className="mx-auto mt-14 grid max-w-3xl gap-4 sm:grid-cols-3">
         {(["nocommission", "nolock", "support"] as const).map((k) => (
