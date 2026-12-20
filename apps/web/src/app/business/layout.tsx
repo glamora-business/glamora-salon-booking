@@ -1,3 +1,4 @@
+import { ToastProvider } from "@/components/toast";
 import { formatDate, isSubscriptionUsable } from "@app/core";
 import { headers } from "next/headers";
 import Link from "next/link";
@@ -87,7 +88,9 @@ export default async function BusinessLayout({ children }: { children: React.Rea
             Your last payment failed. <Link href="/business/billing" className="font-semibold underline">Update billing</Link> to keep your account active.
           </div>
         )}
-        <main className="p-4 pb-24 sm:p-6 sm:pb-24 lg:p-8 xl:p-10">{children}</main>
+        <main className="p-4 pb-24 sm:p-6 sm:pb-24 lg:p-8 xl:p-10">
+          <ToastProvider>{children}</ToastProvider>
+        </main>
       </div>
     </div>
   );
