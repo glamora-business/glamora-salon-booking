@@ -205,10 +205,10 @@ export function SiteNav(props: Props) {
             </Link>
           ) : (
             <>
-              <Link href="/user-flow" className={buttonClass("ghost", "md")}>
+              <Link href="/user-flow" className={buttonClass("ghost", "md", "whitespace-nowrap")}>
                 {t("nav.logIn")}
               </Link>
-              <Link href="/signup" className={buttonClass("primary", "md")}>
+              <Link href="/signup" className={buttonClass("primary", "md", "whitespace-nowrap")}>
                 {t("nav.signUp")}
               </Link>
             </>
