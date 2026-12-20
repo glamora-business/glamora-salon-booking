@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340" role="img" aria-labelledby="t d">
+  <title id="t">Glamora</title>
+  <desc id="d">Glamora: salon software and a booking marketplace for India</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2a0f3a"/>
+      <stop offset="0.55" stop-color="#6b2380"/>
+      <stop offset="1" stop-color="#b24cc0"/>
+      <animateTransform attributeName="gradientTransform" type="rotate" values="0 .5 .5;12 .5 .5;0 .5 .5" dur="14s" repeatCount="indefinite"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#fff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffd7f5" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#ffd7f5" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="round"><rect width="1200" height="340" rx="28"/></clipPath>
+    <style>
+      .rise{opacity:0;animation:rise 1s ease-out forwards}
+      .d1{animation-delay:.2s}.d2{animation-delay:.55s}.d3{animation-delay:.9s}.d4{animation-delay:1.25s}
+      @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+      .float{animation:float 7s ease-in-out infinite}
+      .float2{animation:float 9s ease-in-out infinite reverse}
+      @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-18px)}}
+      .twinkle{animation:tw 3s ease-in-out infinite}
+      @keyframes tw{0%,100%{opacity:.25}50%{opacity:1}}
+      text{font-family:Inter,'Segoe UI',system-ui,-apple-system,Arial,sans-serif}
+      @media (prefers-reduced-motion:reduce){*{animation:none!important;opacity:1!important}}
+    </style>
+  </defs>
+  <g clip-path="url(#round)">
+    <rect width="1200" height="340" fill="url(#bg)"/>
+    <circle class="float" cx="1010" cy="90" r="150" fill="url(#glow)"/>
+    <circle class="float2" cx="180" cy="300" r="170" fill="url(#glow)"/>
+    <g fill="none" stroke="#fff" stroke-opacity=".16">
+      <circle class="float" cx="960" cy="230" r="82"/>
+      <circle class="float2" cx="1090" cy="120" r="46"/>
+      <circle class="float2" cx="760" cy="60" r="28"/>
+    </g>
+    <g fill="#fff">
+      <path class="twinkle" d="M930 70l5 13 13 5-13 5-5 13-5-13-13-5 13-5z"/>
+      <path class="twinkle" style="animation-delay:1s" d="M1110 235l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/>
+      <path class="twinkle" style="animation-delay:2s" d="M830 270l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/>
+    </g>
+    <g class="rise d1">
+      <rect x="80" y="70" width="64" height="64" rx="18" fill="#fff"/>
+      <text x="112" y="116" font-size="44" font-weight="800" fill="#a93fb5" text-anchor="middle">G</text>
+    </g>
+    <text class="rise d1" x="162" y="118" font-size="52" font-weight="800" fill="#fff" letter-spacing="-1">glamora</text>
+    <text class="rise d2" x="80" y="200" font-size="40" font-weight="700" fill="#fff">Book local beauty &amp; wellness.</text>
+    <text class="rise d3" x="80" y="244" font-size="22" fill="#f6dcff">Salon software and a booking marketplace for India.</text>
+    <g class="rise d4" font-size="16" font-weight="600" fill="#fff">
+      <rect x="80" y="272" width="132" height="34" rx="17" fill="#fff" fill-opacity=".16"/><text x="146" y="294" text-anchor="middle">Next.js 15</text>
+      <rect x="224" y="272" width="132" height="34" rx="17" fill="#fff" fill-opacity=".16"/><text x="290" y="294" text-anchor="middle">Supabase</text>
+      <rect x="368" y="272" width="132" height="34" rx="17" fill="#fff" fill-opacity=".16"/><text x="434" y="294" text-anchor="middle">Razorpay</text>
+      <rect x="512" y="272" width="132" height="34" rx="17" fill="#fff" fill-opacity=".16"/><text x="578" y="294" text-anchor="middle">EN · हिन्दी</text>
+    </g>
+    <rect x="-300" y="0" width="260" height="340" fill="url(#shine)" opacity=".5" transform="skewX(-20)">
+      <animate attributeName="x" values="-400;1500" dur="6s" repeatCount="indefinite"/>
+    </rect>
+  </g>
+</svg>
