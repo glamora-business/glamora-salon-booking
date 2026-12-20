@@ -468,6 +468,9 @@ export const en = {
   "salon.hours": "Opening times",
   "salon.closed": "Closed",
   "salon.directions": "Get directions",
+  "salon.share": "Share",
+  "salon.shareText": "Book {name} on Glamora",
+  "salon.directionsShort": "Directions",
   "salon.servicesAvailable": "{n} services available",
   "salon.from": "from {price}",
 
