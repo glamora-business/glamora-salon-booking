@@ -4,6 +4,7 @@ import { ArrowRight, CalendarCheck, CircleCheck, Wallet } from "lucide-react";
 import Link from "next/link";
 import { Badge, buttonClass, Card, EmptyState, PageHeader } from "@/components/ui";
 import { requireBusiness } from "@/lib/auth";
+import { DemoCard } from "./demo-card";
 
 export const metadata = { title: "Today" };
 
@@ -16,7 +17,7 @@ export default async function TodayPage() {
   const dayEnd = istToDate(addDays(today, 1), "00:00").toISOString();
   const yesterday = addDays(today, -1);
 
-  const [appointments, staff, items, yClose, ySales, replies] = await Promise.all([
+  const [appointments, staff, items, yClose, ySales, demo, anyBooking, replies] = await Promise.all([
     getAppointmentsBetween(supabase, business.id, dayStart, dayEnd),
     supabase.from("staff").select("id, name").eq("business_id", business.id),
     supabase.from("inventory_items").select("quantity, low_stock_at").eq("business_id", business.id).eq("is_active", true),
@@ -29,6 +30,8 @@ export default async function TodayPage() {
       .eq("paid", true)
       .gte("starts_at", istToDate(yesterday, "00:00").toISOString())
       .lt("starts_at", dayStart),
+    role === "owner" ? supabase.from("clients").select("id", { count: "exact", head: true }).eq("business_id", business.id).eq("is_demo", true) : Promise.resolve({ count: 0 }),
+    role === "owner" ? supabase.from("appointments").select("id", { count: "exact", head: true }).eq("business_id", business.id) : Promise.resolve({ count: 1 }),
     role === "owner" ? supabase.from("reviews").select("id", { count: "exact", head: true }).eq("business_id", business.id).is("owner_reply", null) : Promise.resolve({ count: 0 }),
   ]);
 
@@ -57,6 +60,8 @@ export default async function TodayPage() {
           </Link>
         }
       />
+
+      {role === "owner" && ((demo.count ?? 0) > 0 || anyBooking.count === 0) && <DemoCard hasDemo={(demo.count ?? 0) > 0} />}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Bookings today" value={String(summary.total)} hint={summary.cancelled ? `${summary.cancelled} cancelled or missed` : undefined} />
