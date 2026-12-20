@@ -3,10 +3,12 @@
 import { sendEmail, esc } from "@/lib/email";
 import { createServiceClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { site } from "@/config/site";
+import { getT } from "@/i18n/server";
 
 export type CallbackState = { error?: string; ok?: boolean } | undefined;
 
 export async function requestCallback(_: CallbackState, form: FormData): Promise<CallbackState> {
+  const t = await getT();
   // Hidden field that real people never fill in; bots usually do.
   if (String(form.get("website") ?? "")) return { ok: true };
 
@@ -16,11 +18,11 @@ export async function requestCallback(_: CallbackState, form: FormData): Promise
   const phone = String(form.get("phone") ?? "").replace(/[\s\-()]/g, "").replace(/^(\+91|91|0)(?=\d{10}$)/, "");
   const message = String(form.get("message") ?? "").trim();
 
-  if (name.length < 2 || name.length > 80) return { error: "Please enter your name." };
-  if (salon_name.length < 2 || salon_name.length > 120) return { error: "Please enter your salon name." };
-  if (city.length < 2 || city.length > 60) return { error: "Please enter your city." };
-  if (!/^[6-9]\d{9}$/.test(phone)) return { error: "Please enter a valid 10-digit mobile number." };
-  if (message.length > 500) return { error: "Please keep the message under 500 characters." };
+  if (name.length < 2 || name.length > 80) return { error: t("err.name") };
+  if (salon_name.length < 2 || salon_name.length > 120) return { error: t("err.salonName") };
+  if (city.length < 2 || city.length > 60) return { error: t("err.city") };
+  if (!/^[6-9]\d{9}$/.test(phone)) return { error: t("err.phone10") };
+  if (message.length > 500) return { error: t("err.msgLong") };
   if (!isSupabaseConfigured() || !process.env.SUPABASE_SERVICE_ROLE_KEY) return { error: `We could not take your request right now. Please WhatsApp or email ${site.supportEmail}.` };
 
   const db = createServiceClient();
