@@ -1,7 +1,7 @@
 "use client";
 
-import { canSeeSection, type BusinessRole } from "@app/core";
-import { Banknote, BarChart3, CalendarDays, HandCoins, History, LayoutDashboard, Package, CreditCard, ExternalLink, FileText, Megaphone, Menu, MessageSquareText, Scissors, Tag, Settings, UserRound, Users, Wallet } from "lucide-react";
+import { bottomBarSections, canSeeSection, type BusinessRole } from "@app/core";
+import { Banknote, BarChart3, CalendarDays, Ellipsis, HandCoins, History, LayoutDashboard, Package, CreditCard, ExternalLink, FileText, Megaphone, Menu, MessageSquareText, Scissors, Tag, Settings, UserRound, Users, Wallet } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -88,6 +88,7 @@ export function BusinessMobileBar({ slug, name, userId, role }: { slug: string; 
         <NotificationBell userId={userId} />
         <ThemeToggle />
       </div>
+      <BottomBar role={role} path={path} onMore={() => setOpen(true)} />
       {open && (
         <Sheet title="Navigation" placement="left" hideTitle onClose={() => setOpen(false)}>
           <div className="mb-4 px-0">
@@ -100,5 +101,34 @@ export function BusinessMobileBar({ slug, name, userId, role }: { slug: string; 
         </Sheet>
       )}
     </>
+  );
+}
+
+/** Phone-only bar fixed to the bottom with the sections used every day, plus More for the rest. */
+function BottomBar({ role, path, onMore }: { role: BusinessRole; path: string; onMore: () => void }) {
+  const pinned = bottomBarSections(role)
+    .map((section) => items.find((i) => i.href.endsWith(`/${section}`)))
+    .filter((i): i is (typeof items)[number] => !!i);
+  const tab = "flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium transition-colors";
+  return (
+    <nav aria-label="Main" className="safe-bottom fixed inset-x-0 bottom-0 z-30 flex border-t border-neutral-200 bg-white/95 backdrop-blur lg:hidden">
+      {pinned.map(({ href, label, icon: Icon }) => {
+        const active = path.startsWith(href);
+        return (
+          <Link key={href} href={href} aria-current={active ? "page" : undefined} className={cn(tab, active ? "text-brand-700" : "text-neutral-500")}>
+            <span className={cn("grid h-8 w-14 place-items-center rounded-full transition-colors", active && "bg-brand-50")}>
+              <Icon className="h-5 w-5" aria-hidden />
+            </span>
+            <span className="truncate">{label}</span>
+          </Link>
+        );
+      })}
+      <button type="button" onClick={onMore} className={cn(tab, "cursor-pointer text-neutral-500")}>
+        <span className="grid h-8 w-14 place-items-center rounded-full">
+          <Ellipsis className="h-5 w-5" aria-hidden />
+        </span>
+        <span>More</span>
+      </button>
+    </nav>
   );
 }

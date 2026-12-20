@@ -42,3 +42,10 @@ export function canSeeSection(role: BusinessRole | null | undefined, section: st
 export function isTeamRole(value: unknown): value is TeamRole {
   return typeof value === "string" && (TEAM_ROLES as string[]).includes(value);
 }
+
+/** The sections pinned to the phone's bottom bar, in order. Everything else is under "More". */
+const BOTTOM_BAR_ORDER = ["today", "calendar", "clients", "cash"];
+
+export function bottomBarSections(role: BusinessRole | null | undefined, limit = 4): string[] {
+  return BOTTOM_BAR_ORDER.filter((s) => canSeeSection(role, s)).slice(0, limit);
+}
