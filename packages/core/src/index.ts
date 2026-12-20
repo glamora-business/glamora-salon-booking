@@ -18,3 +18,4 @@ export * from "./payroll";
 export * from "./inventory";
 export * from "./today";
 export * from "./clients-import";
+export * from "./demo";
