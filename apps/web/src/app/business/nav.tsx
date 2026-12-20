@@ -1,7 +1,7 @@
 "use client";
 
 import { canSeeSection, type BusinessRole } from "@app/core";
-import { Banknote, BarChart3, CalendarDays, HandCoins, History, Package, CreditCard, ExternalLink, FileText, Megaphone, Menu, MessageSquareText, Scissors, Tag, Settings, UserRound, Users, Wallet } from "lucide-react";
+import { Banknote, BarChart3, CalendarDays, HandCoins, History, LayoutDashboard, Package, CreditCard, ExternalLink, FileText, Megaphone, Menu, MessageSquareText, Scissors, Tag, Settings, UserRound, Users, Wallet } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -12,6 +12,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/components/ui";
 
 const items = [
+  { href: "/business/today", label: "Today", icon: LayoutDashboard },
   { href: "/business/calendar", label: "Calendar", icon: CalendarDays },
   { href: "/business/clients", label: "Clients", icon: UserRound },
   { href: "/business/cash", label: "Cash", icon: Banknote },
