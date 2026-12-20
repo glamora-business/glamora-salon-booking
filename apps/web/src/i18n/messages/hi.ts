@@ -466,6 +466,9 @@ export const hi: Record<MessageKey, string> = {
   "salon.hours": "खुलने का समय",
   "salon.closed": "बंद",
   "salon.directions": "रास्ता देखें",
+  "salon.share": "शेयर करें",
+  "salon.shareText": "Glamora पर {name} बुक करें",
+  "salon.directionsShort": "रास्ता",
   "salon.servicesAvailable": "{n} सर्विस उपलब्ध",
   "salon.from": "{price} से शुरू",
 
