@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
 import { processPendingRefunds } from "@/lib/refunds";
 import { createClient } from "@/lib/supabase/server";
+import { getT } from "@/i18n/server";
 
 export type ActionState = { error?: string; ok?: boolean } | undefined;
 
@@ -23,8 +24,9 @@ export async function cancelAppointment(id: string): Promise<ActionState> {
 }
 
 export async function rescheduleAppointment(id: string, startsAt: string): Promise<ActionState> {
+  const t = await getT();
   await requireUser();
-  if (Number.isNaN(Date.parse(startsAt))) return { error: "Please pick a time." };
+  if (Number.isNaN(Date.parse(startsAt))) return { error: t("err.pickTime") };
   try {
     await rescheduleMyAppointment(await createClient(), id, new Date(startsAt).toISOString());
   } catch (e) {
@@ -35,9 +37,10 @@ export async function rescheduleAppointment(id: string, startsAt: string): Promi
 }
 
 export async function submitReview(_: ActionState, form: FormData): Promise<ActionState> {
+  const t = await getT();
   const user = await requireUser();
   const parsed = reviewSchema.safeParse(Object.fromEntries(form));
-  if (!parsed.success) return { error: "Please choose a rating." };
+  if (!parsed.success) return { error: t("err.chooseRating") };
   // Photos were uploaded by the browser into the customer's own folder; only accept URLs from there.
   let photos: string[] = [];
   try {

@@ -6,10 +6,12 @@ import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { isLocale, LOCALE_COOKIE } from "@/i18n";
 import { toWhatsAppNumber } from "@/lib/whatsapp";
+import { getT } from "@/i18n/server";
 
 export type ProfileState = { error?: string; ok?: boolean } | undefined;
 
 export async function saveProfile(_: ProfileState, form: FormData): Promise<ProfileState> {
+  const t = await getT();
   const user = await requireUser("/account/profile");
   const full_name = String(form.get("full_name") ?? "").trim();
   const phone = String(form.get("phone") ?? "").trim();
@@ -18,9 +20,9 @@ export async function saveProfile(_: ProfileState, form: FormData): Promise<Prof
   const localeRaw = form.get("preferred_locale");
   const preferred_locale = isLocale(localeRaw) ? localeRaw : null;
   const whatsapp_opt_in = form.get("whatsapp_opt_in") === "on";
-  if (full_name.length < 2 || full_name.length > 80) return { error: "Please enter your name." };
-  if (phone && !/^[0-9+\-\s()]{7,20}$/.test(phone)) return { error: "Please enter a valid mobile number." };
-  if (whatsapp_opt_in && !toWhatsAppNumber(phone)) return { error: "Enter a valid 10-digit Indian mobile number to get WhatsApp updates." };
+  if (full_name.length < 2 || full_name.length > 80) return { error: t("err.name") };
+  if (phone && !/^[0-9+\-\s()]{7,20}$/.test(phone)) return { error: t("err.phoneValid") };
+  if (whatsapp_opt_in && !toWhatsAppNumber(phone)) return { error: t("err.whatsappNumber") };
 
   const { error } = await (await createClient())
     .from("profiles")
@@ -47,9 +49,10 @@ async function cleanFolder(userId: string, keep?: string) {
 
 /** Called after the browser uploaded a photo to the user's own folder. */
 export async function saveAvatar(url: string): Promise<ProfileState> {
+  const t = await getT();
   const user = await requireUser("/account/profile");
   const prefix = publicPrefix(user.id);
-  if (typeof url !== "string" || !url.startsWith(prefix) || url.slice(prefix.length).includes("/")) return { error: "Invalid photo." };
+  if (typeof url !== "string" || !url.startsWith(prefix) || url.slice(prefix.length).includes("/")) return { error: t("err.invalidPhoto") };
   const { error } = await (await createClient()).from("profiles").update({ avatar_url: url }).eq("id", user.id);
   if (error) return { error: error.message };
   await cleanFolder(user.id, url.slice(prefix.length)).catch(() => undefined);

@@ -8,6 +8,7 @@ import type { PaymentSession } from "@/lib/payment-types";
 import { createOrder, isPaymentsConfigured, verifyPaymentSignature } from "@/lib/razorpay";
 import { processPendingRefunds } from "@/lib/refunds";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
+import { getT } from "@/i18n/server";
 
 export async function fetchSlots(businessId: string, serviceId: string, date: string, staffId: string | null) {
   const supabase = await createClient();
@@ -20,8 +21,9 @@ export type PromoQuote = { ok: true; code: string | null; discount: number } | {
 
 /** Previews a promo code (or the auto-applied offer when `code` is empty). The real discount is recomputed when booking. */
 export async function previewPromo(businessId: string, serviceId: string, code: string): Promise<PromoQuote> {
+  const t = await getT();
   const user = await getUser();
-  if (!user) return { ok: false, error: "Log in to use a promo code." };
+  if (!user) return { ok: false, error: t("err.promoLogin") };
   try {
     const q = await quoteCoupon(await createClient(), { businessId, serviceId, code: code.trim() || null });
     if (!q.coupon_id) return code.trim() ? { ok: false, error: q.message ?? "That promo code is not valid." } : { ok: true, code: null, discount: 0 };
@@ -39,8 +41,9 @@ export async function confirmBooking(input: {
   notes: string;
   couponCode?: string | null;
 }): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
+  const t = await getT();
   const user = await getUser();
-  if (!user) return { ok: false, error: "Please log in to book." };
+  if (!user) return { ok: false, error: t("err.loginBook") };
   const supabase = await createClient();
   try {
     const id = await bookAppointment(supabase, input);
@@ -93,9 +96,10 @@ async function sessionFor(appointmentId: string, amountDue: number, userId: stri
 export async function startPaidBooking(
   input: BookInput,
 ): Promise<{ ok: true; id: string; payment: PaymentSession | null } | { ok: false; error: string }> {
+  const t = await getT();
   const user = await getUser();
-  if (!user) return { ok: false, error: "Please log in to book." };
-  if (!isPaymentsConfigured()) return { ok: false, error: "Online payments are not available right now." };
+  if (!user) return { ok: false, error: t("err.loginBook") };
+  if (!isPaymentsConfigured()) return { ok: false, error: t("err.payUnavailable") };
   const supabase = await createClient();
   const res = await supabase.rpc("start_paid_booking", {
     p_business_id: input.businessId,
@@ -118,15 +122,16 @@ export async function startPaidBooking(
     // Could not reach Razorpay: do not leave the slot locked for 15 minutes.
     await createServiceClient().from("appointments").update({ status: "cancelled", payment_status: "failed" }).eq("id", row.appointment_id);
     console.error("order creation failed", e);
-    return { ok: false, error: "We could not start the payment. Please try again." };
+    return { ok: false, error: t("err.payStart") };
   }
 }
 
 /** Re-opens Checkout for a booking that is still waiting for payment (from the account page). */
 export async function resumePayment(appointmentId: string): Promise<{ ok: true; payment: PaymentSession } | { ok: false; error: string }> {
+  const t = await getT();
   const user = await getUser();
-  if (!user) return { ok: false, error: "Please log in." };
-  if (!isPaymentsConfigured()) return { ok: false, error: "Online payments are not available right now." };
+  if (!user) return { ok: false, error: t("err.login") };
+  if (!isPaymentsConfigured()) return { ok: false, error: t("err.payUnavailable") };
   const supabase = await createClient();
   await supabase.rpc("release_expired_holds");
   const { data } = await supabase
@@ -135,7 +140,7 @@ export async function resumePayment(appointmentId: string): Promise<{ ok: true; 
     .eq("id", appointmentId)
     .maybeSingle();
   if (!data || data.payment_status !== "pending" || data.status === "cancelled") {
-    return { ok: false, error: "This booking is no longer waiting for payment. The slot may have been released." };
+    return { ok: false, error: t("err.notWaiting") };
   }
   try {
     return { ok: true, payment: await sessionFor(appointmentId, Number(data.amount_due_online), user.id) };
@@ -151,10 +156,11 @@ export async function verifyPayment(input: {
   paymentId: string;
   signature: string;
 }): Promise<{ ok: true } | { ok: false; error: string }> {
+  const t = await getT();
   const user = await getUser();
-  if (!user) return { ok: false, error: "Please log in." };
+  if (!user) return { ok: false, error: t("err.login") };
   if (!verifyPaymentSignature(input.orderId, input.paymentId, input.signature)) {
-    return { ok: false, error: "We could not verify this payment. If money was deducted it will be refunded automatically." };
+    return { ok: false, error: t("err.payVerify") };
   }
   const db = createServiceClient();
   const { data: appt } = await db
@@ -163,7 +169,7 @@ export async function verifyPayment(input: {
     .eq("id", input.appointmentId)
     .single();
   const a = appt as unknown as { razorpay_order_id: string | null; amount_due_online: number; client: { profile_id: string | null } } | null;
-  if (!a || a.client.profile_id !== user.id || a.razorpay_order_id !== input.orderId) return { ok: false, error: "Booking not found." };
+  if (!a || a.client.profile_id !== user.id || a.razorpay_order_id !== input.orderId) return { ok: false, error: t("err.bookingNotFound") };
 
   const res = await db.rpc("mark_payment_paid", {
     p_order_id: input.orderId,
@@ -178,7 +184,7 @@ export async function verifyPayment(input: {
   if (res.data === "already") return { ok: true };
   if (res.data === "late_refund") {
     await processPendingRefunds(input.appointmentId).catch(() => undefined);
-    return { ok: false, error: "The payment window had expired, so the slot was released. Your money is being refunded." };
+    return { ok: false, error: t("err.payExpired") };
   }
-  return { ok: false, error: "We could not confirm this payment. Please contact the salon." };
+  return { ok: false, error: t("err.payConfirm") };
 }
