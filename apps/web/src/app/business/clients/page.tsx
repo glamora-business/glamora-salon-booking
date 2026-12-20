@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Card, EmptyState, Input, PageHeader } from "@/components/ui";
 import { requireBusiness } from "@/lib/auth";
 import { NewClientButton } from "./client-form";
+import { ImportClientsButton } from "./import-clients";
 
 export const metadata = { title: "Clients" };
 
@@ -19,12 +20,12 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
 
   return (
     <div className="mx-auto max-w-4xl">
-      <PageHeader title="Clients" description={`${count ?? 0} clients`} actions={<NewClientButton />} />
+      <PageHeader title="Clients" description={`${count ?? 0} clients`} actions={<><NewClientButton /><ImportClientsButton /></>} />
       <form className="mb-4">
         <Input name="q" defaultValue={q} placeholder="Search by name, mobile or email" />
       </form>
       {!clients?.length ? (
-        <EmptyState title={q ? "No matching clients" : "No clients yet"} description="Clients are added automatically when they book online, or add them yourself." />
+        <EmptyState title={q ? "No matching clients" : "No clients yet"} description="Clients are added automatically when they book online. You can also add them yourself or import your existing list from a CSV file." />
       ) : (
         <Card className="divide-y divide-neutral-200">
           {clients.map((c) => (
