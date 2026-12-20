@@ -14,6 +14,7 @@ import { getT } from "@/i18n/server";
 import { getFavouriteState } from "@/lib/favourites";
 import { absoluteUrl, citySlug } from "@/lib/seo";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
+import { MobileBookBar } from "./mobile-book-bar";
 import { SectionTabs } from "./section-tabs";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -46,6 +47,10 @@ export default async function SalonPage({ params }: Props) {
   const lat = Number(b.latitude);
   const lng = Number(b.longitude);
   const favourites = await getFavouriteState();
+  // Exact coordinates when the salon saved them, otherwise a search by name and address.
+  const directionsUrl = hasCoords
+    ? `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`
+    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([b.name, b.address, b.area, b.city].filter(Boolean).join(", "))}`;
 
   // Opening hours = earliest start / latest end across the team, per weekday.
   const opening = WEEKDAYS.map((day, i) => {
@@ -290,11 +295,7 @@ export default async function SalonPage({ params }: Props) {
               className="mt-4 block text-sm font-semibold text-brand-700"
               target="_blank"
               rel="noreferrer"
-              href={
-                hasCoords
-                  ? `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`
-                  : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([b.name, b.address, b.area, b.city].filter(Boolean).join(", "))}`
-              }
+              href={directionsUrl}
             >
               {t("salon.directions")} →
             </a>
@@ -302,18 +303,15 @@ export default async function SalonPage({ params }: Props) {
         </aside>
       </div>
 
-      {/* Phones and tablets: keep "Book now" in reach like Fresha's sticky bar. */}
-      <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-neutral-200 bg-white/95 px-4 pt-3 backdrop-blur lg:hidden">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-4">
-          <div className="min-w-0 text-sm">
-            <p className="truncate font-semibold">{t("salon.servicesAvailable", { n: bookable.length })}</p>
-            {fromPrice != null && <p className="text-neutral-500">{t("salon.from", { price: formatINR(fromPrice) })}</p>}
-          </div>
-          <ButtonLink href={`/s/${b.slug}/book`} size="lg" className="shrink-0">
-            {t("salon.bookNow")}
-          </ButtonLink>
-        </div>
-      </div>
+      {/* Phones and tablets: keep "Book now" in reach, with Share and Directions beside it. */}
+      <MobileBookBar
+        name={b.name}
+        bookHref={`/s/${b.slug}/book`}
+        shareUrl={absoluteUrl(`/s/${b.slug}`)}
+        directionsUrl={directionsUrl}
+        summary={t("salon.servicesAvailable", { n: bookable.length })}
+        priceFrom={fromPrice != null ? t("salon.from", { price: formatINR(fromPrice) }) : null}
+      />
     </div>
   );
 }
