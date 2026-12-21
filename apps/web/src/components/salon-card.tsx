@@ -7,7 +7,7 @@ import { FavouriteButton } from "./favourite-button";
 
 /** Two compact cards per row on phones, up to five on wide desktops. */
 export const salonGrid =
-  "grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-6 sm:gap-y-10 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5";
+  "stagger-in grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-6 sm:gap-y-10 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5";
 
 /** Stock photo that matches the salon's category. Only used when the salon has not uploaded its own cover. */
 export function categoryPhoto(category?: string | null) {
