@@ -2,6 +2,7 @@ import { formatDateTime, istDateString, weekdayOf } from "@app/core";
 import { NextResponse, type NextRequest } from "next/server";
 import { site } from "@/config/site";
 import { esc, sendEmail } from "@/lib/email";
+import { sendBirthdayMessages, sendWinBackMessages } from "@/lib/client-messages";
 import { sendReviewRequests } from "@/lib/review-requests";
 import { sendWeeklySummaries } from "@/lib/weekly-summary";
 import { sendWhatsAppForAppointment } from "@/lib/whatsapp-notify";
@@ -9,7 +10,7 @@ import { createServiceClient } from "@/lib/supabase/server";
 
 // Vercel Cron (see vercel.json) calls this daily at 9am IST and emails clients
 // whose appointment starts in the next ~36 hours. Each appointment is reminded once.
-// It also asks customers for a review after a completed visit, and on Mondays emails salon owners their weekly summary.
+// It also asks customers for a review after a completed visit, sends opt-in win-back and birthday emails, and on Mondays emails salon owners their weekly summary.
 export async function GET(request: NextRequest) {
   if (request.headers.get("authorization") !== `Bearer ${process.env.CRON_SECRET}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -58,6 +59,14 @@ export async function GET(request: NextRequest) {
     console.error("review requests failed", e);
     return { error: (e as Error).message };
   });
+  const winBack = await sendWinBackMessages(db).catch((e) => {
+    console.error("win-back messages failed", e);
+    return { error: (e as Error).message };
+  });
+  const birthdays = await sendBirthdayMessages(db).catch((e) => {
+    console.error("birthday messages failed", e);
+    return { error: (e as Error).message };
+  });
   let weekly: { checked: number; sent: number } | { error: string } | undefined;
   if (weekdayOf(istDateString()) === 1) {
     weekly = await sendWeeklySummaries(db).catch((e) => {
@@ -65,5 +74,5 @@ export async function GET(request: NextRequest) {
       return { error: (e as Error).message };
     });
   }
-  return NextResponse.json({ checked: data?.length ?? 0, sent, reviews, weekly });
+  return NextResponse.json({ checked: data?.length ?? 0, sent, reviews, winBack, birthdays, weekly });
 }
