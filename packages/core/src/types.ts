@@ -25,6 +25,12 @@ export interface Business {
   /** Optional until the weekly summary migration is applied. */
   weekly_summary?: boolean;
   review_requests?: boolean;
+  /** Optional until the win-back migration is applied. */
+  win_back_enabled?: boolean;
+  win_back_days?: number;
+  win_back_offer?: string | null;
+  birthday_enabled?: boolean;
+  birthday_offer?: string | null;
   weekly_summary_sent_for?: string | null;
   id: string;
   owner_id: string;
@@ -112,6 +118,9 @@ export interface Client {
   phone: string | null;
   email: string | null;
   notes: string | null;
+  /** YYYY-MM-DD. Only present once the win-back migration is applied. */
+  birthday?: string | null;
+  marketing_opt_out?: boolean;
   created_at: string;
 }
 

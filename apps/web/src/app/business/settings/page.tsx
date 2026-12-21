@@ -5,7 +5,7 @@ import { BusinessForm } from "./business-form";
 import { CoverUpload } from "./cover-upload";
 import { GalleryManager } from "./gallery-manager";
 import { LocationForm } from "./location-form";
-import { ReviewRequestsForm, SummaryForm } from "./summary-form";
+import { ClientMessagesForm, ReviewRequestsForm, SummaryForm } from "./summary-form";
 import { TaxForm } from "./tax-form";
 
 export const metadata = { title: "Settings" };
@@ -50,6 +50,16 @@ export default async function SettingsPage() {
       <Card className="p-6">
         <h2 className="mb-4 font-semibold">Review requests</h2>
         <ReviewRequestsForm enabled={business.review_requests !== false} />
+      </Card>
+      <Card className="p-6">
+        <h2 className="mb-4 font-semibold">Win-back and birthday messages</h2>
+        <ClientMessagesForm
+          winBack={business.win_back_enabled === true}
+          days={business.win_back_days ?? 60}
+          winBackOffer={business.win_back_offer ?? ""}
+          birthday={business.birthday_enabled === true}
+          birthdayOffer={business.birthday_offer ?? ""}
+        />
       </Card>
       <Card className="p-6">
         <h2 className="mb-1 font-semibold">Export your data</h2>
