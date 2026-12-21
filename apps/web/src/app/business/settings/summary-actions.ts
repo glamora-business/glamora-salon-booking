@@ -1,5 +1,6 @@
 "use server";
 
+import { cleanOffer, clampWinBackDays } from "@app/core";
 import { revalidatePath } from "next/cache";
 import { requireBusiness } from "@/lib/auth";
 import type { FormState } from "../actions";
@@ -16,6 +17,23 @@ export async function saveReviewRequests(_: FormState, form: FormData): Promise<
   const { business, supabase } = await requireBusiness();
   const { error } = await supabase.from("businesses").update({ review_requests: form.get("review_requests") === "on" }).eq("id", business.id);
   if (error) return { error: error.message };
+  revalidatePath("/business/settings");
+  return { ok: true };
+}
+
+export async function saveClientMessages(_: FormState, form: FormData): Promise<FormState> {
+  const { business, supabase } = await requireBusiness();
+  const { error } = await supabase
+    .from("businesses")
+    .update({
+      win_back_enabled: form.get("win_back_enabled") === "on",
+      win_back_days: clampWinBackDays(form.get("win_back_days")),
+      win_back_offer: cleanOffer(form.get("win_back_offer")),
+      birthday_enabled: form.get("birthday_enabled") === "on",
+      birthday_offer: cleanOffer(form.get("birthday_offer")),
+    })
+    .eq("id", business.id);
+  if (error) return { error: "Could not save. If this keeps happening, contact support." };
   revalidatePath("/business/settings");
   return { ok: true };
 }
