@@ -4,6 +4,8 @@ import {
   businessSchema,
   clientSchema,
   emptyToNull,
+  isValidBirthday,
+  istDateString,
   istToDate,
   serviceSchema,
   slugify,
@@ -151,7 +153,16 @@ export async function saveStaff(_: FormState, form: FormData): Promise<FormState
     hours.push({ weekday: d, start_time: start, end_time: end });
   }
 
-  const row = { ...emptyToNull(parsed.data), business_id: business.id };
+  const row: Record<string, unknown> = { ...emptyToNull(parsed.data), business_id: business.id };
+  // The birthday column exists only after the win-back migration, so it is sent only when there is something to save,
+  // or when the form knows the column is there and the birthday is being cleared.
+  const birthday = String(raw.birthday ?? "").trim();
+  if (birthday) {
+    if (!isValidBirthday(birthday, istDateString())) return { error: "Enter a valid birthday (a past date)." };
+    row.birthday = birthday;
+  } else if (raw.birthday_supported === "1") {
+    row.birthday = null;
+  }
   const res = raw.id
     ? await supabase.from("staff").update(row).eq("id", raw.id).eq("business_id", business.id).select("id").single()
     : await supabase.from("staff").insert(row).select("id").single();

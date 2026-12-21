@@ -28,6 +28,10 @@ export function ClientForm({ client, onDone }: { client?: Client; onDone?: (id: 
           <Input name="email" type="email" defaultValue={client?.email ?? ""} />
         </Field>
       </div>
+      <Field label="Birthday" hint="Optional. Used only for the birthday email, if you turn it on in Settings.">
+        <Input name="birthday" type="date" defaultValue={client?.birthday ?? ""} max={new Date().toISOString().slice(0, 10)} />
+      </Field>
+      {client?.birthday !== undefined && <input type="hidden" name="birthday_supported" value="1" />}
       <Field label="Notes" hint="Allergies, preferences, formulas — only your team sees this">
         <Textarea name="notes" defaultValue={client?.notes ?? ""} rows={4} />
       </Field>
