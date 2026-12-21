@@ -1,9 +1,9 @@
 import { salonGrid } from "@/components/salon-card";
 import { Container } from "@/components/ui";
 
-/** Grey placeholder block. Pulses only for people who have not asked for reduced motion. */
+/** Grey placeholder block with a soft shimmer, still for people who have asked for reduced motion. */
 export function Skeleton({ className = "" }: { className?: string }) {
-  return <div aria-hidden className={`rounded-lg bg-neutral-200/70 motion-safe:animate-pulse ${className}`} />;
+  return <div aria-hidden className={`skeleton-shimmer rounded-lg bg-neutral-200/70 ${className}`} />;
 }
 
 export function SalonGridSkeleton({ count = 8 }: { count?: number }) {
