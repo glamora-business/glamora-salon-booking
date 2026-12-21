@@ -39,18 +39,15 @@ export function BookingFlow(props: {
   staffServices: { staff_id: string; service_id: string }[];
   /** Set when this salon takes online payments (deposit or full amount). */
   payment: { mode: "deposit" | "full"; depositPercent: number } | null;
-  /** True when the salon takes payment at the venue, so several services can be booked together. */
-  allowMultiple: boolean;
   isLoggedIn: boolean;
   initial: { service?: string; staff?: string; date?: string; time?: string };
 }) {
-  const { business, services, categories, staff, staffServices, payment, allowMultiple, isLoggedIn, initial } = props;
-  const multiMode = allowMultiple && !payment;
+  const { business, services, categories, staff, staffServices, payment, isLoggedIn, initial } = props;
   const router = useRouter();
   const { t } = useI18n();
   const today = istDateString();
 
-  const [serviceIds, setServiceIds] = useState<string[]>(() => parseServiceIds(initial.service, multiMode ? MAX_SERVICES_PER_BOOKING : 1));
+  const [serviceIds, setServiceIds] = useState<string[]>(() => parseServiceIds(initial.service, MAX_SERVICES_PER_BOOKING));
   const serviceId = serviceIds[0] ?? null;
   const [staffId, setStaffId] = useState<string | null>(initial.staff && initial.staff !== "any" ? initial.staff : null);
   const [date, setDate] = useState(initial.date ?? today);
@@ -167,10 +164,11 @@ export function BookingFlow(props: {
         const res = await startPaidBooking({
           businessId: business.id,
           serviceId: service.id,
+          serviceIds: serviceIds.length > 1 ? serviceIds : undefined,
           staffId: slot.staff_id || staffId,
           startsAt: slot.slot_start,
           notes,
-          couponCode: promo?.code ?? null,
+          couponCode: serviceIds.length > 1 ? null : (promo?.code ?? null),
         });
         if (!res.ok) return setError(res.error);
         if (!res.payment) return router.push(`/account?booked=${res.id}`);
@@ -250,16 +248,11 @@ export function BookingFlow(props: {
                     <button
                       key={s.id}
                       type="button"
-                      aria-pressed={multiMode ? serviceIds.includes(s.id) : undefined}
+                      aria-pressed={serviceIds.includes(s.id)}
                       onClick={() => {
                         setStaffId(null);
                         setSlot(null);
-                        if (multiMode) {
-                          setServiceIds((ids) => toggleService(ids, s.id));
-                          return;
-                        }
-                        setServiceIds([s.id]);
-                        setStep("staff");
+                        setServiceIds((ids) => toggleService(ids, s.id));
                       }}
                       className={cn(
                         "flex w-full items-center justify-between gap-3 rounded-2xl border bg-white p-4 text-left transition hover:border-brand-300 hover:shadow-sm",
@@ -272,21 +265,19 @@ export function BookingFlow(props: {
                         <p className="mt-1 text-sm font-semibold">{formatINR(s.price)}</p>
                       </div>
                       <span className={cn("shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-semibold", serviceIds.includes(s.id) ? "border-brand-600 bg-brand-600 text-white" : "border-brand-200 bg-brand-50 text-brand-700")}>
-                        {multiMode && serviceIds.includes(s.id) ? t("book.added") : t("book.select")}
+                        {serviceIds.includes(s.id) ? t("book.added") : t("book.select")}
                       </span>
                     </button>
                   ))}
                 </div>
               </div>
             ))}
-            {multiMode && (
-              <div className="hidden lg:block">
-                <p className="mb-2 text-sm text-neutral-500">{t("book.multiHint", { max: MAX_SERVICES_PER_BOOKING })}</p>
-                <Button size="lg" disabled={!serviceIds.length} onClick={() => setStep("staff")}>
-                  {t("book.continue")}
-                </Button>
-              </div>
-            )}
+            <div className="hidden lg:block">
+              <p className="mb-2 text-sm text-neutral-500">{t("book.multiHint", { max: MAX_SERVICES_PER_BOOKING })}</p>
+              <Button size="lg" disabled={!serviceIds.length} onClick={() => setStep("staff")}>
+                {t("book.continue")}
+              </Button>
+            </div>
           </div>
         )}
 
@@ -497,11 +488,9 @@ export function BookingFlow(props: {
               </p>
             </div>
             {step === "service" ? (
-              multiMode && (
-                <Button size="lg" className="shrink-0" onClick={() => setStep("staff")}>
-                  {t("book.continue")}
-                </Button>
-              )
+              <Button size="lg" className="shrink-0" onClick={() => setStep("staff")}>
+                {t("book.continue")}
+              </Button>
             ) : step === "confirm" ? (
               <Button size="lg" className="shrink-0" onClick={onConfirm} disabled={pending}>
                 {pending ? t("book.booking") : isLoggedIn ? (payOnline ? t("book.pay", { amount: formatINR(dueNow) }) : t("book.confirmShort")) : t("book.loginToConfirm")}
