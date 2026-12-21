@@ -154,6 +154,7 @@ export const en = {
   "account.refunded": "Refunded {amount}",
   "account.detail": "{service} · {duration} · with {staff} · {price}",
   "account.payNow": "Pay {amount} now",
+  "account.payVisit": "Pay for this visit",
   "account.bookAgain": "Book again",
   "account.receipt": "Receipt",
   "account.rated": "You rated {n}★",

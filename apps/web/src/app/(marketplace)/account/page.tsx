@@ -118,7 +118,7 @@ function AppointmentCard({ a, t, upcoming, userId }: { a: CustomerAppointment; t
           {t("account.detail", { service: a.service?.name ?? "", duration: formatDuration(a.service?.duration_min ?? 0), staff: a.staff?.name ?? "", price: formatINR(a.price) })}
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
-          {awaiting && <PayNowButton id={a.id} label={t("account.payNow", { amount: formatINR(a.amount_due_online) })} />}
+          {awaiting && <PayNowButton id={a.id} label={Number(a.amount_due_online) > 0 ? t("account.payNow", { amount: formatINR(a.amount_due_online) }) : t("account.payVisit")} />}
           {canReschedule && <RescheduleButton id={a.id} businessId={a.business_id} serviceId={a.service_id} />}
           {upcoming && <CancelButton id={a.id} />}
           {!upcoming && (

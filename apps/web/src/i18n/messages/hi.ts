@@ -153,6 +153,7 @@ export const hi: Record<MessageKey, string> = {
   "account.refunded": "रिफ़ंड हुए {amount}",
   "account.detail": "{service} · {duration} · {staff} के साथ · {price}",
   "account.payNow": "अभी {amount} चुकाएँ",
+  "account.payVisit": "इस विज़िट का भुगतान करें",
   "account.bookAgain": "दोबारा बुक करें",
   "account.receipt": "रसीद",
   "account.rated": "आपने {n}★ रेटिंग दी",
