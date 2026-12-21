@@ -25,3 +25,4 @@ export * from "./savings";
 export * from "./share-kit";
 export * from "./win-back";
 export * from "./booking-combo";
+export * from "./busy-hours";
