@@ -1,7 +1,7 @@
 "use client";
 
 import { bottomBarSections, canSeeSection, type BusinessRole } from "@app/core";
-import { Banknote, BarChart3, CalendarDays, Ellipsis, HandCoins, History, LayoutDashboard, Lightbulb, Package, QrCode, CreditCard, ExternalLink, FileText, Megaphone, Menu, MessageSquareText, Scissors, Tag, Settings, UserRound, Users, Wallet } from "lucide-react";
+import { Banknote, BarChart3, CalendarDays, CalendarOff, Ellipsis, HandCoins, History, LayoutDashboard, Lightbulb, Package, QrCode, CreditCard, ExternalLink, FileText, Megaphone, Menu, MessageSquareText, Scissors, Tag, Settings, UserRound, Users, Wallet } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -20,6 +20,7 @@ const items = [
   { href: "/business/staff-pay", label: "Staff pay", icon: HandCoins },
   { href: "/business/services", label: "Services", icon: Scissors },
   { href: "/business/team", label: "Team", icon: Users },
+  { href: "/business/closures", label: "Closed days", icon: CalendarOff },
   { href: "/business/offers", label: "Offers", icon: Tag },
   { href: "/business/share", label: "Share", icon: QrCode },
   { href: "/business/promote", label: "Promote", icon: Megaphone },
