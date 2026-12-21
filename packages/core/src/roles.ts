@@ -25,6 +25,7 @@ const SECTION_LEVEL: Record<string, AccessLevel> = {
   services: "manage",
   team: "manage",
   reports: "manage",
+  insights: "manage",
   activity: "manage",
   cash: "operate",
   inventory: "operate",
