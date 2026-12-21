@@ -3,7 +3,7 @@
 import { OFFER_MAX_LENGTH, WIN_BACK_DAY_OPTIONS } from "@app/core";
 import { useActionState } from "react";
 import { Alert, Button, Field, Input, Select } from "@/components/ui";
-import { saveClientMessages, saveReviewRequests, saveWeeklySummary } from "./summary-actions";
+import { saveAudience, saveClientMessages, saveReviewRequests, saveWeeklySummary } from "./summary-actions";
 
 export function SummaryForm({ enabled }: { enabled: boolean }) {
   const [state, action, pending] = useActionState(saveWeeklySummary, undefined);
@@ -83,6 +83,26 @@ export function ClientMessagesForm({ winBack, days, winBackOffer, birthday, birt
         </Field>
       </div>
       <p className="text-xs text-neutral-500">Every email has a link to stop these messages, and clients who use it are never messaged again.</p>
+      {state?.error && <Alert>{state.error}</Alert>}
+      {state?.ok && <Alert tone="green">Saved.</Alert>}
+      <Button size="sm" disabled={pending}>
+        {pending ? "Saving…" : "Save"}
+      </Button>
+    </form>
+  );
+}
+
+export function AudienceForm({ audience }: { audience: string }) {
+  const [state, action, pending] = useActionState(saveAudience, undefined);
+  return (
+    <form action={action} className="space-y-3">
+      <Field label="Who do you serve?" hint="Customers can filter search by women or men. Choose Everyone if you serve both.">
+        <Select name="audience" defaultValue={audience}>
+          <option value="everyone">Everyone</option>
+          <option value="women">Women only</option>
+          <option value="men">Men only</option>
+        </Select>
+      </Field>
       {state?.error && <Alert>{state.error}</Alert>}
       {state?.ok && <Alert tone="green">Saved.</Alert>}
       <Button size="sm" disabled={pending}>

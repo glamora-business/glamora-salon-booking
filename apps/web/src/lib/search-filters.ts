@@ -23,10 +23,16 @@ export const PRICES = [
   { value: "2500", label: "filter.price.2500" },
 ];
 
-export type SearchFilters = { sort?: string; rating?: string; price?: string };
+export const AUDIENCE_FILTERS = [
+  { value: "", label: "filter.for.any" },
+  { value: "women", label: "filter.for.women" },
+  { value: "men", label: "filter.for.men" },
+];
+
+export type SearchFilters = { sort?: string; rating?: string; price?: string; open?: string; for?: string };
 
 /** Filters and sorts already-fetched results. All inputs come from the URL, so every combination is shareable. */
-export function applyFilters(salons: SalonSearchResult[], { sort, rating, price }: SearchFilters) {
+export function applyFilters(salons: SalonSearchResult[], { sort, rating, price }: Pick<SearchFilters, "sort" | "rating" | "price">) {
   const minRating = Number(rating);
   const maxPrice = Number(price);
   let out = salons;
