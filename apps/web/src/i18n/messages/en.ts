@@ -75,6 +75,8 @@ export const en = {
   "reschedule.none": "No free times on this day. Try another day.",
   "reschedule.error": "Could not load times. Please try again.",
   "salon.photos": "Photos",
+  "salon.whatsapp": "Chat on WhatsApp",
+  "salon.whatsappMessage": "Hi {name}, I found you on Glamora. I would like to ask about an appointment.",
   "salon.closedNotice": "Closed on:",
   "gallery.title": "{name} photos",
   "gallery.alt": "{name}, photo {n}",

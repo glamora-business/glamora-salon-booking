@@ -1,6 +1,6 @@
-import { formatClock, formatDate, formatDuration, formatINR, istDateString, WEEKDAYS } from "@app/core";
+import { formatClock, formatDate, formatDuration, formatINR, istDateString, WEEKDAYS, whatsappChatUrl } from "@app/core";
 import { getSalonBySlug } from "@app/db";
-import { CalendarOff, MapPin, Phone, ShieldCheck } from "lucide-react";
+import { CalendarOff, MapPin, MessageCircle, Phone, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -47,6 +47,7 @@ export default async function SalonPage({ params }: Props) {
   const lat = Number(b.latitude);
   const lng = Number(b.longitude);
   const favourites = await getFavouriteState();
+  const whatsapp = whatsappChatUrl(b.phone, t("salon.whatsappMessage", { name: b.name }));
   // Upcoming closed days. Ignored when the table does not exist yet (migration not applied).
   const { data: closureRows } = await (await createClient())
     .from("business_closures")
@@ -299,6 +300,12 @@ export default async function SalonPage({ params }: Props) {
                   <Phone className="h-4 w-4 shrink-0 text-neutral-400" />
                   <a href={`tel:${b.phone}`}>{b.phone}</a>
                 </p>
+              )}
+              {whatsapp && (
+                <a href={whatsapp} target="_blank" rel="noopener" className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-2 font-medium text-emerald-800 transition hover:bg-emerald-100">
+                  <MessageCircle className="h-4 w-4" aria-hidden />
+                  {t("salon.whatsapp")}
+                </a>
               )}
             </div>
             <div className="mt-6 border-t border-neutral-200 pt-4">

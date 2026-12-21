@@ -74,6 +74,8 @@ export const hi: Record<MessageKey, string> = {
   "reschedule.none": "इस दिन कोई खाली समय नहीं है। कोई और दिन चुनें।",
   "reschedule.error": "समय लोड नहीं हो सके। कृपया दोबारा कोशिश करें।",
   "salon.photos": "फ़ोटो",
+  "salon.whatsapp": "WhatsApp पर चैट करें",
+  "salon.whatsappMessage": "नमस्ते {name}, मैंने आपको Glamora पर देखा। मुझे अपॉइंटमेंट के बारे में पूछना है।",
   "salon.closedNotice": "इन दिनों बंद:",
   "gallery.title": "{name} की फ़ोटो",
   "gallery.alt": "{name}, फ़ोटो {n}",
