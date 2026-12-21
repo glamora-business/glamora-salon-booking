@@ -75,6 +75,8 @@ export const en = {
   "reschedule.none": "No free times on this day. Try another day.",
   "reschedule.error": "Could not load times. Please try again.",
   "salon.photos": "Photos",
+  "salon.whatsapp": "Chat on WhatsApp",
+  "salon.whatsappMessage": "Hi {name}, I found you on Glamora. I would like to ask about an appointment.",
   "salon.closedNotice": "Closed on:",
   "gallery.title": "{name} photos",
   "gallery.alt": "{name}, photo {n}",
@@ -626,6 +628,8 @@ export const en = {
 
   // Home page
   "home.title": "Your Beauty. Your Time. Your Glamora.",
+  "home.nextBooking": "Your next appointment",
+  "home.viewBooking": "View booking",
   "home.subtitle": "Discover the best salons, spas and beauty professionals near you. Book your next self-care experience effortlessly.",
   "home.recommended": "Recommended",
   "home.seeAll": "See all",

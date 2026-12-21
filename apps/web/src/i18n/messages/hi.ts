@@ -74,6 +74,8 @@ export const hi: Record<MessageKey, string> = {
   "reschedule.none": "इस दिन कोई खाली समय नहीं है। कोई और दिन चुनें।",
   "reschedule.error": "समय लोड नहीं हो सके। कृपया दोबारा कोशिश करें।",
   "salon.photos": "फ़ोटो",
+  "salon.whatsapp": "WhatsApp पर चैट करें",
+  "salon.whatsappMessage": "नमस्ते {name}, मैंने आपको Glamora पर देखा। मुझे अपॉइंटमेंट के बारे में पूछना है।",
   "salon.closedNotice": "इन दिनों बंद:",
   "gallery.title": "{name} की फ़ोटो",
   "gallery.alt": "{name}, फ़ोटो {n}",
@@ -623,6 +625,8 @@ export const hi: Record<MessageKey, string> = {
   "filter.price.2500": "₹2,500 तक",
 
   "home.title": "आपकी ब्यूटी। आपका समय। आपका Glamora।",
+  "home.nextBooking": "आपकी अगली अपॉइंटमेंट",
+  "home.viewBooking": "बुकिंग देखें",
   "home.subtitle": "अपने आस-पास के बेहतरीन सैलून, स्पा और ब्यूटी प्रोफेशनल खोजें। अपना अगला सेल्फ-केयर अनुभव आसानी से बुक करें।",
   "home.recommended": "आपके लिए सुझाए गए",
   "home.seeAll": "सभी देखें",
