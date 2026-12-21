@@ -430,7 +430,7 @@ export function BookingFlow(props: {
         <Card className="overflow-hidden">
           <div className="flex items-center gap-3 border-b border-neutral-200 p-4">
             <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl">
-              <SalonCover name={business.name} url={business.cover_url} />
+              <SalonCover name={business.name} url={business.cover_url} sizes="56px" />
             </div>
             <div className="min-w-0">
               <p className="truncate font-semibold">{business.name}</p>

@@ -100,7 +100,7 @@ function AppointmentCard({ a, t, upcoming, userId }: { a: CustomerAppointment; t
   return (
     <Card className="flex flex-col gap-4 p-4 sm:flex-row">
       <Link href={`/s/${a.business?.slug}`} className="aspect-[2/1] w-full shrink-0 overflow-hidden rounded-xl sm:aspect-auto sm:h-24 sm:w-32">
-        <SalonCover name={a.business?.name ?? ""} url={a.business?.cover_url ?? null} />
+        <SalonCover name={a.business?.name ?? ""} url={a.business?.cover_url ?? null} sizes="(min-width: 640px) 128px, 100vw" />
       </Link>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">

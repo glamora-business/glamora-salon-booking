@@ -37,7 +37,7 @@ export default async function FavouritesPage() {
           {salons.map((b) => (
             <Card key={b.id} className="overflow-hidden">
               <Link href={`/s/${b.slug}`} className="block aspect-[2/1] overflow-hidden bg-neutral-100">
-                <SalonCover name={b.name} url={b.cover_url} category={b.category} />
+                <SalonCover name={b.name} url={b.cover_url} category={b.category} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />
               </Link>
               <div className="flex items-start justify-between gap-3 p-4">
                 <div className="min-w-0">
