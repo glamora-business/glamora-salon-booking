@@ -239,7 +239,7 @@ export function BookingFlow(props: {
         </ol>
 
         {step === "service" && (
-          <div className="space-y-8">
+          <div className="step-in space-y-8">
             {groups.map((g) => (
               <div key={g.name}>
                 <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-neutral-500">{g.name}</h2>
@@ -282,7 +282,7 @@ export function BookingFlow(props: {
         )}
 
         {step === "staff" && (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+          <div className="step-in grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
             <StaffTile
               label={t("book.anyPro")}
               sub={t("book.anyProSub")}
@@ -312,7 +312,7 @@ export function BookingFlow(props: {
         )}
 
         {step === "time" && (
-          <div>
+          <div className="step-in">
             <div className="no-scrollbar scroll-snap-x -mx-4 flex scroll-px-4 gap-2 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">
               {Array.from({ length: 21 }, (_, i) => addDays(today, i)).map((d) => (
                 <button
@@ -374,7 +374,7 @@ export function BookingFlow(props: {
         )}
 
         {step === "confirm" && (
-          <div className="space-y-4">
+          <div className="step-in space-y-4">
             {isLoggedIn && serviceIds.length === 1 && (
               <div>
                 <label htmlFor="promo" className="mb-1.5 block text-sm font-medium">
