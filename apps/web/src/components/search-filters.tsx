@@ -1,12 +1,13 @@
 import { SlidersHorizontal } from "lucide-react";
 import { getT } from "@/i18n/server";
-import { PRICES, RATINGS, SORTS, type SearchFilters } from "@/lib/search-filters";
+import { AUDIENCE_FILTERS, PRICES, RATINGS, SORTS, type SearchFilters } from "@/lib/search-filters";
+import { FiltersDetails } from "./filters-details";
 import { Select } from "./ui";
 
 /** Plain GET form: works without JavaScript and keeps every filter in the URL. Collapsible on phones. */
 export async function SearchFilterBar({ q, city, near, values }: { q: string; city: string; near?: string; values: SearchFilters }) {
   const t = await getT();
-  const active = [values.sort, values.rating, values.price].filter(Boolean).length;
+  const active = [values.sort, values.rating, values.price, values.open, values.for].filter(Boolean).length;
   const field = (name: string, label: string, options: readonly { value: string; label: string }[], current = "") => (
     <label className="flex flex-col gap-1.5 text-xs font-semibold text-neutral-600">
       {label}
@@ -20,7 +21,7 @@ export async function SearchFilterBar({ q, city, near, values }: { q: string; ci
     </label>
   );
   return (
-    <details className="group mt-5 rounded-2xl border border-neutral-200 bg-white sm:open:bg-white md:[&:not([open])]:block" open={active > 0 ? true : undefined}>
+    <FiltersDetails defaultOpen={active > 0} className="group mt-5 rounded-2xl border border-neutral-200 bg-white">
       <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm font-semibold marker:hidden md:hidden">
         <SlidersHorizontal className="h-4 w-4 text-brand-700" aria-hidden /> {t("search.filters")}
         {active > 0 && <span className="rounded-full bg-brand-600 px-2 py-0.5 text-xs text-white">{active}</span>}
@@ -32,6 +33,11 @@ export async function SearchFilterBar({ q, city, near, values }: { q: string; ci
         {field("sort", t("search.sortBy"), SORTS, values.sort)}
         {field("rating", t("search.rating"), RATINGS, values.rating)}
         {field("price", t("search.price"), PRICES, values.price)}
+        {field("for", t("search.for"), AUDIENCE_FILTERS, values.for)}
+        <label className="flex h-10 cursor-pointer items-center gap-2 self-end rounded-full border border-neutral-200 px-4 text-sm font-semibold text-neutral-700">
+          <input type="checkbox" name="open" value="1" defaultChecked={values.open === "1"} className="h-4 w-4 accent-brand-600" />
+          {t("search.openNow")}
+        </label>
         <div className="flex items-center gap-3 sm:col-span-2 md:col-span-1">
           <button className="h-10 rounded-full bg-brand-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-700">{t("search.apply")}</button>
           {active > 0 && (
@@ -41,6 +47,6 @@ export async function SearchFilterBar({ q, city, near, values }: { q: string; ci
           )}
         </div>
       </form>
-    </details>
+    </FiltersDetails>
   );
 }
