@@ -55,6 +55,9 @@ export default async function ForBusinessPage() {
             <ButtonLink href="#pricing" variant="outline" size="lg">
               {t("fb.seePricing")}
             </ButtonLink>
+            <ButtonLink href="/demo" variant="ghost" size="lg">
+              {t("fb.tryDemo")}
+            </ButtonLink>
           </div>
           <a
             href={wa}
