@@ -29,7 +29,6 @@ export default async function BookPage({
       staff={salon.staff}
       staffServices={salon.staffServices}
       payment={salon.business.payment_mode !== "none" && isPaymentsConfigured() ? { mode: salon.business.payment_mode, depositPercent: salon.business.deposit_percent } : null}
-      allowMultiple={salon.business.payment_mode === "none"}
       isLoggedIn={Boolean(user)}
       initial={initial}
     />

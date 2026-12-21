@@ -3,6 +3,7 @@
 import { formatINR } from "@app/core";
 import { bookAppointment, bookAppointments, getAvailableSlots, getAvailableSlotsMulti, quoteCoupon } from "@app/db";
 import { getUser } from "@/lib/auth";
+import { groupsFor } from "@/lib/booking-groups";
 import { sendBookingEmails } from "@/lib/booking-emails";
 import type { PaymentSession } from "@/lib/payment-types";
 import { createOrder, isPaymentsConfigured, verifyPaymentSignature } from "@/lib/razorpay";
@@ -43,7 +44,7 @@ export async function confirmBooking(input: {
   startsAt: string;
   notes: string;
   couponCode?: string | null;
-  /** Two or more services booked as one visit (pay at the venue). `serviceId` is the first of them. */
+  /** Two or more services booked as one visit. `serviceId` is the first of them. */
   serviceIds?: string[];
 }): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
   const t = await getT();
@@ -80,6 +81,15 @@ async function sessionFor(appointmentId: string, amountDue: number, userId: stri
   } | null;
   if (!a || a.client.profile_id !== userId) throw new Error("Booking not found.");
 
+  // A visit with several services is paid with one order; name every service on the receipt.
+  let description = a.service.name;
+  const group = (await groupsFor(db, [appointmentId])).get(appointmentId);
+  if (group) {
+    const { data: rows } = await db.from("appointments").select("service:services(name)").eq("booking_group_id", group).order("starts_at");
+    const names = (rows ?? []).map((r) => (r as unknown as { service: { name: string } }).service.name);
+    if (names.length > 1) description = names.length > 2 ? `${names[0]} + ${names.length - 1} more` : names.join(" + ");
+  }
+
   let orderId = a.razorpay_order_id;
   if (!orderId) {
     const order = await createOrder({ amountInr: amountDue, receipt: appointmentId, notes: { appointment_id: appointmentId } });
@@ -92,7 +102,7 @@ async function sessionFor(appointmentId: string, amountDue: number, userId: stri
     amountPaise: Math.round(amountDue * 100),
     keyId: process.env.RAZORPAY_KEY_ID!,
     businessName: a.business.name,
-    description: `${a.service.name} (${formatINR(amountDue)} due now)`,
+    description: `${description} (${formatINR(amountDue)} due now)`,
     prefill: { name: a.client.full_name, email: a.client.email ?? undefined, contact: a.client.phone ?? undefined },
   };
 }
@@ -109,14 +119,24 @@ export async function startPaidBooking(
   if (!user) return { ok: false, error: t("err.loginBook") };
   if (!isPaymentsConfigured()) return { ok: false, error: t("err.payUnavailable") };
   const supabase = await createClient();
-  const res = await supabase.rpc("start_paid_booking", {
-    p_business_id: input.businessId,
-    p_service_id: input.serviceId,
-    p_starts_at: input.startsAt,
-    p_staff_id: input.staffId || null,
-    p_notes: input.notes || null,
-    p_coupon_code: input.couponCode || null,
-  });
+  const several = input.serviceIds && input.serviceIds.length > 1;
+  // Promo codes only apply to a single service, so a visit with several services is booked without one.
+  const res = several
+    ? await supabase.rpc("start_paid_bookings", {
+        p_business_id: input.businessId,
+        p_service_ids: input.serviceIds,
+        p_starts_at: input.startsAt,
+        p_staff_id: input.staffId || null,
+        p_notes: input.notes || null,
+      })
+    : await supabase.rpc("start_paid_booking", {
+        p_business_id: input.businessId,
+        p_service_id: input.serviceId,
+        p_starts_at: input.startsAt,
+        p_staff_id: input.staffId || null,
+        p_notes: input.notes || null,
+        p_coupon_code: input.couponCode || null,
+      });
   if (res.error) return { ok: false, error: res.error.message };
   const row = (res.data as { appointment_id: string; amount_due: number }[])[0];
   const due = Number(row.amount_due);
@@ -151,7 +171,19 @@ export async function resumePayment(appointmentId: string): Promise<{ ok: true; 
     return { ok: false, error: t("err.notWaiting") };
   }
   try {
-    return { ok: true, payment: await sessionFor(appointmentId, Number(data.amount_due_online), user.id) };
+    // Only the first appointment of a multi-service visit carries the amount; the others point to it.
+    let leadId = appointmentId;
+    let due = Number(data.amount_due_online);
+    if (due <= 0) {
+      const group = (await groupsFor(createServiceClient(), [appointmentId])).get(appointmentId);
+      const { data: lead } = group
+        ? await createServiceClient().from("appointments").select("id, amount_due_online").eq("booking_group_id", group).gt("amount_due_online", 0).maybeSingle()
+        : { data: null };
+      if (!lead) return { ok: false, error: t("err.notWaiting") };
+      leadId = lead.id;
+      due = Number(lead.amount_due_online);
+    }
+    return { ok: true, payment: await sessionFor(leadId, due, user.id) };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : "Could not start the payment." };
   }
