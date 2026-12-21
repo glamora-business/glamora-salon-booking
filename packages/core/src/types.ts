@@ -20,6 +20,8 @@ export type PaymentMode = "none" | "deposit" | "full";
 export type PaymentStatus = "none" | "pending" | "paid" | "refund_pending" | "refunded" | "failed";
 
 export interface Business {
+  /** Optional until the search filters migration is applied. */
+  audience?: "everyone" | "women" | "men";
   latitude?: number | null;
   longitude?: number | null;
   /** Optional until the weekly summary migration is applied. */
