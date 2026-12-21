@@ -1,10 +1,12 @@
 import { reviewRequestDecision, reviewRequestWindow } from "@app/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { site } from "@/config/site";
+import { groupsFor, isLaterInGroup } from "@/lib/booking-groups";
 import { esc, sendEmail } from "@/lib/email";
 
 type Row = {
   id: string;
+  starts_at: string;
   status: string;
   ends_at: string;
   customer_id: string | null;
@@ -23,7 +25,7 @@ export async function sendReviewRequests(db: SupabaseClient): Promise<{ checked:
   const { from, to } = reviewRequestWindow();
   const { data, error } = await db
     .from("appointments")
-    .select("id, status, ends_at, customer_id, review_requested_at, is_demo, client:clients(full_name, email), service:services(name), business:businesses(name, review_requests)")
+    .select("id, starts_at, status, ends_at, customer_id, review_requested_at, is_demo, client:clients(full_name, email), service:services(name), business:businesses(name, review_requests)")
     .eq("status", "completed")
     .is("review_requested_at", null)
     .not("customer_id", "is", null)
@@ -37,8 +39,15 @@ export async function sendReviewRequests(db: SupabaseClient): Promise<{ checked:
   const { data: reviews } = await db.from("reviews").select("appointment_id").in("appointment_id", rows.map((r) => r.id));
   const reviewed = new Set((reviews ?? []).map((r) => r.appointment_id as string));
 
+  const groups = await groupsFor(db, rows.map((r) => r.id));
   let sent = 0;
   for (const r of rows) {
+    // One request per visit: later services of a multi-service visit are marked as handled without emailing again.
+    const groupId = groups.get(r.id);
+    if (groupId && (await isLaterInGroup(db, groupId, r.starts_at))) {
+      await db.from("appointments").update({ review_requested_at: new Date().toISOString() }).eq("id", r.id);
+      continue;
+    }
     const decision = reviewRequestDecision({
       status: r.status,
       ends_at: r.ends_at,

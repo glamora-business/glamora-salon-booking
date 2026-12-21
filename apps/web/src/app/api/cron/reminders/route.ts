@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { site } from "@/config/site";
 import { esc, sendEmail } from "@/lib/email";
 import { sendBirthdayMessages, sendWinBackMessages } from "@/lib/client-messages";
+import { groupsFor, isLaterInGroup } from "@/lib/booking-groups";
 import { sendReviewRequests } from "@/lib/review-requests";
 import { sendWeeklySummaries } from "@/lib/weekly-summary";
 import { sendWhatsAppForAppointment } from "@/lib/whatsapp-notify";
@@ -27,6 +28,7 @@ export async function GET(request: NextRequest) {
     .limit(500);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
+  const groups = await groupsFor(db, (data ?? []).map((r) => (r as { id: string }).id));
   let sent = 0;
   for (const row of data ?? []) {
     const a = row as unknown as {
@@ -36,6 +38,12 @@ export async function GET(request: NextRequest) {
       service: { name: string } | null;
       business: { name: string; slug: string; phone: string | null; address: string | null; area: string | null; city: string } | null;
     };
+    // One reminder per visit: later services of the same visit are marked as reminded without sending again.
+    const groupId = groups.get(a.id);
+    if (groupId && (await isLaterInGroup(db, groupId, a.starts_at))) {
+      await db.from("appointments").update({ reminder_sent_at: new Date().toISOString() }).eq("id", a.id);
+      continue;
+    }
     if (a.client?.email && a.business) {
       try {
         await sendEmail({

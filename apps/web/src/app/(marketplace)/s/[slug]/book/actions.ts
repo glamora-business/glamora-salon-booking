@@ -1,7 +1,7 @@
 "use server";
 
 import { formatINR } from "@app/core";
-import { bookAppointment, getAvailableSlots, quoteCoupon } from "@app/db";
+import { bookAppointment, bookAppointments, getAvailableSlots, getAvailableSlotsMulti, quoteCoupon } from "@app/db";
 import { getUser } from "@/lib/auth";
 import { sendBookingEmails } from "@/lib/booking-emails";
 import type { PaymentSession } from "@/lib/payment-types";
@@ -10,11 +10,14 @@ import { processPendingRefunds } from "@/lib/refunds";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { getT } from "@/i18n/server";
 
-export async function fetchSlots(businessId: string, serviceId: string, date: string, staffId: string | null) {
+/** `serviceId` may be one id or a list; with several, only times where one professional can do them all in a row are returned. */
+export async function fetchSlots(businessId: string, serviceId: string | string[], date: string, staffId: string | null) {
   const supabase = await createClient();
   // Free the slots of checkouts that were abandoned, so they show up as available again.
   await supabase.rpc("release_expired_holds");
-  return getAvailableSlots(supabase, { businessId, serviceId, date, staffId });
+  const ids = Array.isArray(serviceId) ? serviceId : [serviceId];
+  if (ids.length > 1) return getAvailableSlotsMulti(supabase, { businessId, serviceIds: ids, date, staffId });
+  return getAvailableSlots(supabase, { businessId, serviceId: ids[0], date, staffId });
 }
 
 export type PromoQuote = { ok: true; code: string | null; discount: number } | { ok: false; error: string };
@@ -40,13 +43,18 @@ export async function confirmBooking(input: {
   startsAt: string;
   notes: string;
   couponCode?: string | null;
+  /** Two or more services booked as one visit (pay at the venue). `serviceId` is the first of them. */
+  serviceIds?: string[];
 }): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
   const t = await getT();
   const user = await getUser();
   if (!user) return { ok: false, error: t("err.loginBook") };
   const supabase = await createClient();
   try {
-    const id = await bookAppointment(supabase, input);
+    const id =
+      input.serviceIds && input.serviceIds.length > 1
+        ? await bookAppointments(supabase, { businessId: input.businessId, serviceIds: input.serviceIds, startsAt: input.startsAt, staffId: input.staffId, notes: input.notes })
+        : await bookAppointment(supabase, input);
     await sendBookingEmails(id).catch((e) => console.error("booking email failed", e));
     return { ok: true, id };
   } catch (e) {
