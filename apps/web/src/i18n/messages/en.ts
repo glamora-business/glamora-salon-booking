@@ -628,6 +628,8 @@ export const en = {
 
   // Home page
   "home.title": "Your Beauty. Your Time. Your Glamora.",
+  "home.nextBooking": "Your next appointment",
+  "home.viewBooking": "View booking",
   "home.subtitle": "Discover the best salons, spas and beauty professionals near you. Book your next self-care experience effortlessly.",
   "home.recommended": "Recommended",
   "home.seeAll": "See all",

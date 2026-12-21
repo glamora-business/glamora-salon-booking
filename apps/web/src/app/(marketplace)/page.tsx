@@ -7,6 +7,7 @@ import { Carousel } from "@/components/carousel";
 import { CityCard } from "@/components/city-card";
 import { HomeFeatureCards } from "@/components/home-feature-cards";
 import { HomeHowItWorks } from "@/components/home-how-it-works";
+import { NextBookingCard } from "@/components/next-booking-card";
 import { Reveal } from "@/components/reveal";
 import { HomeProductTour } from "@/components/home-product-tour";
 import { SalonCard } from "@/components/salon-card";
@@ -63,6 +64,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <NextBookingCard />
       {/* Hero */}
       <section className="relative overflow-hidden hero-bg">
         <div className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-brand-200/50 blur-3xl" aria-hidden />
