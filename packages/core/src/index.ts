@@ -23,3 +23,4 @@ export * from "./review-requests";
 export * from "./savings";
 export * from "./share-kit";
 export * from "./win-back";
+export * from "./booking-combo";
