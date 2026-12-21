@@ -1,6 +1,6 @@
 "use client";
 
-import type { Client } from "@app/core";
+import { CLIENT_TAGS, CLIENT_TAG_LABEL, type Client } from "@app/core";
 import { Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
@@ -32,6 +32,20 @@ export function ClientForm({ client, onDone }: { client?: Client; onDone?: (id: 
         <Input name="birthday" type="date" defaultValue={client?.birthday ?? ""} max={new Date().toISOString().slice(0, 10)} />
       </Field>
       {client?.birthday !== undefined && <input type="hidden" name="birthday_supported" value="1" />}
+      {client?.tags !== undefined && (
+        <fieldset>
+          <legend className="text-sm font-medium text-neutral-700">Tags</legend>
+          <input type="hidden" name="tags_supported" value="1" />
+          <div className="mt-2 flex flex-wrap gap-2">
+            {CLIENT_TAGS.map((t) => (
+              <label key={t} className="flex cursor-pointer items-center gap-2 rounded-full border border-neutral-300 px-3 py-1.5 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
+                <input type="checkbox" name="tags" value={t} defaultChecked={client.tags?.includes(t)} className="h-4 w-4" />
+                {CLIENT_TAG_LABEL[t]}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
       <Field label="Notes" hint="Allergies, preferences, formulas — only your team sees this">
         <Textarea name="notes" defaultValue={client?.notes ?? ""} rows={4} />
       </Field>

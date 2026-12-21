@@ -122,6 +122,7 @@ export interface Client {
   notes: string | null;
   /** YYYY-MM-DD. Only present once the win-back migration is applied. */
   birthday?: string | null;
+  tags?: string[];
   marketing_opt_out?: boolean;
   created_at: string;
 }

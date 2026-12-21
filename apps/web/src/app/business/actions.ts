@@ -11,6 +11,7 @@ import {
   slugify,
   staffSchema,
   type AppointmentStatus,
+  normalizeTags,
 } from "@app/core";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -153,16 +154,7 @@ export async function saveStaff(_: FormState, form: FormData): Promise<FormState
     hours.push({ weekday: d, start_time: start, end_time: end });
   }
 
-  const row: Record<string, unknown> = { ...emptyToNull(parsed.data), business_id: business.id };
-  // The birthday column exists only after the win-back migration, so it is sent only when there is something to save,
-  // or when the form knows the column is there and the birthday is being cleared.
-  const birthday = String(raw.birthday ?? "").trim();
-  if (birthday) {
-    if (!isValidBirthday(birthday, istDateString())) return { error: "Enter a valid birthday (a past date)." };
-    row.birthday = birthday;
-  } else if (raw.birthday_supported === "1") {
-    row.birthday = null;
-  }
+  const row = { ...emptyToNull(parsed.data), business_id: business.id };
   const res = raw.id
     ? await supabase.from("staff").update(row).eq("id", raw.id).eq("business_id", business.id).select("id").single()
     : await supabase.from("staff").insert(row).select("id").single();
@@ -229,7 +221,18 @@ export async function saveClient(_: FormState, form: FormData): Promise<FormStat
   const raw = formObject(form);
   const parsed = clientSchema.safeParse(raw);
   if (!parsed.success) return { error: firstIssue(parsed.error) };
-  const row = { ...emptyToNull(parsed.data), business_id: business.id };
+  const row: Record<string, unknown> = { ...emptyToNull(parsed.data), business_id: business.id };
+  // The birthday column exists only after the win-back migration, so it is sent only when there is something to save,
+  // or when the form knows the column is there and the birthday is being cleared.
+  // Tags exist only after the client-tags migration; the form says so with tags_supported.
+  if (raw.tags_supported === "1") row.tags = normalizeTags(form.getAll("tags"));
+  const birthday = String(raw.birthday ?? "").trim();
+  if (birthday) {
+    if (!isValidBirthday(birthday, istDateString())) return { error: "Enter a valid birthday (a past date)." };
+    row.birthday = birthday;
+  } else if (raw.birthday_supported === "1") {
+    row.birthday = null;
+  }
   const res = raw.id
     ? await supabase.from("clients").update(row).eq("id", raw.id).eq("business_id", business.id).select("id").single()
     : await supabase.from("clients").insert(row).select("id").single();
