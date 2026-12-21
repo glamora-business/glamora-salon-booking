@@ -410,3 +410,83 @@ html {
   .print-area { position: absolute; inset: 0; margin: 0; border: 0; box-shadow: none; }
   @page { size: A4; margin: 12mm; }
 }
+
+/* Scroll reveal (see components/reveal.tsx): only applied once JavaScript has marked a block as hidden. */
+[data-reveal] {
+  transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+}
+[data-reveal="hidden"] {
+  opacity: 0;
+  transform: translateY(18px);
+}
+[data-reveal="shown"] {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    transition: none;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* Booking confirmation: a ring and a check mark that draw themselves, then a soft pulse. */
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes badge-pop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes ring-pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  to {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+.confirm-badge {
+  animation: badge-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.confirm-ring,
+.confirm-tick {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: draw 0.55s ease-out 0.15s forwards;
+}
+.confirm-tick {
+  animation-delay: 0.55s;
+  animation-duration: 0.4s;
+}
+.confirm-pulse {
+  animation: ring-pulse 1.2s ease-out 0.5s 2 both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .confirm-badge,
+  .confirm-pulse {
+    animation: none;
+  }
+  .confirm-pulse {
+    display: none;
+  }
+  .confirm-ring,
+  .confirm-tick {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}

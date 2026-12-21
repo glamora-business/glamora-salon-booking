@@ -1,5 +1,6 @@
 import { formatINR } from "@app/core";
 import { BarChart3, Bell, CalendarDays, Check, Download, Globe, HandCoins, MessageCircle, ShieldCheck, Smartphone, Trash2, Users } from "lucide-react";
+import { Reveal } from "@/components/reveal";
 import { ButtonLink, Card } from "@/components/ui";
 import type { Metadata } from "next";
 import { site, whatsappLink } from "@/config/site";
@@ -66,6 +67,7 @@ export default async function ForBusinessPage() {
         </div>
       </section>
 
+      <Reveal>
       <section id="features" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
         <h2 className="max-w-xl text-2xl font-bold tracking-tight sm:text-3xl">{t("fb.featuresTitle")}</h2>
         <div className="mt-8 grid gap-4 sm:mt-10 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -78,7 +80,9 @@ export default async function ForBusinessPage() {
           ))}
         </div>
       </section>
+      </Reveal>
 
+      <Reveal>
       <section className="bg-white py-14 sm:py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <p className="text-sm font-semibold uppercase tracking-wider text-brand-700">{t("fb.dataEyebrow")}</p>
@@ -94,7 +98,9 @@ export default async function ForBusinessPage() {
           </div>
         </div>
       </section>
+      </Reveal>
 
+      <Reveal>
       <section id="pricing" className="scroll-mt-16 bg-brand-50">
         <div className="mx-auto max-w-6xl px-4 py-14 text-center sm:px-6 sm:py-20 lg:px-8">
           <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{t("pricing.title")}</h2>
@@ -119,7 +125,9 @@ export default async function ForBusinessPage() {
           </Card>
         </div>
       </section>
+      </Reveal>
 
+      <Reveal>
       <section id="callback" className="scroll-mt-16 bg-brand-50">
         <div className="mx-auto max-w-2xl px-4 py-14 sm:px-6 sm:py-20">
           <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{t("fb.callbackTitle")}</h2>
@@ -135,7 +143,9 @@ export default async function ForBusinessPage() {
           </p>
         </div>
       </section>
+      </Reveal>
 
+      <Reveal>
       <section className="mx-auto max-w-3xl px-4 py-14 sm:px-6 sm:py-20">
         <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{t("fb.faqTitle")}</h2>
         <div className="mt-8 divide-y divide-neutral-200">
@@ -147,6 +157,7 @@ export default async function ForBusinessPage() {
           ))}
         </div>
       </section>
+      </Reveal>
     </>
   );
 }

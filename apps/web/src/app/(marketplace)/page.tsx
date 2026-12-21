@@ -7,6 +7,7 @@ import { Carousel } from "@/components/carousel";
 import { CityCard } from "@/components/city-card";
 import { HomeFeatureCards } from "@/components/home-feature-cards";
 import { HomeHowItWorks } from "@/components/home-how-it-works";
+import { Reveal } from "@/components/reveal";
 import { HomeProductTour } from "@/components/home-product-tour";
 import { SalonCard } from "@/components/salon-card";
 import { SearchBar } from "@/components/search-bar";
@@ -159,6 +160,7 @@ export default async function HomePage() {
       </Container>
 
       {/* Recommended salons (real data from Supabase) */}
+      <Reveal>
       <section className="bg-ivory/60 py-12 sm:py-16">
         <Container size="wide">
           {salons.length ? (
@@ -185,6 +187,7 @@ export default async function HomePage() {
           )}
         </Container>
       </section>
+      </Reveal>
 
       {/* Browse by city */}
       <Container size="wide" id="cities" className="scroll-mt-28 py-12 sm:py-16">
@@ -197,14 +200,17 @@ export default async function HomePage() {
       </Container>
 
       {/* How it works: tabs next to a phone that plays the flow */}
+      <Reveal>
       <section className="py-12 sm:py-16">
         <Container size="wide">
           <SectionHeading eyebrow={t("home.how.eyebrow")} title={t("home.how.title")} />
           <HomeHowItWorks />
         </Container>
       </section>
+      </Reveal>
 
       {/* Product tour: auto-playing phone walkthrough of every feature */}
+      <Reveal>
       <section className="py-12 sm:py-16">
         <Container size="wide">
           <SectionHeading eyebrow={t("tour.eyebrow")} title={t("tour.title")} description={t("tour.subtitle")} />
@@ -213,16 +219,20 @@ export default async function HomePage() {
           </div>
         </Container>
       </section>
+      </Reveal>
 
       {/* Feature cards */}
+      <Reveal>
       <section className="bg-ivory/60 py-12 sm:py-16">
         <Container size="wide">
           <SectionHeading eyebrow={t("home.fc.eyebrow")} title={t("home.fc.title")} />
           <HomeFeatureCards />
         </Container>
       </section>
+      </Reveal>
 
       {/* Beauty tips */}
+      <Reveal>
       <section className="py-12 sm:py-16">
         <Container size="wide">
           <SectionHeading eyebrow={t("home.tips.eyebrow")} title={t("home.tips.title")} description={t("home.tips.text")} />
@@ -244,8 +254,10 @@ export default async function HomePage() {
           <p className="mt-6 text-center text-sm text-neutral-500">{t("home.tips.more")}</p>
         </Container>
       </section>
+      </Reveal>
 
       {/* Why Glamora */}
+      <Reveal>
       <section className="border-y border-neutral-200 bg-white py-12 sm:py-16">
         <Container size="wide">
           <SectionHeading eyebrow={t("home.why.eyebrow")} title={t("home.why.title")} />
@@ -267,8 +279,10 @@ export default async function HomePage() {
           </div>
         </Container>
       </section>
+      </Reveal>
 
       {/* FAQ */}
+      <Reveal>
       <section className="py-12 sm:py-16">
         <JsonLd data={faqJsonLd} />
         <Container size="narrow">
@@ -286,6 +300,7 @@ export default async function HomePage() {
           </div>
         </Container>
       </section>
+      </Reveal>
 
       {/* For businesses */}
       <Container size="wide" className="py-12 sm:py-16">

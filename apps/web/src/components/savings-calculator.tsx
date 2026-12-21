@@ -2,6 +2,7 @@
 
 import { estimateSavings, formatINR, REMINDER_RECOVERY_RATE, SAVINGS_LIMITS } from "@app/core";
 import { useId, useState } from "react";
+import { CountUp } from "@/components/count-up";
 import { Card } from "@/components/ui";
 import { useI18n } from "@/i18n/provider";
 
@@ -62,7 +63,7 @@ export function SavingsCalculator({ planPrice }: Props) {
             <div className="flex justify-between gap-3"><dt className="text-neutral-600">{t("pricing.calc.commissionSaved")}</dt><dd className="font-semibold">{formatINR(result.commissionSaved)}</dd></div>
           </dl>
           <p className="mt-4 text-sm text-neutral-600">{t("pricing.calc.total")}</p>
-          <p className="text-3xl font-extrabold text-brand-700">{formatINR(result.totalSaved)}</p>
+          <p className="text-3xl font-extrabold text-brand-700"><CountUp value={result.totalSaved} format={formatINR} /></p>
           {result.netGain >= 0 ? (
             <p className="mt-1 text-sm font-medium text-emerald-700">{t("pricing.calc.net", { price: formatINR(planPrice) })}: +{formatINR(result.netGain)}</p>
           ) : (
