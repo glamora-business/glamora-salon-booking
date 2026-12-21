@@ -1,5 +1,6 @@
 import { directionsUrl, formatDateTime, googleCalendarUrl } from "@app/core";
-import { CalendarPlus, Download, MapPin, PartyPopper } from "lucide-react";
+import { CalendarPlus, Download, MapPin } from "lucide-react";
+import { ConfirmBadge } from "@/components/confirm-badge";
 import { ButtonLink } from "@/components/ui";
 import { site } from "@/config/site";
 import { getT } from "@/i18n/server";
@@ -57,11 +58,9 @@ export async function BookingConfirmation({ appointmentId, userId }: { appointme
   const directions = directionsUrl({ lat: b.latitude, lng: b.longitude, query: place ? `${b.name}, ${place}` : b.name });
 
   return (
-    <section aria-labelledby="confirm-title" className="mt-4 rounded-2xl border border-green-200 bg-green-50 p-4 sm:p-5">
+    <section aria-labelledby="confirm-title" role="status" className="mt-4 rounded-2xl border border-green-200 bg-green-50 p-4 sm:p-5">
       <div className="flex items-start gap-3">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-green-100 text-green-700">
-          <PartyPopper className="h-5 w-5" aria-hidden />
-        </span>
+        <ConfirmBadge />
         <div className="min-w-0">
           <h2 id="confirm-title" className="font-semibold text-green-900">
             {t("confirm.title")}
