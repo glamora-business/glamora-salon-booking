@@ -1,6 +1,6 @@
-import { formatClock, formatDate, formatDuration, formatINR, WEEKDAYS } from "@app/core";
+import { formatClock, formatDate, formatDuration, formatINR, istDateString, WEEKDAYS } from "@app/core";
 import { getSalonBySlug } from "@app/db";
-import { MapPin, Phone, ShieldCheck } from "lucide-react";
+import { CalendarOff, MapPin, Phone, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -47,6 +47,19 @@ export default async function SalonPage({ params }: Props) {
   const lat = Number(b.latitude);
   const lng = Number(b.longitude);
   const favourites = await getFavouriteState();
+  // Upcoming closed days. Ignored when the table does not exist yet (migration not applied).
+  const { data: closureRows } = await (await createClient())
+    .from("business_closures")
+    .select("starts_on, ends_on, reason")
+    .eq("business_id", b.id)
+    .gte("ends_on", istDateString())
+    .order("starts_on")
+    .limit(3);
+  const closures = (closureRows ?? []) as { starts_on: string; ends_on: string; reason: string | null }[];
+  const closedLabel = (c: { starts_on: string; ends_on: string }) => {
+    const d = (x: string) => formatDate(`${x}T00:00:00+05:30`, { day: "numeric", month: "short" });
+    return c.starts_on === c.ends_on ? d(c.starts_on) : `${d(c.starts_on)} – ${d(c.ends_on)}`;
+  };
   // Exact coordinates when the salon saved them, otherwise a search by name and address.
   const directionsUrl = hasCoords
     ? `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`
@@ -118,6 +131,14 @@ export default async function SalonPage({ params }: Props) {
         <h1 className="text-[1.75rem] font-bold leading-tight tracking-tight sm:text-3xl lg:text-4xl">{b.name}</h1>
         <FavouriteButton businessId={b.id} saved={favourites.ids.has(b.id)} signedIn={favourites.signedIn} variant="pill" className="shrink-0" />
       </div>
+      {closures.length > 0 && (
+        <div role="status" className="mt-3 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-900">
+          <CalendarOff className="mt-0.5 h-4 w-4 shrink-0" />
+          <p>
+            <strong>{t("salon.closedNotice")}</strong> {closures.map((c) => `${closedLabel(c)}${c.reason ? ` (${c.reason})` : ""}`).join(", ")}
+          </p>
+        </div>
+      )}
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
         {rating ? (
           <span className="flex items-center gap-1">

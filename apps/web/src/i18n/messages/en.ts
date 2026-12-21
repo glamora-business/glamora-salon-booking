@@ -75,6 +75,7 @@ export const en = {
   "reschedule.none": "No free times on this day. Try another day.",
   "reschedule.error": "Could not load times. Please try again.",
   "salon.photos": "Photos",
+  "salon.closedNotice": "Closed on:",
   "gallery.title": "{name} photos",
   "gallery.alt": "{name}, photo {n}",
   "gallery.open": "Open photo {n}",
