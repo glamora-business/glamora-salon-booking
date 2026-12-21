@@ -12,6 +12,9 @@ export default async function SharePage() {
   const { business: b } = await requireBusiness("manage");
   const url = absoluteUrl(`/s/${b.slug}`);
   const qr = await QRCode.toString(url, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#111111", light: "#ffffff" } });
+  const embedUrl = absoluteUrl(`/embed/${b.slug}`);
+  const iframeSnippet = `<iframe src="${embedUrl}" title="Book ${b.name}" width="100%" height="420" style="border:0;max-width:440px" loading="lazy"></iframe>`;
+  const buttonSnippet = `<a href="${url}/book" target="_blank" rel="noopener" style="display:inline-block;padding:12px 22px;border-radius:12px;background:#b04ab5;color:#fff;font:600 15px system-ui,sans-serif;text-decoration:none">Book now</a>`;
   const bio = instagramBio({ name: b.name, category: b.category, city: b.city });
 
   return (
@@ -39,6 +42,23 @@ export default async function SharePage() {
           <PrintButton />
         </div>
       </div>
+
+      <Card className="space-y-5 p-5">
+        <div>
+          <h2 className="text-lg font-semibold">Add booking to your website</h2>
+          <p className="mt-1 text-sm text-neutral-500">Paste one of these into your website, Wix, WordPress or Linktree page. Customers book without leaving your site.</p>
+        </div>
+        <div className="grid gap-6 lg:grid-cols-2">
+          <div className="space-y-5">
+            <CopyField label="Booking card (iframe)" value={iframeSnippet} multiline />
+            <CopyField label="Book now button (link)" value={buttonSnippet} multiline />
+          </div>
+          <div>
+            <p className="mb-2 text-sm font-medium text-neutral-700">Preview</p>
+            <iframe src={`/embed/${b.slug}`} title="Booking card preview" className="h-[420px] w-full max-w-[440px] rounded-xl border border-neutral-200" loading="lazy" />
+          </div>
+        </div>
+      </Card>
     </div>
   );
 }

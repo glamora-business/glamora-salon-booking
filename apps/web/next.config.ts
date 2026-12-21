@@ -25,7 +25,15 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
-      { source: "/:path*", headers: securityHeaders },
+      // Every page except the embeddable booking card refuses to be framed by other sites.
+      { source: "/((?!embed/).*)", headers: securityHeaders },
+      {
+        source: "/embed/:path*",
+        headers: [
+          ...securityHeaders.filter((h) => h.key !== "X-Frame-Options"),
+          { key: "Content-Security-Policy", value: "frame-ancestors *" },
+        ],
+      },
       {
         // The service worker must always be revalidated, otherwise browsers can keep running an old one.
         source: "/sw.js",
