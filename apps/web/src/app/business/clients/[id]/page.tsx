@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Badge, Card } from "@/components/ui";
 import { requireBusiness } from "@/lib/auth";
 import { ClientForm } from "../client-form";
+import { ClientTagBadges } from "../tag-badges";
 
 export const metadata = { title: "Client" };
 
@@ -38,6 +39,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
       </Link>
       <h1 className="mt-1 break-words text-2xl font-bold">{client.full_name}</h1>
       {client.profile_id && <Badge tone="brand" className="mt-1">Books online</Badge>}
+      <ClientTagBadges tags={client.tags} className="mt-2" />
 
       <div className="mt-6 grid grid-cols-3 gap-2 sm:gap-4">
         {[

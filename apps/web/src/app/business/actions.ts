@@ -11,6 +11,7 @@ import {
   slugify,
   staffSchema,
   type AppointmentStatus,
+  normalizeTags,
 } from "@app/core";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -223,6 +224,8 @@ export async function saveClient(_: FormState, form: FormData): Promise<FormStat
   const row: Record<string, unknown> = { ...emptyToNull(parsed.data), business_id: business.id };
   // The birthday column exists only after the win-back migration, so it is sent only when there is something to save,
   // or when the form knows the column is there and the birthday is being cleared.
+  // Tags exist only after the client-tags migration; the form says so with tags_supported.
+  if (raw.tags_supported === "1") row.tags = normalizeTags(form.getAll("tags"));
   const birthday = String(raw.birthday ?? "").trim();
   if (birthday) {
     if (!isValidBirthday(birthday, istDateString())) return { error: "Enter a valid birthday (a past date)." };
