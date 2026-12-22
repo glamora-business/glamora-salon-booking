@@ -1,4 +1,4 @@
-import { addDays, bookingRates, busiestAndQuietest, busyHours, clientMix, dayName, formatINR, hourLabel, insightTips, istDateString, istToDate } from "@app/core";
+import { addDays, bookingRates, busiestAndQuietest, busyHours, clientMix, dayName, formatDate, formatINR, hourLabel, insightTips, istDateString, istToDate, topClients } from "@app/core";
 import Link from "next/link";
 import { Card, cn, EmptyState, PageHeader } from "@/components/ui";
 import { requireBusiness } from "@/lib/auth";
@@ -17,12 +17,12 @@ export default async function InsightsPage({ searchParams }: { searchParams: Pro
 
   const { data } = await supabase
     .from("appointments")
-    .select("starts_at, status, price, client_id")
+    .select("starts_at, status, price, paid, client_id")
     .eq("business_id", business.id)
     .gte("starts_at", istToDate(from, "00:00").toISOString())
     .lt("starts_at", istToDate(addDays(today, 1), "00:00").toISOString())
     .limit(10000);
-  const rows = (data ?? []) as { starts_at: string; status: string; price: number; client_id: string | null }[];
+  const rows = (data ?? []) as { starts_at: string; status: string; price: number; paid: boolean; client_id: string | null }[];
 
   // Every completed visit, so a client's first visit can be told apart from a repeat one.
   const { data: past } = await supabase
@@ -38,6 +38,9 @@ export default async function InsightsPage({ searchParams }: { searchParams: Pro
   const rates = bookingRates(rows);
   const mix = clientMix(rows, (past ?? []) as { starts_at: string; status: string; client_id: string | null }[], from);
   const tips = insightTips({ rates, mix, busiest, quietest });
+  const top = topClients(rows, 10);
+  const { data: topNames } = top.length ? await supabase.from("clients").select("id, full_name").eq("business_id", business.id).in("id", top.map((t) => t.clientId)) : { data: [] };
+  const nameOf = new Map((topNames ?? []).map((c) => [c.id as string, c.full_name as string]));
 
   return (
     <div className="mx-auto max-w-5xl xl:max-w-6xl">
@@ -85,6 +88,27 @@ export default async function InsightsPage({ searchParams }: { searchParams: Pro
               </p>
             </div>
           </Card>
+
+          {top.length > 0 && (
+            <Card className="p-4 sm:p-5">
+              <p className="font-semibold">Top clients</p>
+              <p className="mb-3 text-sm text-neutral-500">Highest spend on paid, completed visits in this period.</p>
+              <ol className="divide-y divide-neutral-100">
+                {top.map((t, i) => (
+                  <li key={t.clientId} className="flex items-center gap-3 py-2.5 text-sm">
+                    <span className="w-5 shrink-0 text-center font-semibold text-neutral-400">{i + 1}</span>
+                    <Link href={`/business/clients/${t.clientId}`} className="min-w-0 flex-1 truncate font-medium hover:underline">
+                      {nameOf.get(t.clientId) ?? "Client"}
+                    </Link>
+                    <span className="hidden text-neutral-500 sm:inline">
+                      {t.visits} visit{t.visits === 1 ? "" : "s"} · last {formatDate(`${t.lastVisit}T00:00:00+05:30`, { day: "numeric", month: "short" })}
+                    </span>
+                    <span className="shrink-0 font-semibold tabular-nums">{formatINR(t.spent)}</span>
+                  </li>
+                ))}
+              </ol>
+            </Card>
+          )}
 
           <div className="grid gap-5 lg:grid-cols-2">
             <Card className="p-4 sm:p-5">
