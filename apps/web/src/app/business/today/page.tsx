@@ -1,9 +1,11 @@
-import { addDays, attentionItems, formatDay, formatINR, formatTime, hasAccess, istDateString, istToDate, stockLevel, summarizeDay, summarizeToday } from "@app/core";
+import { addDays, attentionItems, scheduleText, type BirthdayClient, formatDay, formatINR, formatTime, hasAccess, istDateString, istToDate, stockLevel, summarizeDay, summarizeToday } from "@app/core";
 import { getAppointmentsBetween } from "@app/db";
 import { ArrowRight, CalendarCheck, CircleCheck, Wallet } from "lucide-react";
 import Link from "next/link";
 import { Badge, buttonClass, Card, EmptyState, PageHeader } from "@/components/ui";
 import { requireBusiness } from "@/lib/auth";
+import { BirthdaysCard } from "./birthdays-card";
+import { DaySheet } from "./day-sheet";
 import { DemoCard } from "./demo-card";
 
 export const metadata = { title: "Today" };
@@ -48,6 +50,18 @@ export default async function TodayPage() {
     unrepliedReviews: replies.count ?? 0,
   });
   const showMoney = hasAccess(role, "operate");
+
+  // Birthdays need the win-back migration (clients.birthday); without it the query errors and the card is simply not shown.
+  let birthdayClients: BirthdayClient[] = [];
+  if (hasAccess(role, "manage")) {
+    const b = await supabase.from("clients").select("id, full_name, phone, birthday, marketing_opt_out").eq("business_id", business.id).not("birthday", "is", null).limit(2000);
+    if (!b.error) birthdayClients = (b.data ?? []) as BirthdayClient[];
+  }
+  const sheet = scheduleText(
+    business.name,
+    formatDay(today, { weekday: "long", day: "numeric", month: "long" }),
+    appointments.map((a) => ({ starts_at: a.starts_at, status: a.status, client: a.client, service: a.service, staff_name: names.get(a.staff_id) ?? null })),
+  );
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -130,6 +144,9 @@ export default async function TodayPage() {
           </div>
         </Card>
       </div>
+
+      <BirthdaysCard clients={birthdayClients} today={today} salonName={business.name} />
+      <DaySheet text={sheet} />
     </div>
   );
 }
