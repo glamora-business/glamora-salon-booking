@@ -1,6 +1,6 @@
 import { CLIENT_TAGS, CLIENT_TAG_LABEL, formatDate, isClientTag } from "@app/core";
 import Link from "next/link";
-import { Card, cn, EmptyState, Input, PageHeader } from "@/components/ui";
+import { buttonClass, Card, cn, EmptyState, Input, PageHeader } from "@/components/ui";
 import { ClientTagBadges } from "./tag-badges";
 import { requireBusiness } from "@/lib/auth";
 import { NewClientButton } from "./client-form";
@@ -23,7 +23,7 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
 
   return (
     <div className="mx-auto max-w-4xl">
-      <PageHeader title="Clients" description={`${count ?? 0} clients`} actions={<><NewClientButton /><ImportClientsButton /></>} />
+      <PageHeader title="Clients" description={`${count ?? 0} clients`} actions={<><Link href="/business/clients/due-back" className={buttonClass("outline")}>Due back</Link><NewClientButton /><ImportClientsButton /></>} />
       <form className="mb-4">
         <Input name="q" defaultValue={q} placeholder="Search by name, mobile or email" />
         {activeTag && <input type="hidden" name="tag" value={activeTag} />}
