@@ -30,3 +30,4 @@ export * from "./client-tags";
 export * from "./phone-links";
 export * from "./due-back";
 export * from "./top-clients";
+export * from "./palette";

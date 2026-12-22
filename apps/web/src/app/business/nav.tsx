@@ -1,7 +1,7 @@
 "use client";
 
 import { bottomBarSections, canSeeSection, type BusinessRole } from "@app/core";
-import { Banknote, BarChart3, CalendarDays, CalendarOff, Ellipsis, HandCoins, History, LayoutDashboard, Lightbulb, Package, QrCode, CreditCard, ExternalLink, FileText, Megaphone, Menu, MessageSquareText, Scissors, Tag, Settings, UserRound, Users, Wallet } from "lucide-react";
+import { Banknote, BarChart3, CalendarDays, CalendarOff, Ellipsis, HandCoins, History, LayoutDashboard, Lightbulb, Package, QrCode, CreditCard, ExternalLink, FileText, Megaphone, Menu, MessageSquareText, Scissors, Search, Tag, Settings, UserRound, Users, Wallet } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -11,7 +11,7 @@ import { Sheet } from "@/components/sheet";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/components/ui";
 
-const items = [
+export const navItems = [
   { href: "/business/today", label: "Today", icon: LayoutDashboard },
   { href: "/business/calendar", label: "Calendar", icon: CalendarDays },
   { href: "/business/clients", label: "Clients", icon: UserRound },
@@ -34,13 +34,22 @@ const items = [
   { href: "/business/billing", label: "Billing", icon: CreditCard },
 ];
 
-const allowed = (role: BusinessRole, href: string) => canSeeSection(role, href.split("/").pop() ?? "");
+export const sectionAllowed = (role: BusinessRole, href: string) => canSeeSection(role, href.split("/").pop() ?? "");
+const allowed = sectionAllowed;
 
 export function BusinessNav({ slug, role }: { slug: string; role: BusinessRole }) {
   const path = usePathname();
   return (
     <nav className="flex flex-col gap-1 px-3 pb-3">
-      {items.filter((i) => allowed(role, i.href)).map(({ href, label, icon: Icon }) => (
+      <button
+        type="button"
+        onClick={() => window.dispatchEvent(new Event("glamora:open-palette"))}
+        className="mb-1 flex items-center gap-3 rounded-lg border border-neutral-200 px-3 py-2.5 text-left text-sm text-neutral-500 hover:bg-neutral-50"
+      >
+        <Search className="h-4 w-4" aria-hidden /> Search
+        <kbd className="ml-auto hidden rounded border border-neutral-200 px-1.5 text-[11px] lg:block">Ctrl K</kbd>
+      </button>
+      {navItems.filter((i) => allowed(role, i.href)).map(({ href, label, icon: Icon }) => (
         <Link
           key={href}
           href={href}
@@ -71,7 +80,7 @@ export function BusinessMobileBar({ slug, name, userId, role }: { slug: string; 
   const [open, setOpen] = useState(false);
   const path = usePathname();
   useEffect(() => setOpen(false), [path]);
-  const current = items.find((i) => path.startsWith(i.href))?.label ?? "Dashboard";
+  const current = navItems.find((i) => path.startsWith(i.href))?.label ?? "Dashboard";
 
   return (
     <>
@@ -110,8 +119,8 @@ export function BusinessMobileBar({ slug, name, userId, role }: { slug: string; 
 /** Phone-only bar fixed to the bottom with the sections used every day, plus More for the rest. */
 function BottomBar({ role, path, onMore }: { role: BusinessRole; path: string; onMore: () => void }) {
   const pinned = bottomBarSections(role)
-    .map((section) => items.find((i) => i.href.endsWith(`/${section}`)))
-    .filter((i): i is (typeof items)[number] => !!i);
+    .map((section) => navItems.find((i) => i.href.endsWith(`/${section}`)))
+    .filter((i): i is (typeof navItems)[number] => !!i);
   const tab = "flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium transition-colors";
   return (
     <nav aria-label="Main" className="safe-bottom fixed inset-x-0 bottom-0 z-30 flex border-t border-neutral-200 bg-white/95 backdrop-blur lg:hidden">
