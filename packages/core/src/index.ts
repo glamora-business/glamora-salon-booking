@@ -31,3 +31,5 @@ export * from "./phone-links";
 export * from "./due-back";
 export * from "./top-clients";
 export * from "./palette";
+export * from "./birthdays";
+export * from "./day-schedule";
