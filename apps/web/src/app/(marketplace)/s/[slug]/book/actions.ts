@@ -46,6 +46,10 @@ export async function confirmBooking(input: {
   couponCode?: string | null;
   /** Two or more services booked as one visit. `serviceId` is the first of them. */
   serviceIds?: string[];
+  /** Spend the customer's Glamora credit on this booking. */
+  useCredit?: boolean;
+  /** Pay with one session of this package instead (single service only). */
+  packagePurchaseId?: string | null;
 }): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
   const t = await getT();
   const user = await getUser();
@@ -56,6 +60,7 @@ export async function confirmBooking(input: {
       input.serviceIds && input.serviceIds.length > 1
         ? await bookAppointments(supabase, { businessId: input.businessId, serviceIds: input.serviceIds, startsAt: input.startsAt, staffId: input.staffId, notes: input.notes })
         : await bookAppointment(supabase, input);
+    await applyPrepaid(supabase, id, input);
     await sendBookingEmails(id).catch((e) => console.error("booking email failed", e));
     return { ok: true, id };
   } catch (e) {
@@ -64,6 +69,26 @@ export async function confirmBooking(input: {
 }
 
 type BookInput = Parameters<typeof confirmBooking>[0];
+
+/**
+ * Pays for a fresh booking with a package session or wallet credit. The database re-checks everything
+ * (owner, service, balance, expiry), so a failure here just means the booking is paid the normal way.
+ */
+async function applyPrepaid(supabase: Awaited<ReturnType<typeof createClient>>, appointmentId: string, input: BookInput) {
+  try {
+    if (input.packagePurchaseId) {
+      const r = await supabase.rpc("redeem_package_session", { p_appointment_id: appointmentId, p_purchase_id: input.packagePurchaseId });
+      if (!r.error) return;
+      console.error("package redeem failed", r.error.message);
+    }
+    if (input.useCredit) {
+      const r = await supabase.rpc("use_credit_on_booking", { p_appointment_id: appointmentId });
+      if (r.error) console.error("credit use failed", r.error.message);
+    }
+  } catch (e) {
+    console.error("prepaid apply failed", e);
+  }
+}
 
 /** Builds the Checkout payload for a pending booking and remembers the Razorpay order on it. */
 async function sessionFor(appointmentId: string, amountDue: number, userId: string): Promise<PaymentSession> {
@@ -139,7 +164,13 @@ export async function startPaidBooking(
       });
   if (res.error) return { ok: false, error: res.error.message };
   const row = (res.data as { appointment_id: string; amount_due: number }[])[0];
-  const due = Number(row.amount_due);
+  let due = Number(row.amount_due);
+  if (input.packagePurchaseId || input.useCredit) {
+    await applyPrepaid(supabase, row.appointment_id, input);
+    // Package or credit may have lowered (or removed) what is left to pay online.
+    const { data: left } = await supabase.from("appointments").select("amount_due_online").eq("id", row.appointment_id).maybeSingle();
+    if (left) due = Number(left.amount_due_online);
+  }
   if (due <= 0) {
     await sendBookingEmails(row.appointment_id).catch((e) => console.error("booking email failed", e));
     return { ok: true, id: row.appointment_id, payment: null };

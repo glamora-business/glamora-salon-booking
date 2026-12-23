@@ -8,6 +8,7 @@ export * from "./geo";
 export * from "./calendar";
 export * from "./ratings";
 export * from "./pwa";
+export * from "./credits";
 export * from "./rewards";
 export * from "./search-facts";
 export * from "./setup-checklist";

@@ -23,6 +23,7 @@ function menuFor(business: boolean, { signedIn, hasBusiness }: Props, t: Transla
         { label: t("nav.myBookings"), href: "/account", accent: true },
         { label: t("nav.favourites"), href: "/account/favourites" },
         { label: t("nav.rewards"), href: "/account/rewards" },
+        { label: t("nav.wallet"), href: "/account/wallet" },
         { label: t("nav.profile"), href: "/account/profile" },
       ]
     : [{ label: t("nav.logInOrSignUp"), href: business ? "/login?next=/business/calendar" : "/user-flow", accent: true }];

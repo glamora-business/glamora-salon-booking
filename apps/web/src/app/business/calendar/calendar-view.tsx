@@ -25,7 +25,7 @@ import { useActionState, useEffect, useState, useTransition } from "react";
 import { Sheet } from "@/components/sheet";
 import { Alert, Badge, Button, buttonClass, cn, EmptyState, Field, Input, Select, Textarea } from "@/components/ui";
 import { useMediaQuery } from "@/components/use-media-query";
-import { createAppointment, rescheduleAppointment, updateAppointment } from "../actions";
+import { createAppointment, rescheduleAppointment, updateAppointment, redeemPackageSession } from "../actions";
 
 const START_HOUR = 7;
 const END_HOUR = 23;
@@ -368,6 +368,15 @@ function AppointmentPanel({ appt, staff, readOnly, onClose }: { appt: CalendarAp
           <Badge>{appt.source === "online" ? "Booked online" : appt.source === "phone" ? "Phone" : "Walk-in"}</Badge>
           {appt.paid && <Badge tone="green">Paid · {appt.payment_method?.toUpperCase()}</Badge>}
         </div>
+        {Number(appt.credit_applied ?? 0) > 0 && (
+          <p className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">
+            Customer prepaid {formatINR(Number(appt.credit_applied))} with Glamora credit.{" "}
+            {Number(appt.price) - Number(appt.credit_applied) - Number(appt.amount_paid_online) > 0
+              ? `Collect ${formatINR(Number(appt.price) - Number(appt.credit_applied) - Number(appt.amount_paid_online))} at the salon.`
+              : "Nothing to collect."}
+          </p>
+        )}
+        {appt.package_purchase_id && <p className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">Paid with a package session. Nothing to collect.</p>}
         <div>
           <p className="text-2xl font-bold">{appt.client?.full_name}</p>
           {appt.client?.phone && (
@@ -406,6 +415,11 @@ function AppointmentPanel({ appt, staff, readOnly, onClose }: { appt: CalendarAp
                 </Button>
               ))}
             </div>
+            {!appt.paid && !appt.package_purchase_id && appt.customer_id && (
+              <Button variant="outline" className="w-full" disabled={pending} onClick={() => start(async () => setError((await redeemPackageSession(appt.id))?.error ?? null))}>
+                Use package session
+              </Button>
+            )}
             <Button variant="outline" className="w-full" onClick={() => setRescheduling(true)}>
               Reschedule
             </Button>

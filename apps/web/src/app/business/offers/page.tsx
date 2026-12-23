@@ -7,7 +7,7 @@ export const metadata = { title: "Offers" };
 export default async function OffersPage() {
   const { business, supabase } = await requireBusiness();
   const [{ data: coupons }, { data: redemptions }] = await Promise.all([
-    supabase.from("coupons").select("*").eq("business_id", business.id).order("created_at", { ascending: false }),
+    supabase.from("coupons").select("*").eq("business_id", business.id).is("owner_user_id", null).order("created_at", { ascending: false }),
     supabase.from("coupon_redemptions").select("coupon_id, discount"),
   ]);
   const usage = new Map<string, { uses: number; given: number }>();

@@ -146,6 +146,10 @@ export interface Appointment {
   amount_due_online: number;
   amount_paid_online: number;
   payment_expires_at: string | null;
+  /** Rupees of the price already paid from the customer's Glamora credit (the salon collects the rest). */
+  credit_applied?: number;
+  /** Set when a package session paid for this booking. */
+  package_purchase_id?: string | null;
   reschedule_count?: number;
   created_at: string;
 }

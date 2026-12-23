@@ -11,10 +11,12 @@ import { RatingBreakdown } from "@/components/rating-breakdown";
 import { ButtonLink, Card, Stars } from "@/components/ui";
 import { FavouriteButton } from "@/components/favourite-button";
 import { getT } from "@/i18n/server";
+import { getUser } from "@/lib/auth";
 import { getFavouriteState } from "@/lib/favourites";
 import { absoluteUrl, citySlug } from "@/lib/seo";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { MobileBookBar } from "./mobile-book-bar";
+import { PackageBuyButton } from "./package-buy-button";
 import { SectionTabs } from "./section-tabs";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -56,6 +58,25 @@ export default async function SalonPage({ params }: Props) {
     .gte("ends_on", istDateString())
     .order("starts_on")
     .limit(3);
+  // Active packages and memberships. Empty when the table does not exist yet (migration not applied).
+  const { data: packageRows } = await (await createClient())
+    .from("packages")
+    .select("id, kind, name, description, price, service_id, sessions, discount_percent, validity_days")
+    .eq("business_id", b.id)
+    .eq("is_active", true)
+    .order("price");
+  const packages = (packageRows ?? []) as {
+    id: string;
+    kind: "sessions" | "membership";
+    name: string;
+    description: string | null;
+    price: number;
+    service_id: string | null;
+    sessions: number | null;
+    discount_percent: number | null;
+    validity_days: number;
+  }[];
+  const viewer = packages.length ? await getUser() : null;
   const closures = (closureRows ?? []) as { starts_on: string; ends_on: string; reason: string | null }[];
   const closedLabel = (c: { starts_on: string; ends_on: string }) => {
     const d = (x: string) => formatDate(`${x}T00:00:00+05:30`, { day: "numeric", month: "short" });
@@ -198,6 +219,29 @@ export default async function SalonPage({ params }: Props) {
               ))}
             </div>
           </section>
+
+          {packages.length > 0 && (
+            <section id="packages" className="scroll-mt-36">
+              <h2 className="mb-4 text-xl font-bold sm:text-2xl">{t("pkg.title")}</h2>
+              <div className="divide-y divide-neutral-200 overflow-hidden rounded-2xl border border-neutral-200 bg-white">
+                {packages.map((p) => (
+                  <div key={p.id} className="flex items-center justify-between gap-3 p-4 sm:gap-4">
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold">{p.name}</p>
+                      <p className="text-sm text-neutral-600">
+                        {p.kind === "sessions"
+                          ? t("pkg.sessions", { n: p.sessions ?? 0, service: services.find((s) => s.id === p.service_id)?.name ?? "" })
+                          : t("pkg.membership", { percent: p.discount_percent ?? 0, days: p.validity_days })}
+                      </p>
+                      <p className="text-xs text-neutral-500">{t("pkg.valid", { days: p.validity_days })}</p>
+                      {p.description && <p className="mt-1 text-sm text-neutral-500">{p.description}</p>}
+                    </div>
+                    <PackageBuyButton packageId={p.id} price={Number(p.price)} loggedIn={Boolean(viewer)} loginHref={`/login?next=/s/${b.slug}`} />
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
 
           {photos.length > 0 && (
             <section id="photos" className="scroll-mt-36">
