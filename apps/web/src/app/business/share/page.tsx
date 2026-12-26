@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { instagramBio, whatsappInvite } from "@app/core";
 import QRCode from "qrcode";
 import { Card, PageHeader } from "@/components/ui";
@@ -40,6 +41,9 @@ export default async function SharePage() {
             <p className="mt-6 text-xs text-neutral-400">Powered by Glamora</p>
           </div>
           <PrintButton />
+          <Link href="/business/share/menu" className="block rounded-xl border border-neutral-200 bg-white px-4 py-3 text-center text-sm font-semibold text-brand-700 hover:bg-brand-50">
+            Printable service menu
+          </Link>
         </div>
       </div>
 
