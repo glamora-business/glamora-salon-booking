@@ -24,8 +24,8 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
     status === "trialing"
       ? null
       : business.billing_period === "yearly"
-        ? `${formatINR(PLANS[business.plan].yearly)} / year + GST`
-        : `${formatINR(business.is_founding ? FOUNDING_OFFER.monthly : PLANS[business.plan].monthly)} / month + GST`;
+        ? `${formatINR(PLANS[business.plan].yearly)} / year`
+        : `${formatINR(business.is_founding ? FOUNDING_OFFER.monthly : PLANS[business.plan].monthly)} / month`;
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -66,7 +66,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
 
       {!active && founding && (
         <Card className="space-y-3 p-5 sm:p-6">
-          <p className="font-semibold text-brand-700">Launch offer: Pro at {formatINR(FOUNDING_OFFER.monthly)} / month + GST</p>
+          <p className="font-semibold text-brand-700">Launch offer: Pro at {formatINR(FOUNDING_OFFER.monthly)} / month</p>
           <p className="text-sm text-neutral-600">
             For the first {FOUNDING_OFFER.salons} salons, for {FOUNDING_OFFER.months} months. After that you choose a plan again at the regular price.
           </p>
@@ -84,7 +84,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
                 <p className="font-semibold text-brand-700">{plan.name}</p>
                 <p className="mt-1">
                   <span className="text-3xl font-extrabold">{formatINR(plan.monthly)}</span>
-                  <span className="text-sm text-neutral-500"> / month + GST</span>
+                  <span className="text-sm text-neutral-500"> / month</span>
                 </p>
                 <p className="text-sm text-neutral-500">or {formatINR(plan.yearly)} / year (2 months free)</p>
                 <ul className="mt-4 space-y-2">
