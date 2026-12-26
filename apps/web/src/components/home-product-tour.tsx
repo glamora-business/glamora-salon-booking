@@ -7,7 +7,7 @@ import { useI18n } from "@/i18n/provider";
 import { PhoneFrame } from "./phone-mockup";
 import { cn } from "./ui";
 
-const SCENE_MS = 3800;
+const SCENE_MS = 2600;
 const img = (name: string) => `/images/services/${name}.webp`;
 const d = (s: number) => ({ ["--d" as string]: `${s}s` }) as React.CSSProperties;
 
