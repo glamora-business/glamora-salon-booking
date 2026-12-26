@@ -173,6 +173,26 @@ export default async function HomePage() {
       </section>
       </Reveal>
 
+      {/* Browse by state: a tile map of India and a searchable, paginated list */}
+      <Reveal>
+        <Container size="wide" id="states" className="scroll-mt-28 py-12 sm:py-16">
+          <SectionHeading title={t("states.title")} description={t("states.text")} />
+          <div id="cities" className="no-scrollbar scroll-snap-x -mx-4 mb-8 flex scroll-px-4 gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+            <span className="flex shrink-0 items-center pr-1 text-sm font-semibold text-neutral-500">{t("states.popular")}</span>
+            {site.cities.map((c) => (
+              <Link
+                key={c}
+                href={`/salons/${citySlug(c)}`}
+                className="shrink-0 rounded-full border border-neutral-200 bg-white px-4 py-2 text-sm font-medium text-neutral-800 transition-colors hover:border-brand-300 hover:text-brand-700"
+              >
+                {c}
+              </Link>
+            ))}
+          </div>
+          <StateDirectory counts={stateCounts} />
+        </Container>
+      </Reveal>
+
       {/* Recommended salons (real data from Supabase) */}
       <Reveal>
       <section className="bg-ivory/60 py-12 sm:py-16">
@@ -201,26 +221,6 @@ export default async function HomePage() {
           )}
         </Container>
       </section>
-      </Reveal>
-
-      {/* Browse by state: a tile map of India and a searchable, paginated list */}
-      <Reveal>
-        <Container size="wide" id="states" className="scroll-mt-28 py-12 sm:py-16">
-          <SectionHeading title={t("states.title")} description={t("states.text")} />
-          <div id="cities" className="no-scrollbar scroll-snap-x -mx-4 mb-8 flex scroll-px-4 gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
-            <span className="flex shrink-0 items-center pr-1 text-sm font-semibold text-neutral-500">{t("states.popular")}</span>
-            {site.cities.map((c) => (
-              <Link
-                key={c}
-                href={`/salons/${citySlug(c)}`}
-                className="shrink-0 rounded-full border border-neutral-200 bg-white px-4 py-2 text-sm font-medium text-neutral-800 transition-colors hover:border-brand-300 hover:text-brand-700"
-              >
-                {c}
-              </Link>
-            ))}
-          </div>
-          <StateDirectory counts={stateCounts} />
-        </Container>
       </Reveal>
 
       {/* Product tour: auto-playing phone walkthrough of every feature */}
