@@ -5,7 +5,7 @@ import { BusinessForm } from "./business-form";
 import { CoverUpload } from "./cover-upload";
 import { GalleryManager } from "./gallery-manager";
 import { LocationForm } from "./location-form";
-import { AudienceForm, ClientMessagesForm, ReviewRequestsForm, SummaryForm } from "./summary-form";
+import { AudienceForm, ClientMessagesForm, ReviewRequestsForm, SummaryForm, GoogleReviewForm } from "./summary-form";
 import { TaxForm } from "./tax-form";
 
 export const metadata = { title: "Settings" };
@@ -46,6 +46,10 @@ export default async function SettingsPage() {
       <Card className="p-6">
         <h2 className="mb-4 font-semibold">Who you serve</h2>
         <AudienceForm audience={business.audience ?? "everyone"} />
+      </Card>
+      <Card className="p-6">
+        <h2 className="mb-4 font-semibold">Google reviews</h2>
+        <GoogleReviewForm url={business.google_review_url ?? ""} />
       </Card>
       <Card className="p-6">
         <h2 className="mb-4 font-semibold">Weekly summary email</h2>

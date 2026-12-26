@@ -1,6 +1,6 @@
 "use server";
 
-import { cleanOffer, clampWinBackDays, normalizeAudience } from "@app/core";
+import { cleanGoogleReviewUrl, cleanOffer, clampWinBackDays, normalizeAudience } from "@app/core";
 import { revalidatePath } from "next/cache";
 import { requireBusiness } from "@/lib/auth";
 import type { FormState } from "../actions";
@@ -43,5 +43,16 @@ export async function saveAudience(_: FormState, form: FormData): Promise<FormSt
   const { error } = await supabase.from("businesses").update({ audience: normalizeAudience(form.get("audience")) }).eq("id", business.id);
   if (error) return { error: "Could not save. If this keeps happening, contact support." };
   revalidatePath("/business/settings");
+  return { ok: true };
+}
+
+export async function saveGoogleReview(_: FormState, form: FormData): Promise<FormState> {
+  const { business, supabase } = await requireBusiness();
+  const url = cleanGoogleReviewUrl(String(form.get("google_review_url") ?? ""));
+  if (url === null) return { error: "Paste the full link from Google (it starts with https:// and is on google.com, g.page or maps.app.goo.gl)." };
+  const { error } = await supabase.from("businesses").update({ google_review_url: url || null }).eq("id", business.id);
+  if (error) return { error: "Could not save. If this keeps happening, contact support." };
+  revalidatePath("/business/settings");
+  revalidatePath(`/s/${business.slug}`);
   return { ok: true };
 }

@@ -35,3 +35,4 @@ export * from "./palette";
 export * from "./birthdays";
 export * from "./day-schedule";
 export * from "./states";
+export * from "./google-review";

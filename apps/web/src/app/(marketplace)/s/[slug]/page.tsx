@@ -1,6 +1,6 @@
 import { formatClock, formatDate, formatDuration, formatINR, istDateString, WEEKDAYS, whatsappChatUrl } from "@app/core";
 import { getSalonBySlug } from "@app/db";
-import { CalendarOff, MapPin, MessageCircle, Phone, ShieldCheck } from "lucide-react";
+import { CalendarOff, MapPin, MessageCircle, Phone, ShieldCheck, Star } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -347,6 +347,12 @@ export default async function SalonPage({ params }: Props) {
                 <a href={whatsapp} target="_blank" rel="noopener" className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-2 font-medium text-emerald-800 transition hover:bg-emerald-100">
                   <MessageCircle className="h-4 w-4" aria-hidden />
                   {t("salon.whatsapp")}
+                </a>
+              )}
+              {b.google_review_url && (
+                <a href={b.google_review_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3.5 py-2 font-medium text-amber-900 transition hover:bg-amber-100">
+                  <Star className="h-4 w-4 fill-amber-400 text-amber-500" aria-hidden />
+                  {t("salon.googleReview")}
                 </a>
               )}
             </div>
