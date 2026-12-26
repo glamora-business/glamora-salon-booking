@@ -37,6 +37,7 @@ export async function SiteHeader() {
           </Link>
           <LanguageSwitcher variant="header" />
           <ThemeToggle />
+          <span className="mx-1 hidden h-6 w-px bg-neutral-200 lg:block" aria-hidden />
           {user && <NotificationBell userId={user.id} />}
           <SiteNav
             signedIn={!!user}
