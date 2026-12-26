@@ -1,3 +1,4 @@
+import { groupsFor } from "@/lib/booking-groups";
 import { formatDateTime, formatINR } from "@app/core";
 import { site } from "@/config/site";
 import { esc, sendEmail } from "@/lib/email";
@@ -25,13 +26,25 @@ export async function sendBookingEmails(appointmentId: string) {
     staff: { name: string };
     business: { name: string; email: string | null; address: string | null; area: string | null; city: string; phone: string | null };
   };
+  // A visit with several services is several appointments; the customer gets one email that lists them all.
+  let serviceName = appt.service.name;
+  let totalPrice = Number(appt.price);
+  const groupId = (await groupsFor(admin, [appointmentId])).get(appointmentId);
+  if (groupId) {
+    const { data: group } = await admin.from("appointments").select("price, service:services(name)").eq("booking_group_id", groupId).order("starts_at");
+    const rows = (group ?? []) as unknown as { price: number; service: { name: string } | null }[];
+    if (rows.length > 1) {
+      serviceName = rows.map((r) => r.service?.name ?? "").filter(Boolean).join(" + ");
+      totalPrice = rows.reduce((sum, r) => sum + Number(r.price), 0);
+    }
+  }
   const when = formatDateTime(appt.starts_at);
   const paidOnline = appt.payment_status === "paid" ? Number(appt.amount_paid_online) : 0;
   const payLine = paidOnline
-    ? `${formatINR(appt.price)} · paid online ${formatINR(paidOnline)}${paidOnline < appt.price ? `, ${formatINR(appt.price - paidOnline)} at the venue` : ""}`
-    : `${formatINR(appt.price)} · pay at venue`;
+    ? `${formatINR(totalPrice)} · paid online ${formatINR(paidOnline)}${paidOnline < totalPrice ? `, ${formatINR(totalPrice - paidOnline)} at the venue` : ""}`
+    : `${formatINR(totalPrice)} · pay at venue`;
   const where = esc([appt.business.address, appt.business.area, appt.business.city].filter(Boolean).join(", "));
-  const service = esc(appt.service.name);
+  const service = esc(serviceName);
   const staffName = esc(appt.staff.name);
   if (appt.client.email) {
     await sendEmail({
@@ -46,7 +59,7 @@ export async function sendBookingEmails(appointmentId: string) {
   if (appt.business.email) {
     await sendEmail({
       to: appt.business.email,
-      subject: `New online booking: ${appt.service.name}, ${when}`,
+      subject: `New online booking: ${serviceName}, ${when}`,
       html: `<p><strong>${esc(appt.client.full_name)}</strong> booked <strong>${service}</strong> with ${staffName} on ${when}.</p>
         <p><a href="${site.url}/business/calendar">Open your calendar</a></p>`,
     });

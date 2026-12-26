@@ -1,4 +1,4 @@
-/** Glamora's subscription plans. Keep limits in step with supabase/migrations/20261227000000_plans_rewards_off.sql. */
+/** Glamora's subscription plans. Keep limits in step with supabase/migrations/20261232000000_plans_rewards_off.sql. */
 import type { Business } from "./types";
 
 export type PlanId = "starter" | "pro";

@@ -26,7 +26,8 @@ create function public.pause_starter_offers() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
   if new.plan = 'starter' and new.subscription_status <> 'trialing' then
-    update coupons set is_active = false where business_id = new.id and is_active;
+    -- Personal coupons (paid memberships, rewards already earned) are left alone.
+    update coupons set is_active = false where business_id = new.id and is_active and owner_user_id is null;
   end if;
   return new;
 end $$;
@@ -59,7 +60,8 @@ create trigger staff_plan_limit before insert or update on public.staff
 -- ---------------------------------------------------------------------------
 -- Rewards off
 -- ---------------------------------------------------------------------------
--- Stop new referral links and new reward coupons. Rewards already issued stay valid until they expire.
+-- Stop new referral links, referral wallet credit and loyalty coupons. Credit and coupons already issued stay
+-- valid. Turn rewards back on by recreating the trigger and link_referral from 20261229000000.
 create or replace function public.link_referral(p_user uuid, p_code text) returns boolean
 language sql security definer set search_path = public as $$
   select false;

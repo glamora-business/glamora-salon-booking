@@ -5,7 +5,7 @@ import { BusinessForm } from "../settings/business-form";
 export const metadata = { title: "Set up your business" };
 
 export default async function OnboardingPage() {
-  if (await getBusinessAccess()) redirect("/business/calendar");
+  if (await getBusinessAccess()) redirect("/business");
   const profile = await getProfile();
 
   return (

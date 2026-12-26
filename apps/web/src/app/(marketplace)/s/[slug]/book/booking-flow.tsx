@@ -2,12 +2,16 @@
 
 import {
   addDays,
+  combineServices,
   formatDateTime,
   formatDay,
   formatDuration,
   formatINR,
   formatTime,
   istDateString,
+  MAX_SERVICES_PER_BOOKING,
+  parseServiceIds,
+  toggleService,
   type AvailableSlot,
   type Service,
   type ServiceCategory,
@@ -36,14 +40,20 @@ export function BookingFlow(props: {
   /** Set when this salon takes online payments (deposit or full amount). */
   payment: { mode: "deposit" | "full"; depositPercent: number } | null;
   isLoggedIn: boolean;
+  /** The customer's Glamora credit, and their session packages that could pay for a booking here. */
+  credit?: number;
+  packages?: { id: string; name: string; service_id: string; left: number }[];
   initial: { service?: string; staff?: string; date?: string; time?: string };
 }) {
   const { business, services, categories, staff, staffServices, payment, isLoggedIn, initial } = props;
+  const credit = props.credit ?? 0;
+  const packages = props.packages ?? [];
   const router = useRouter();
   const { t } = useI18n();
   const today = istDateString();
 
-  const [serviceId, setServiceId] = useState<string | null>(initial.service ?? null);
+  const [serviceIds, setServiceIds] = useState<string[]>(() => parseServiceIds(initial.service, MAX_SERVICES_PER_BOOKING));
+  const serviceId = serviceIds[0] ?? null;
   const [staffId, setStaffId] = useState<string | null>(initial.staff && initial.staff !== "any" ? initial.staff : null);
   const [date, setDate] = useState(initial.date ?? today);
   const [slot, setSlot] = useState<AvailableSlot | null>(initial.time ? { slot_start: initial.time, staff_id: initial.staff ?? "" } : null);
@@ -60,27 +70,32 @@ export function BookingFlow(props: {
   const [promoInput, setPromoInput] = useState("");
   const [promo, setPromo] = useState<{ code: string | null; discount: number } | null>(null);
   const [promoError, setPromoError] = useState<string | null>(null);
+  const [useCredit, setUseCredit] = useState(false);
+  const [packageId, setPackageId] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
-  const service = services.find((s) => s.id === serviceId) ?? null;
+  const selected = serviceIds.map((id) => services.find((s) => s.id === id)).filter((s): s is Service => Boolean(s));
+  const combo = combineServices(selected);
+  // One line for the summary: the single service as it is, or the combination of several.
+  const service = selected.length ? { id: selected[0].id, name: combo.name, price: combo.price, duration_min: combo.duration_min } : null;
   const eligibleStaff = useMemo(
-    () => staff.filter((m) => staffServices.some((x) => x.staff_id === m.id && x.service_id === serviceId)),
-    [staff, staffServices, serviceId],
+    () => staff.filter((m) => serviceIds.every((id) => staffServices.some((x) => x.staff_id === m.id && x.service_id === id))),
+    [staff, staffServices, serviceIds],
   );
   const chosenStaff = staff.find((m) => m.id === (slot?.staff_id || staffId));
 
   useEffect(() => {
-    if (step !== "time" || !serviceId) return;
+    if (step !== "time" || !serviceIds.length) return;
     let cancelled = false;
     setLoadingSlots(true);
-    fetchSlots(business.id, serviceId, date, staffId)
+    fetchSlots(business.id, serviceIds, date, staffId)
       .then((s) => !cancelled && setSlots(s))
       .catch(() => !cancelled && setSlots([]))
       .finally(() => !cancelled && setLoadingSlots(false));
     return () => {
       cancelled = true;
     };
-  }, [step, serviceId, staffId, date, business.id]);
+  }, [step, serviceIds, staffId, date, business.id]);
 
   // With "any professional", show each start time once.
   const uniqueSlots = useMemo(() => {
@@ -97,7 +112,7 @@ export function BookingFlow(props: {
   useEffect(() => {
     setPromo(null);
     setPromoError(null);
-    if (!(step === "confirm" && isLoggedIn && serviceId)) return;
+    if (!(step === "confirm" && isLoggedIn && serviceId) || serviceIds.length > 1) return;
     let cancelled = false;
     previewPromo(business.id, serviceId, "").then((r) => {
       if (!cancelled && r.ok && r.discount > 0) setPromo({ code: null, discount: r.discount });
@@ -105,7 +120,7 @@ export function BookingFlow(props: {
     return () => {
       cancelled = true;
     };
-  }, [step, isLoggedIn, serviceId, business.id]);
+  }, [step, isLoggedIn, serviceId, serviceIds.length, business.id]);
 
   async function applyPromo() {
     if (!service || !promoInput.trim()) return;
@@ -115,13 +130,21 @@ export function BookingFlow(props: {
     else setPromoError(r.error);
   }
 
-  const discount = promo?.discount ?? 0;
+  // A package session is for one service of this salon; credit and a package are not combined.
+  const matchingPackages = serviceIds.length === 1 && serviceId ? packages.filter((p) => p.service_id === serviceId) : [];
+  const chosenPackage = matchingPackages.find((p) => p.id === packageId) ?? null;
+  // A package session pays the full price, so a promo is not used with it.
+  const discount = serviceIds.length > 1 || chosenPackage ? 0 : (promo?.discount ?? 0);
   const total = service ? Math.max(0, service.price - discount) : 0;
 
   // Estimate only: the server recomputes the amount from the stored price and the salon's settings.
-  const dueNow = payment ? (payment.mode === "full" ? total : Math.round(total * payment.depositPercent) / 100) : 0;
-  const payOnline = dueNow >= 1;
-  const actionLabel = payOnline ? t("book.payConfirm", { amount: formatINR(dueNow) }) : t("book.confirm");
+  const dueBase = payment ? (payment.mode === "full" ? total : Math.round(total * payment.depositPercent) / 100) : 0;
+  const payOnline = dueBase >= 1;
+  const creditUsed = chosenPackage || !useCredit ? 0 : Math.min(credit, total);
+  const dueNow = chosenPackage ? 0 : Math.max(dueBase - creditUsed, 0);
+  const showPay = payOnline && dueNow >= 1;
+  const toPay = chosenPackage ? 0 : Math.max(total - creditUsed, 0);
+  const actionLabel = showPay ? t("book.payConfirm", { amount: formatINR(dueNow) }) : t("book.confirm");
 
   function runCheckout(session: PaymentSession) {
     openCheckout(session, {
@@ -146,7 +169,7 @@ export function BookingFlow(props: {
   function onConfirm() {
     if (!service || !slot) return;
     if (!isLoggedIn) {
-      const qs = new URLSearchParams({ service: service.id, staff: slot.staff_id || "any", date, time: slot.slot_start });
+      const qs = new URLSearchParams({ service: serviceIds.join(","), staff: slot.staff_id || "any", date, time: slot.slot_start });
       router.push(`/login?next=${encodeURIComponent(`/s/${business.slug}/book?${qs}`)}`);
       return;
     }
@@ -156,10 +179,13 @@ export function BookingFlow(props: {
         const res = await startPaidBooking({
           businessId: business.id,
           serviceId: service.id,
+          serviceIds: serviceIds.length > 1 ? serviceIds : undefined,
           staffId: slot.staff_id || staffId,
           startsAt: slot.slot_start,
           notes,
-          couponCode: promo?.code ?? null,
+          couponCode: serviceIds.length > 1 ? null : (promo?.code ?? null),
+          useCredit: !chosenPackage && useCredit,
+          packagePurchaseId: chosenPackage?.id ?? null,
         });
         if (!res.ok) return setError(res.error);
         if (!res.payment) return router.push(`/account?booked=${res.id}`);
@@ -168,10 +194,13 @@ export function BookingFlow(props: {
       const res = await confirmBooking({
         businessId: business.id,
         serviceId: service.id,
+        serviceIds: serviceIds.length > 1 ? serviceIds : undefined,
         staffId: slot.staff_id || staffId,
         startsAt: slot.slot_start,
         notes,
-        couponCode: promo?.code ?? null,
+        couponCode: serviceIds.length > 1 ? null : (promo?.code ?? null),
+        useCredit: !chosenPackage && useCredit,
+        packagePurchaseId: chosenPackage?.id ?? null,
       });
       if (res.ok) router.push(`/account?booked=${res.id}`);
       else setError(res.error);
@@ -229,7 +258,7 @@ export function BookingFlow(props: {
         </ol>
 
         {step === "service" && (
-          <div className="space-y-8">
+          <div className="step-in space-y-8">
             {groups.map((g) => (
               <div key={g.name}>
                 <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-neutral-500">{g.name}</h2>
@@ -237,15 +266,16 @@ export function BookingFlow(props: {
                   {g.items.map((s) => (
                     <button
                       key={s.id}
+                      type="button"
+                      aria-pressed={serviceIds.includes(s.id)}
                       onClick={() => {
-                        setServiceId(s.id);
                         setStaffId(null);
                         setSlot(null);
-                        setStep("staff");
+                        setServiceIds((ids) => toggleService(ids, s.id));
                       }}
                       className={cn(
                         "flex w-full items-center justify-between gap-3 rounded-2xl border bg-white p-4 text-left transition hover:border-brand-300 hover:shadow-sm",
-                        s.id === serviceId ? "border-brand-600 ring-2 ring-brand-100" : "border-neutral-200",
+                        serviceIds.includes(s.id) ? "border-brand-600 ring-2 ring-brand-100" : "border-neutral-200",
                       )}
                     >
                       <div className="min-w-0">
@@ -253,17 +283,25 @@ export function BookingFlow(props: {
                         <p className="text-sm text-neutral-500">{formatDuration(s.duration_min)}</p>
                         <p className="mt-1 text-sm font-semibold">{formatINR(s.price)}</p>
                       </div>
-                      <span className="shrink-0 rounded-full border border-brand-200 bg-brand-50 px-3.5 py-1.5 text-sm font-semibold text-brand-700">{t("book.select")}</span>
+                      <span className={cn("shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-semibold", serviceIds.includes(s.id) ? "border-brand-600 bg-brand-600 text-white" : "border-brand-200 bg-brand-50 text-brand-700")}>
+                        {serviceIds.includes(s.id) ? t("book.added") : t("book.select")}
+                      </span>
                     </button>
                   ))}
                 </div>
               </div>
             ))}
+            <div className="hidden lg:block">
+              <p className="mb-2 text-sm text-neutral-500">{t("book.multiHint", { max: MAX_SERVICES_PER_BOOKING })}</p>
+              <Button size="lg" disabled={!serviceIds.length} onClick={() => setStep("staff")}>
+                {t("book.continue")}
+              </Button>
+            </div>
           </div>
         )}
 
         {step === "staff" && (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+          <div className="step-in grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
             <StaffTile
               label={t("book.anyPro")}
               sub={t("book.anyProSub")}
@@ -293,7 +331,7 @@ export function BookingFlow(props: {
         )}
 
         {step === "time" && (
-          <div>
+          <div className="step-in">
             <div className="no-scrollbar scroll-snap-x -mx-4 flex scroll-px-4 gap-2 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">
               {Array.from({ length: 21 }, (_, i) => addDays(today, i)).map((d) => (
                 <button
@@ -324,7 +362,7 @@ export function BookingFlow(props: {
                   <Button variant="outline" className="mt-4" onClick={() => setDate(addDays(date, 1))}>
                     {t("book.nextDay")}
                   </Button>
-                  {serviceId && (
+                  {serviceId && serviceIds.length === 1 && (
                     <WaitlistPrompt
                       businessId={business.id}
                       serviceId={serviceId}
@@ -355,8 +393,8 @@ export function BookingFlow(props: {
         )}
 
         {step === "confirm" && (
-          <div className="space-y-4">
-            {isLoggedIn && (
+          <div className="step-in space-y-4">
+            {isLoggedIn && serviceIds.length === 1 && (
               <div>
                 <label htmlFor="promo" className="mb-1.5 block text-sm font-medium">
                   {t("book.promo")}
@@ -383,15 +421,34 @@ export function BookingFlow(props: {
                 )}
               </div>
             )}
+            {isLoggedIn && matchingPackages.length > 0 && (
+              <label className="flex items-start gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  className="mt-0.5 h-4 w-4"
+                  checked={Boolean(chosenPackage)}
+                  onChange={(e) => setPackageId(e.target.checked ? matchingPackages[0].id : null)}
+                />
+                <span>{t("book.usePackage", { name: matchingPackages[0].name, n: matchingPackages[0].left })}</span>
+              </label>
+            )}
+            {isLoggedIn && credit > 0 && !chosenPackage && (
+              <label className="flex items-start gap-2 text-sm">
+                <input type="checkbox" className="mt-0.5 h-4 w-4" checked={useCredit} onChange={(e) => setUseCredit(e.target.checked)} />
+                <span>{t("book.useCredit", { amount: formatINR(credit) })}</span>
+              </label>
+            )}
             <Textarea placeholder={t("book.notes")} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={500} />
             <p className="text-sm text-neutral-500">
-              {payOnline
+              {showPay
                 ? payment?.mode === "full"
                   ? t("book.payFull", { amount: formatINR(dueNow) })
-                  : t("book.payDeposit", { percent: payment?.depositPercent ?? 0, amount: formatINR(dueNow), rest: formatINR(total - dueNow) })
-                : t("book.payAtVenue")}{" "}
-              {payOnline ? t("book.cancelPolicyRefund") : t("book.cancelPolicy")}
-              {payOnline ? ` ${t("book.holdNote")}` : ""}
+                  : t("book.payDeposit", { percent: payment?.depositPercent ?? 0, amount: formatINR(dueNow), rest: formatINR(Math.max(toPay - dueNow, 0)) })
+                : chosenPackage
+                  ? t("book.packageCovers")
+                  : t("book.payAtVenue")}{" "}
+              {showPay ? t("book.cancelPolicyRefund") : t("book.cancelPolicy")}
+              {showPay ? ` ${t("book.holdNote")}` : ""}
             </p>
             {error && <Alert>{error}</Alert>}
           </div>
@@ -402,7 +459,7 @@ export function BookingFlow(props: {
         <Card className="overflow-hidden">
           <div className="flex items-center gap-3 border-b border-neutral-200 p-4">
             <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl">
-              <SalonCover name={business.name} url={business.cover_url} />
+              <SalonCover name={business.name} url={business.cover_url} sizes="56px" />
             </div>
             <div className="min-w-0">
               <p className="truncate font-semibold">{business.name}</p>
@@ -410,7 +467,20 @@ export function BookingFlow(props: {
             </div>
           </div>
           <div className="space-y-3 p-4 text-sm">
-            {service ? (
+            {service && selected.length > 1 ? (
+              <div className="space-y-2">
+                {selected.map((s) => (
+                  <div key={s.id} className="flex justify-between gap-4">
+                    <p className="font-semibold">{s.name}</p>
+                    <p className="font-semibold">{formatINR(s.price)}</p>
+                  </div>
+                ))}
+                <p className="text-neutral-500">
+                  {t("book.totalTime", { time: formatDuration(service.duration_min) })}
+                  {chosenStaff && ` ${t("book.with", { name: chosenStaff.name })}`}
+                </p>
+              </div>
+            ) : service ? (
               <div className="flex justify-between gap-4">
                 <div>
                   <p className="font-semibold">{service.name}</p>
@@ -431,10 +501,28 @@ export function BookingFlow(props: {
                 <span>-{formatINR(discount)}</span>
               </div>
             )}
+            {creditUsed > 0 && (
+              <div className="flex justify-between text-emerald-700">
+                <span>{t("book.creditApplied")}</span>
+                <span>-{formatINR(creditUsed)}</span>
+              </div>
+            )}
+            {chosenPackage && (
+              <div className="flex justify-between text-emerald-700">
+                <span>{t("book.packageCovers")}</span>
+                <span>-{formatINR(total)}</span>
+              </div>
+            )}
             <div className="flex justify-between border-t border-neutral-200 pt-3 font-bold">
               <span>{t("book.total")}</span>
               <span>{service ? formatINR(total) : "—"}</span>
             </div>
+            {(creditUsed > 0 || chosenPackage) && (
+              <div className="flex justify-between font-semibold">
+                <span>{t("book.toPay")}</span>
+                <span>{formatINR(toPay)}</span>
+              </div>
+            )}
           </div>
           {step === "confirm" && (
             <div className="hidden p-4 pt-0 lg:block">
@@ -452,12 +540,16 @@ export function BookingFlow(props: {
             <div className="min-w-0 text-sm">
               <p className="font-bold">{formatINR(total)}</p>
               <p className="truncate text-neutral-500">
-                {service.name} · {formatDuration(service.duration_min)}
+                {selected.length > 1 ? t("book.servicesCount", { n: selected.length }) : service.name} · {formatDuration(service.duration_min)}
               </p>
             </div>
-            {step === "confirm" ? (
+            {step === "service" ? (
+              <Button size="lg" className="shrink-0" onClick={() => setStep("staff")}>
+                {t("book.continue")}
+              </Button>
+            ) : step === "confirm" ? (
               <Button size="lg" className="shrink-0" onClick={onConfirm} disabled={pending}>
-                {pending ? t("book.booking") : isLoggedIn ? (payOnline ? t("book.pay", { amount: formatINR(dueNow) }) : t("book.confirmShort")) : t("book.loginToConfirm")}
+                {pending ? t("book.booking") : isLoggedIn ? (showPay ? t("book.pay", { amount: formatINR(dueNow) }) : t("book.confirmShort")) : t("book.loginToConfirm")}
               </Button>
             ) : (
               slot && (

@@ -20,10 +20,21 @@ export type PaymentMode = "none" | "deposit" | "full";
 export type PaymentStatus = "none" | "pending" | "paid" | "refund_pending" | "refunded" | "failed";
 
 export interface Business {
+  /** Optional until the search filters migration is applied. */
+  audience?: "everyone" | "women" | "men";
   latitude?: number | null;
   longitude?: number | null;
   /** Optional until the weekly summary migration is applied. */
   weekly_summary?: boolean;
+  review_requests?: boolean;
+  google_review_url?: string | null;
+  monthly_revenue_goal?: number | null;
+  /** Optional until the win-back migration is applied. */
+  win_back_enabled?: boolean;
+  win_back_days?: number;
+  win_back_offer?: string | null;
+  birthday_enabled?: boolean;
+  birthday_offer?: string | null;
   weekly_summary_sent_for?: string | null;
   id: string;
   owner_id: string;
@@ -114,6 +125,10 @@ export interface Client {
   phone: string | null;
   email: string | null;
   notes: string | null;
+  /** YYYY-MM-DD. Only present once the win-back migration is applied. */
+  birthday?: string | null;
+  tags?: string[];
+  marketing_opt_out?: boolean;
   created_at: string;
 }
 
@@ -136,6 +151,10 @@ export interface Appointment {
   amount_due_online: number;
   amount_paid_online: number;
   payment_expires_at: string | null;
+  /** Rupees of the price already paid from the customer's Glamora credit (the salon collects the rest). */
+  credit_applied?: number;
+  /** Set when a package session paid for this booking. */
+  package_purchase_id?: string | null;
   reschedule_count?: number;
   created_at: string;
 }

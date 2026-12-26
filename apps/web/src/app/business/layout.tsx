@@ -1,3 +1,4 @@
+import { ToastProvider } from "@/components/toast";
 import { effectivePlan, formatDate, isSubscriptionUsable } from "@app/core";
 import { headers } from "next/headers";
 import Link from "next/link";
@@ -7,6 +8,7 @@ import { NotificationBell } from "@/components/notification-bell";
 import { SetupNotice } from "@/components/setup-notice";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { getBusinessAccessClaiming, requireUser } from "@/lib/auth";
+import { CommandPalette } from "./command-palette";
 import { BusinessMobileBar, BusinessNav } from "./nav";
 
 export const metadata = { title: { default: "Dashboard", template: "%s · Dashboard" } };
@@ -74,6 +76,7 @@ export default async function BusinessLayout({ children }: { children: React.Rea
       </aside>
       <div className="min-w-0 flex-1">
         <BusinessMobileBar slug={business.slug} name={business.name} userId={user.id} role={role} pro={pro} />
+        <CommandPalette role={role} />
         <SetupNotice />
         {role === "owner" && business.subscription_status === "trialing" && usable && (
           <div className="flex flex-wrap items-center justify-center gap-2 bg-brand-600 px-4 py-2 text-center text-sm text-white">
@@ -88,7 +91,9 @@ export default async function BusinessLayout({ children }: { children: React.Rea
             Your last payment failed. <Link href="/business/billing" className="font-semibold underline">Update billing</Link> to keep your account active.
           </div>
         )}
-        <main className="p-4 sm:p-6 lg:p-8 xl:p-10">{children}</main>
+        <main className="p-4 pb-24 sm:p-6 sm:pb-24 lg:p-8 xl:p-10">
+          <ToastProvider>{children}</ToastProvider>
+        </main>
       </div>
     </div>
   );

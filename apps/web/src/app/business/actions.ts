@@ -4,17 +4,20 @@ import {
   businessSchema,
   clientSchema,
   emptyToNull,
+  isValidBirthday,
+  istDateString,
   istToDate,
   serviceSchema,
   slugify,
   staffSchema,
   type AppointmentStatus,
+  normalizeTags,
 } from "@app/core";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireBusiness, requireUser } from "@/lib/auth";
 import { processPendingRefunds } from "@/lib/refunds";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, createServiceClient } from "@/lib/supabase/server";
 
 export type FormState = { error?: string; ok?: boolean; id?: string } | undefined;
 
@@ -225,7 +228,18 @@ export async function saveClient(_: FormState, form: FormData): Promise<FormStat
   const raw = formObject(form);
   const parsed = clientSchema.safeParse(raw);
   if (!parsed.success) return { error: firstIssue(parsed.error) };
-  const row = { ...emptyToNull(parsed.data), business_id: business.id };
+  const row: Record<string, unknown> = { ...emptyToNull(parsed.data), business_id: business.id };
+  // The birthday column exists only after the win-back migration, so it is sent only when there is something to save,
+  // or when the form knows the column is there and the birthday is being cleared.
+  // Tags exist only after the client-tags migration; the form says so with tags_supported.
+  if (raw.tags_supported === "1") row.tags = normalizeTags(form.getAll("tags"));
+  const birthday = String(raw.birthday ?? "").trim();
+  if (birthday) {
+    if (!isValidBirthday(birthday, istDateString())) return { error: "Enter a valid birthday (a past date)." };
+    row.birthday = birthday;
+  } else if (raw.birthday_supported === "1") {
+    row.birthday = null;
+  }
   const res = raw.id
     ? await supabase.from("clients").update(row).eq("id", raw.id).eq("business_id", business.id).select("id").single()
     : await supabase.from("clients").insert(row).select("id").single();
@@ -293,6 +307,35 @@ export async function updateAppointment(
   if (patch.status === "cancelled") await processPendingRefunds(id).catch((e) => console.error("refund failed", e));
   revalidatePath("/business/calendar");
   revalidatePath("/business/clients");
+  return { ok: true };
+}
+
+/** Front desk: pays a customer's booking with one session of a package they bought here. */
+export async function redeemPackageSession(appointmentId: string): Promise<FormState> {
+  const { business, supabase } = await requireBusiness("operate");
+  const db = createServiceClient();
+  const { data: appt } = await db
+    .from("appointments")
+    .select("customer_id, service_id, starts_at")
+    .eq("id", appointmentId)
+    .eq("business_id", business.id)
+    .maybeSingle();
+  if (!appt?.customer_id) return { error: "This customer has no Glamora account, so there is no package to use." };
+  // Soonest-expiring active package for this service. The database repeats every check below.
+  const { data: purchases } = await db
+    .from("package_purchases")
+    .select("id, sessions_total, sessions_used, expires_at")
+    .eq("business_id", business.id)
+    .eq("user_id", appt.customer_id)
+    .eq("kind", "sessions")
+    .eq("service_id", appt.service_id)
+    .gte("expires_at", appt.starts_at)
+    .order("expires_at");
+  const usable = (purchases ?? []).find((p) => p.sessions_used < p.sessions_total);
+  if (!usable) return { error: "No package with sessions left for this service." };
+  const { error } = await supabase.rpc("redeem_package_session_for_salon", { p_appointment_id: appointmentId, p_purchase_id: usable.id });
+  if (error) return { error: error.message };
+  revalidatePath("/business/calendar");
   return { ok: true };
 }
 

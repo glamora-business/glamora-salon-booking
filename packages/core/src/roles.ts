@@ -19,15 +19,20 @@ export function hasAccess(role: BusinessRole | null | undefined, level: AccessLe
 
 /** The access level each dashboard section needs. Sections not listed are owner only. */
 const SECTION_LEVEL: Record<string, AccessLevel> = {
+  today: "operate",
   calendar: "team",
   clients: "operate",
   services: "manage",
   team: "manage",
   reports: "manage",
+  insights: "manage",
+  closures: "manage",
+  packages: "manage",
   activity: "manage",
   cash: "operate",
   inventory: "operate",
   "staff-pay": "manage",
+  share: "manage",
 };
 
 export function sectionLevel(section: string): AccessLevel {
@@ -40,4 +45,11 @@ export function canSeeSection(role: BusinessRole | null | undefined, section: st
 
 export function isTeamRole(value: unknown): value is TeamRole {
   return typeof value === "string" && (TEAM_ROLES as string[]).includes(value);
+}
+
+/** The sections pinned to the phone's bottom bar, in order. Everything else is under "More". */
+const BOTTOM_BAR_ORDER = ["today", "calendar", "clients", "cash"];
+
+export function bottomBarSections(role: BusinessRole | null | undefined, limit = 4): string[] {
+  return BOTTOM_BAR_ORDER.filter((s) => canSeeSection(role, s)).slice(0, limit);
 }

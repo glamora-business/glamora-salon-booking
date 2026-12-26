@@ -1,12 +1,13 @@
 import { formatDistance, formatINR, type SalonSearchResult } from "@app/core";
 import { MapPin, Star } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import type { FavouriteState } from "@/lib/favourites";
 import { FavouriteButton } from "./favourite-button";
 
 /** Two compact cards per row on phones, up to five on wide desktops. */
 export const salonGrid =
-  "grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-6 sm:gap-y-10 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5";
+  "stagger-in grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-6 sm:gap-y-10 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5";
 
 /** Stock photo that matches the salon's category. Only used when the salon has not uploaded its own cover. */
 export function categoryPhoto(category?: string | null) {
@@ -21,24 +22,62 @@ export function categoryPhoto(category?: string | null) {
   return "/images/home/interior.webp";
 }
 
-export function SalonCover({ name, url, category, className = "" }: { name: string; url: string | null; category?: string | null; className?: string }) {
-  if (url) {
-    // Real salon photos come from Supabase Storage, so a plain <img> avoids needing remotePatterns per project.
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src={url} alt={name} className={`h-full w-full object-cover ${className}`} loading="lazy" decoding="async" />;
+const COVER_SIZES = "(min-width: 1536px) 20vw, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw";
+
+/** Only Supabase Storage over https is allowed through the image optimiser (see next.config.ts). Anything else stays a plain image. */
+function canOptimise(url: string) {
+  try {
+    const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    if (!base) return false;
+    const u = new URL(url);
+    const host = new URL(base);
+    return u.protocol === "https:" && u.hostname === host.hostname && u.pathname.startsWith("/storage/v1/object/public/");
+  } catch {
+    return false;
   }
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src={categoryPhoto(category)} alt={name} className={`h-full w-full object-cover ${className}`} loading="lazy" decoding="async" />;
 }
 
-export function SalonCard({ salon, favourites, distanceKm }: { salon: SalonSearchResult; favourites?: FavouriteState; distanceKm?: number | null }) {
+/**
+ * Cover photo that fills its (sized) parent. Uses next/image so phones download a right-sized, modern-format file.
+ * Pass `priority` for images visible without scrolling, which makes them load first (better LCP); the rest lazy-load.
+ */
+export function SalonCover({
+  name,
+  url,
+  category,
+  className = "",
+  sizes = COVER_SIZES,
+  priority = false,
+}: {
+  name: string;
+  url: string | null;
+  category?: string | null;
+  className?: string;
+  sizes?: string;
+  priority?: boolean;
+}) {
+  const src = url || categoryPhoto(category);
+  const cls = `object-cover ${className}`;
+  if (!url || canOptimise(url)) {
+    return (
+      <span className="relative block h-full w-full">
+        <Image src={src} alt={name} fill sizes={sizes} priority={priority} className={cls} />
+      </span>
+    );
+  }
+  // Other hosts (for example a local Supabase) are not in the allow-list, so keep a plain lazy image.
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={src} alt={name} className={`h-full w-full ${cls}`} loading={priority ? "eager" : "lazy"} decoding="async" />;
+}
+
+export function SalonCard({ salon, favourites, distanceKm, priority = false }: { salon: SalonSearchResult; favourites?: FavouriteState; distanceKm?: number | null; priority?: boolean }) {
   const place = [salon.area, salon.city].filter(Boolean).join(", ");
   return (
     // The heart is a sibling of the link (a button inside a link is invalid HTML).
     <div className="relative">
     <Link href={`/s/${salon.slug}`} className="group block rounded-2xl focus-visible:outline-offset-4">
       <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-neutral-100 ring-1 ring-black/5 transition-shadow group-hover:shadow-lg">
-        <SalonCover name={salon.name} url={salon.cover_url} category={salon.category} className="transition-transform duration-500 group-hover:scale-105" />
+        <SalonCover name={salon.name} url={salon.cover_url} category={salon.category} priority={priority} className="transition-transform duration-500 group-hover:scale-105" />
         {salon.is_sponsored && (
           <span className="absolute left-2.5 top-2.5 rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-semibold text-neutral-700 shadow-sm">Sponsored</span>
         )}

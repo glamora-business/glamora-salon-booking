@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canSeeSection, hasAccess, isTeamRole, sectionLevel } from "../roles";
+import { bottomBarSections, canSeeSection, hasAccess, isTeamRole, sectionLevel } from "../roles";
 
 describe("hasAccess", () => {
   it("lets the owner do everything", () => {
@@ -33,6 +33,8 @@ describe("sections", () => {
   });
   it("shows each role only its sections", () => {
     expect(canSeeSection("stylist", "calendar")).toBe(true);
+    expect(canSeeSection("stylist", "today")).toBe(false);
+    expect(canSeeSection("receptionist", "today")).toBe(true);
     expect(canSeeSection("stylist", "clients")).toBe(false);
     expect(canSeeSection("receptionist", "clients")).toBe(true);
     expect(canSeeSection("receptionist", "reports")).toBe(false);
@@ -54,4 +56,15 @@ describe("isTeamRole", () => {
     expect(isTeamRole("admin")).toBe(false);
     expect(isTeamRole(undefined)).toBe(false);
   });
+});
+
+describe("bottomBarSections", () => {
+  it("pins the daily sections for the front desk and owners", () => {
+    expect(bottomBarSections("owner")).toEqual(["today", "calendar", "clients", "cash"]);
+    expect(bottomBarSections("manager")).toEqual(["today", "calendar", "clients", "cash"]);
+    expect(bottomBarSections("receptionist")).toEqual(["today", "calendar", "clients", "cash"]);
+  });
+  it("gives a stylist only the calendar", () => expect(bottomBarSections("stylist")).toEqual(["calendar"]));
+  it("gives nobody nothing", () => expect(bottomBarSections(null)).toEqual([]));
+  it("honours the limit", () => expect(bottomBarSections("owner", 2)).toEqual(["today", "calendar"]));
 });

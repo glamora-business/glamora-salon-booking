@@ -6,7 +6,7 @@ import { BusinessForm } from "./business-form";
 import { CoverUpload } from "./cover-upload";
 import { GalleryManager } from "./gallery-manager";
 import { LocationForm } from "./location-form";
-import { SummaryForm } from "./summary-form";
+import { AudienceForm, ClientMessagesForm, ReviewRequestsForm, SummaryForm, GoogleReviewForm } from "./summary-form";
 import { TaxForm } from "./tax-form";
 
 export const metadata = { title: "Settings" };
@@ -44,12 +44,34 @@ export default async function SettingsPage() {
         <p className="mb-4 text-sm text-neutral-500">Used for the receipts and GST invoices your clients can download.</p>
         <TaxForm defaults={{ legal_name: business.legal_name, gstin: business.gstin, gst_rate: business.gst_rate }} />
       </Card>
+      <Card className="p-6">
+        <h2 className="mb-4 font-semibold">Who you serve</h2>
+        <AudienceForm audience={business.audience ?? "everyone"} />
+      </Card>
+      <Card className="p-6">
+        <h2 className="mb-4 font-semibold">Google reviews</h2>
+        <GoogleReviewForm url={business.google_review_url ?? ""} />
+      </Card>
       {hasFeature(business, "weekly-summary") && (
         <Card className="p-6">
           <h2 className="mb-4 font-semibold">Weekly summary email</h2>
           <SummaryForm enabled={business.weekly_summary !== false} />
         </Card>
       )}
+      <Card className="p-6">
+        <h2 className="mb-4 font-semibold">Review requests</h2>
+        <ReviewRequestsForm enabled={business.review_requests !== false} />
+      </Card>
+      <Card className="p-6">
+        <h2 className="mb-4 font-semibold">Win-back and birthday messages</h2>
+        <ClientMessagesForm
+          winBack={business.win_back_enabled === true}
+          days={business.win_back_days ?? 60}
+          winBackOffer={business.win_back_offer ?? ""}
+          birthday={business.birthday_enabled === true}
+          birthdayOffer={business.birthday_offer ?? ""}
+        />
+      </Card>
       <Card className="p-6">
         <h2 className="mb-1 font-semibold">Export your data</h2>
         <p className="mb-4 text-sm text-neutral-500">Your data is yours. Download it as a spreadsheet (CSV) any time. To delete your account and data, email {site.supportEmail}.</p>

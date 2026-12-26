@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { GIFT_CARD_AMOUNTS, GIFT_CARD_MESSAGE_MAX } from "./credits";
 
 const optional = (s: z.ZodString) => s.optional().or(z.literal(""));
 
@@ -66,3 +67,34 @@ export function emptyToNull<T extends Record<string, unknown>>(obj: T): { [K in 
   for (const k in obj) out[k] = obj[k] === "" ? null : obj[k];
   return out;
 }
+
+const packageBase = {
+  name: z.string().trim().min(2, "Give the package a name").max(80),
+  description: optional(z.string().trim().max(300)),
+  price: z.coerce.number().min(1, "Enter a price of at least ₹1").max(100_000),
+  validity_days: z.coerce.number().int().min(30, "Valid for at least 30 days").max(730, "Valid for at most 730 days"),
+};
+
+/** A package of sessions ("5 facials") or a membership (a percentage off everything) sold by one salon. */
+export const packageSchema = z.discriminatedUnion("kind", [
+  z.object({
+    ...packageBase,
+    kind: z.literal("sessions"),
+    service_id: z.string().uuid("Choose a service"),
+    sessions: z.coerce.number().int().min(2, "At least 2 sessions").max(50, "At most 50 sessions"),
+  }),
+  z.object({
+    ...packageBase,
+    kind: z.literal("membership"),
+    discount_percent: z.coerce.number().int().min(5, "At least 5%").max(50, "At most 50%"),
+  }),
+]);
+export type PackageInput = z.infer<typeof packageSchema>;
+
+export const giftCardSchema = z.object({
+  amount: z.coerce.number().refine((n) => (GIFT_CARD_AMOUNTS as readonly number[]).includes(n), "Choose an amount"),
+  recipient_name: z.string().trim().min(1, "Enter the recipient's name").max(60),
+  recipient_email: z.string().trim().email("Enter a valid email"),
+  message: optional(z.string().trim().max(GIFT_CARD_MESSAGE_MAX)),
+});
+export type GiftCardInput = z.infer<typeof giftCardSchema>;

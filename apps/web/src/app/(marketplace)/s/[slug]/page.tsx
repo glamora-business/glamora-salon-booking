@@ -1,9 +1,10 @@
-import { formatClock, formatDate, formatDuration, formatINR, WEEKDAYS } from "@app/core";
+import { formatClock, formatDate, formatDuration, formatINR, istDateString, WEEKDAYS, whatsappChatUrl } from "@app/core";
 import { getSalonBySlug } from "@app/db";
-import { MapPin, Phone, ShieldCheck } from "lucide-react";
+import { CalendarOff, MapPin, MessageCircle, Phone, ShieldCheck, Star } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import { Gallery } from "@/components/gallery";
 import { JsonLd } from "@/components/json-ld";
 import { SalonCover } from "@/components/salon-card";
@@ -14,14 +15,17 @@ import { getT } from "@/i18n/server";
 import { getFavouriteState } from "@/lib/favourites";
 import { absoluteUrl, citySlug } from "@/lib/seo";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
+import { MobileBookBar } from "./mobile-book-bar";
+import { PackageBuyButton } from "./package-buy-button";
 import { SectionTabs } from "./section-tabs";
 
 type Props = { params: Promise<{ slug: string }> };
 
-async function load(slug: string) {
+// Cached per request so generateMetadata and the page share one database round trip.
+const load = cache(async (slug: string) => {
   if (!isSupabaseConfigured()) return null;
   return getSalonBySlug(await createClient(), slug);
-}
+});
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const salon = await load((await params).slug);
@@ -41,11 +45,45 @@ export default async function SalonPage({ params }: Props) {
   const salon = await load(slug);
   if (!salon) notFound();
   const { business: b, services, categories, staff, hours, reviews, rating, photos, reviewStats } = salon;
-  const t = await getT();
   const hasCoords = b.latitude != null && b.longitude != null;
   const lat = Number(b.latitude);
   const lng = Number(b.longitude);
-  const favourites = await getFavouriteState();
+  const supabase = await createClient();
+  // Independent lookups run together instead of one after another.
+  const [t, favourites, { data: closureRows }, { data: packageRows }] = await Promise.all([
+    getT(),
+    getFavouriteState(),
+    // Upcoming closed days. Ignored when the table does not exist yet (migration not applied).
+    supabase.from("business_closures").select("starts_on, ends_on, reason").eq("business_id", b.id).gte("ends_on", istDateString()).order("starts_on").limit(3),
+    // Active packages and memberships. Empty when the table does not exist yet (migration not applied).
+    supabase
+      .from("packages")
+      .select("id, kind, name, description, price, service_id, sessions, discount_percent, validity_days")
+      .eq("business_id", b.id)
+      .eq("is_active", true)
+      .order("price"),
+  ]);
+  const whatsapp = whatsappChatUrl(b.phone, t("salon.whatsappMessage", { name: b.name }));
+  const packages = (packageRows ?? []) as {
+    id: string;
+    kind: "sessions" | "membership";
+    name: string;
+    description: string | null;
+    price: number;
+    service_id: string | null;
+    sessions: number | null;
+    discount_percent: number | null;
+    validity_days: number;
+  }[];
+  const closures = (closureRows ?? []) as { starts_on: string; ends_on: string; reason: string | null }[];
+  const closedLabel = (c: { starts_on: string; ends_on: string }) => {
+    const d = (x: string) => formatDate(`${x}T00:00:00+05:30`, { day: "numeric", month: "short" });
+    return c.starts_on === c.ends_on ? d(c.starts_on) : `${d(c.starts_on)} – ${d(c.ends_on)}`;
+  };
+  // Exact coordinates when the salon saved them, otherwise a search by name and address.
+  const directionsUrl = hasCoords
+    ? `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`
+    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([b.name, b.address, b.area, b.city].filter(Boolean).join(", "))}`;
 
   // Opening hours = earliest start / latest end across the team, per weekday.
   const opening = WEEKDAYS.map((day, i) => {
@@ -113,6 +151,14 @@ export default async function SalonPage({ params }: Props) {
         <h1 className="text-[1.75rem] font-bold leading-tight tracking-tight sm:text-3xl lg:text-4xl">{b.name}</h1>
         <FavouriteButton businessId={b.id} saved={favourites.ids.has(b.id)} signedIn={favourites.signedIn} variant="pill" className="shrink-0" />
       </div>
+      {closures.length > 0 && (
+        <div role="status" className="mt-3 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-900">
+          <CalendarOff className="mt-0.5 h-4 w-4 shrink-0" />
+          <p>
+            <strong>{t("salon.closedNotice")}</strong> {closures.map((c) => `${closedLabel(c)}${c.reason ? ` (${c.reason})` : ""}`).join(", ")}
+          </p>
+        </div>
+      )}
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
         {rating ? (
           <span className="flex items-center gap-1">
@@ -128,7 +174,7 @@ export default async function SalonPage({ params }: Props) {
       </div>
 
       <div className="order-first -mx-4 aspect-[7/5] overflow-hidden bg-neutral-100 sm:order-none sm:mx-0 sm:mt-6 sm:aspect-[2/1] sm:rounded-3xl sm:shadow-lg sm:ring-1 sm:ring-black/5 lg:aspect-[21/9]">
-        <SalonCover name={b.name} url={b.cover_url} category={b.category} />
+        <SalonCover name={b.name} url={b.cover_url} category={b.category} priority sizes="(min-width: 1024px) 70vw, 100vw" />
       </div>
       </div>
 
@@ -171,6 +217,29 @@ export default async function SalonPage({ params }: Props) {
               ))}
             </div>
           </section>
+
+          {packages.length > 0 && (
+            <section id="packages" className="scroll-mt-36">
+              <h2 className="mb-4 text-xl font-bold sm:text-2xl">{t("pkg.title")}</h2>
+              <div className="divide-y divide-neutral-200 overflow-hidden rounded-2xl border border-neutral-200 bg-white">
+                {packages.map((p) => (
+                  <div key={p.id} className="flex items-center justify-between gap-3 p-4 sm:gap-4">
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold">{p.name}</p>
+                      <p className="text-sm text-neutral-600">
+                        {p.kind === "sessions"
+                          ? t("pkg.sessions", { n: p.sessions ?? 0, service: services.find((s) => s.id === p.service_id)?.name ?? "" })
+                          : t("pkg.membership", { percent: p.discount_percent ?? 0, days: p.validity_days })}
+                      </p>
+                      <p className="text-xs text-neutral-500">{t("pkg.valid", { days: p.validity_days })}</p>
+                      {p.description && <p className="mt-1 text-sm text-neutral-500">{p.description}</p>}
+                    </div>
+                    <PackageBuyButton packageId={p.id} price={Number(p.price)} loggedIn={favourites.signedIn} loginHref={`/login?next=/s/${b.slug}`} />
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
 
           {photos.length > 0 && (
             <section id="photos" className="scroll-mt-36">
@@ -274,6 +343,18 @@ export default async function SalonPage({ params }: Props) {
                   <a href={`tel:${b.phone}`}>{b.phone}</a>
                 </p>
               )}
+              {whatsapp && (
+                <a href={whatsapp} target="_blank" rel="noopener" className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-2 font-medium text-emerald-800 transition hover:bg-emerald-100">
+                  <MessageCircle className="h-4 w-4" aria-hidden />
+                  {t("salon.whatsapp")}
+                </a>
+              )}
+              {b.google_review_url && (
+                <a href={b.google_review_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3.5 py-2 font-medium text-amber-900 transition hover:bg-amber-100">
+                  <Star className="h-4 w-4 fill-amber-400 text-amber-500" aria-hidden />
+                  {t("salon.googleReview")}
+                </a>
+              )}
             </div>
             <div className="mt-6 border-t border-neutral-200 pt-4">
               <p className="mb-2 text-sm font-semibold">{t("salon.hours")}</p>
@@ -290,11 +371,7 @@ export default async function SalonPage({ params }: Props) {
               className="mt-4 block text-sm font-semibold text-brand-700"
               target="_blank"
               rel="noreferrer"
-              href={
-                hasCoords
-                  ? `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`
-                  : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([b.name, b.address, b.area, b.city].filter(Boolean).join(", "))}`
-              }
+              href={directionsUrl}
             >
               {t("salon.directions")} →
             </a>
@@ -302,18 +379,15 @@ export default async function SalonPage({ params }: Props) {
         </aside>
       </div>
 
-      {/* Phones and tablets: keep "Book now" in reach like Fresha's sticky bar. */}
-      <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-neutral-200 bg-white/95 px-4 pt-3 backdrop-blur lg:hidden">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-4">
-          <div className="min-w-0 text-sm">
-            <p className="truncate font-semibold">{t("salon.servicesAvailable", { n: bookable.length })}</p>
-            {fromPrice != null && <p className="text-neutral-500">{t("salon.from", { price: formatINR(fromPrice) })}</p>}
-          </div>
-          <ButtonLink href={`/s/${b.slug}/book`} size="lg" className="shrink-0">
-            {t("salon.bookNow")}
-          </ButtonLink>
-        </div>
-      </div>
+      {/* Phones and tablets: keep "Book now" in reach, with Share and Directions beside it. */}
+      <MobileBookBar
+        name={b.name}
+        bookHref={`/s/${b.slug}/book`}
+        shareUrl={absoluteUrl(`/s/${b.slug}`)}
+        directionsUrl={directionsUrl}
+        summary={t("salon.servicesAvailable", { n: bookable.length })}
+        priceFrom={fromPrice != null ? t("salon.from", { price: formatINR(fromPrice) }) : null}
+      />
     </div>
   );
 }

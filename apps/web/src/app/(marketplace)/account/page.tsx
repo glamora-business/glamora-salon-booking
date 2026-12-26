@@ -102,7 +102,7 @@ function AppointmentCard({ a, t, upcoming, userId }: { a: CustomerAppointment; t
   return (
     <Card className="flex flex-col gap-4 p-4 sm:flex-row">
       <Link href={`/s/${a.business?.slug}`} className="aspect-[2/1] w-full shrink-0 overflow-hidden rounded-xl sm:aspect-auto sm:h-24 sm:w-32">
-        <SalonCover name={a.business?.name ?? ""} url={a.business?.cover_url ?? null} />
+        <SalonCover name={a.business?.name ?? ""} url={a.business?.cover_url ?? null} sizes="(min-width: 640px) 128px, 100vw" />
       </Link>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
@@ -120,7 +120,7 @@ function AppointmentCard({ a, t, upcoming, userId }: { a: CustomerAppointment; t
           {t("account.detail", { service: a.service?.name ?? "", duration: formatDuration(a.service?.duration_min ?? 0), staff: a.staff?.name ?? "", price: formatINR(a.price) })}
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
-          {awaiting && <PayNowButton id={a.id} label={t("account.payNow", { amount: formatINR(a.amount_due_online) })} />}
+          {awaiting && <PayNowButton id={a.id} label={Number(a.amount_due_online) > 0 ? t("account.payNow", { amount: formatINR(a.amount_due_online) }) : t("account.payVisit")} />}
           {canReschedule && <RescheduleButton id={a.id} businessId={a.business_id} serviceId={a.service_id} />}
           {upcoming && <CancelButton id={a.id} />}
           {!upcoming && (

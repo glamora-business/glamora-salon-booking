@@ -97,6 +97,35 @@ export async function getAvailableSlots(
   return check<AvailableSlot[]>(res) ?? [];
 }
 
+/** Start times when one professional can do all the services in a row. */
+export async function getAvailableSlotsMulti(
+  db: Db,
+  params: { businessId: string; serviceIds: string[]; date: string; staffId?: string | null },
+) {
+  const res = await db.rpc("get_available_slots_multi", {
+    p_business_id: params.businessId,
+    p_service_ids: params.serviceIds,
+    p_date: params.date,
+    p_staff_id: params.staffId || null,
+  });
+  return check<AvailableSlot[]>(res) ?? [];
+}
+
+/** Books several services back to back. Returns the id of the first appointment. */
+export async function bookAppointments(
+  db: Db,
+  params: { businessId: string; serviceIds: string[]; startsAt: string; staffId?: string | null; notes?: string },
+) {
+  const res = await db.rpc("book_appointments", {
+    p_business_id: params.businessId,
+    p_service_ids: params.serviceIds,
+    p_starts_at: params.startsAt,
+    p_staff_id: params.staffId || null,
+    p_notes: params.notes || null,
+  });
+  return check<string>(res);
+}
+
 export async function bookAppointment(
   db: Db,
   params: { businessId: string; serviceId: string; startsAt: string; staffId?: string | null; notes?: string; couponCode?: string | null },

@@ -1,5 +1,6 @@
 import { formatINR, FOUNDING_OFFER, PLAN_IDS, PLANS } from "@app/core";
 import type { Metadata } from "next";
+import { SavingsCalculator } from "@/components/savings-calculator";
 import { FaqList } from "@/components/landing-extras";
 import { JsonLd } from "@/components/json-ld";
 import { PlanCards } from "@/components/plan-cards";
@@ -60,6 +61,8 @@ export default async function PricingPage() {
         </p>
       )}
       <p className="mt-4 text-center text-xs text-neutral-500">{t("pricing.noCard")}</p>
+
+      <SavingsCalculator planPrice={PLANS.pro.monthly} />
 
       <section className="mx-auto mt-14 grid max-w-3xl gap-4 sm:grid-cols-3">
         {(["nocommission", "nolock", "support"] as const).map((k) => (

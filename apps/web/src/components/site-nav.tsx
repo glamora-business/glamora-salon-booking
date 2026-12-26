@@ -24,6 +24,7 @@ function menuFor(business: boolean, { signedIn, hasBusiness }: Props, t: Transla
         { label: t("nav.myBookings"), href: "/account", accent: true },
         { label: t("nav.favourites"), href: "/account/favourites" },
         ...(REWARDS_ENABLED ? [{ label: t("nav.rewards"), href: "/account/rewards" }] : []),
+        { label: t("nav.wallet"), href: "/account/wallet" },
         { label: t("nav.profile"), href: "/account/profile" },
       ]
     : [{ label: t("nav.logInOrSignUp"), href: business ? "/login?next=/business/calendar" : "/user-flow", accent: true }];
@@ -206,11 +207,12 @@ export function SiteNav(props: Props) {
             </Link>
           ) : (
             <>
-              <Link href="/user-flow" className={buttonClass("ghost", "md")}>
+              <Link href="/user-flow" className={buttonClass("ghost", "md", "whitespace-nowrap hover:bg-neutral-100")}>
                 {t("nav.logIn")}
               </Link>
-              <Link href="/signup" className={buttonClass("primary", "md")}>
+              <Link href="/signup" className={buttonClass("primary", "md", "group whitespace-nowrap")}>
                 {t("nav.signUp")}
+                <ArrowRight className="h-4 w-4 transition-transform motion-safe:group-hover:translate-x-0.5" aria-hidden />
               </Link>
             </>
           ))}

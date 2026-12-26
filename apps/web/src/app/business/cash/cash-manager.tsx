@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, Lock, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useActionState, useState, useTransition } from "react";
 import { Alert, Badge, Button, Card, Field, IconButton, Input, Select } from "@/components/ui";
+import { useSuccessToast } from "@/components/toast";
 import { addExpense, closeDay, deleteExpense, reopenDay } from "./actions";
 
 export type ExpenseRow = { id: string; amount: number | string; category: string; paid_from: string; note: string | null; staff_id: string | null };
@@ -22,6 +23,8 @@ const CATEGORIES: [string, string][] = [
 export function CashManager({ date, today, summary, expenses, close, staff, canManage }: { date: string; today: string; summary: DaySummary; expenses: ExpenseRow[]; close: CloseRow | null; staff: { id: string; name: string }[]; canManage: boolean }) {
   const [expState, expAction, expPending] = useActionState(addExpense, undefined);
   const [closeState, closeAction, closePending] = useActionState(closeDay, undefined);
+  useSuccessToast(expState, "Expense saved.");
+  useSuccessToast(closeState, "Day closed.");
   const [category, setCategory] = useState("supplies");
   const [counted, setCounted] = useState("");
   const [, start] = useTransition();
@@ -62,7 +65,7 @@ export function CashManager({ date, today, summary, expenses, close, staff, canM
       <Card className="p-4 sm:p-6">
         <h2 className="text-lg font-semibold">Expenses</h2>
         {expenses.length === 0 ? (
-          <p className="mt-2 text-sm text-neutral-500">No expenses recorded for this day.</p>
+          <p className="mt-2 text-sm text-neutral-500">No expenses recorded for this day. Add shop supplies, tea or any cash you paid out below so your closing count matches.</p>
         ) : (
           <ul className="mt-3 divide-y divide-neutral-200 rounded-xl ring-1 ring-neutral-200">
             {expenses.map((e) => (

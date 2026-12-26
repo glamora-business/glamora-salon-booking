@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { sendBookingEmails } from "@/lib/booking-emails";
+import { sendGiftCardEmails } from "@/lib/gift-card-emails";
 import { processPendingRefunds } from "@/lib/refunds";
 import { planColumns, toOurStatus, verifyWebhookSignature, type RazorpaySubscription } from "@/lib/razorpay";
 import { createServiceClient } from "@/lib/supabase/server";
@@ -33,7 +34,15 @@ export async function POST(request: NextRequest) {
       // Not a booking: it may be a featured-listing purchase.
       const featured = await db.rpc("activate_featured_listing", { p_order_id: pay.order_id, p_payment_id: pay.id, p_amount: pay.amount / 100 });
       if (featured.error) return NextResponse.json({ error: "Could not record payment" }, { status: 500 });
-      return NextResponse.json({ ok: true, result: featured.data });
+      if (featured.data !== "unknown") return NextResponse.json({ ok: true, result: featured.data });
+      // Or a gift card, package or membership purchase.
+      const purchase = await db.rpc("fulfill_purchase", { p_order_id: pay.order_id, p_payment_id: pay.id, p_amount: pay.amount / 100 });
+      if (purchase.error) return NextResponse.json({ error: "Could not record payment" }, { status: 500 });
+      if (purchase.data === "fulfilled") {
+        const { data: order } = await db.from("purchase_orders").select("id, kind").eq("razorpay_order_id", pay.order_id).maybeSingle();
+        if (order?.kind === "gift_card") await sendGiftCardEmails(order.id);
+      }
+      return NextResponse.json({ ok: true, result: purchase.data });
     }
     if (res.error) return NextResponse.json({ error: "Could not record payment" }, { status: 500 });
     const { data: appt } = await db.from("appointments").select("id").eq("razorpay_order_id", pay.order_id).maybeSingle();

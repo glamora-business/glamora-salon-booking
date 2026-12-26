@@ -1,3 +1,5 @@
+import { REWARDS_ENABLED } from "./rewards";
+
 /**
  * Beauty Guide: curated, offline Q&A for the marketplace help widget.
  * No AI and no network calls: topics are matched by keywords, so answers are
@@ -28,7 +30,7 @@ export interface GuideVars {
 
 const find = (en: string, hi: string) => ({ en, hi });
 
-export const GUIDE_TOPICS: GuideTopic[] = [
+const ALL_TOPICS: GuideTopic[] = [
   {
     id: "oily-skin",
     group: "care",
@@ -249,6 +251,59 @@ export const GUIDE_TOPICS: GuideTopic[] = [
     cta: { href: "/login", label: find("Log in", "लॉग इन") },
   },
   {
+    id: "multi-service",
+    group: "app",
+    keywords: ["multiple services", "more than one service", "two services", "combo", "haircut and facial", "ek saath", "एक साथ", "कई सर्विस", "दो सर्विस"],
+    q: find("Can I book more than one service?", "क्या एक साथ कई सर्विस बुक कर सकते हैं?"),
+    a: find(
+      "Yes. In the booking flow tick every service you want, then pick one time. They are booked back to back, and you see the total price before you confirm.",
+      "हाँ। बुकिंग में जितनी सर्विस चाहिए सब चुनें, फिर एक समय चुनें। वे एक के बाद एक बुक होती हैं और कन्फ़र्म करने से पहले कुल कीमत दिखती है।",
+    ),
+    cta: { href: "/search", label: find("Find a salon", "सैलून खोजें") },
+  },
+  {
+    id: "waitlist",
+    group: "app",
+    keywords: ["waitlist", "wait list", "fully booked", "no slot", "slot full", "no slots", "slot nahi", "स्लॉट नहीं", "वेटलिस्ट", "भरा हुआ"],
+    q: find("What if there is no free slot?", "अगर कोई स्लॉट खाली न हो तो?"),
+    a: find(
+      "Join the waitlist on the salon page for the day you want. If a slot opens up, you are notified and can book it.",
+      "जिस दिन चाहिए उसके लिए सैलून पेज पर वेटलिस्ट जॉइन करें। स्लॉट खाली होने पर आपको सूचना मिलती है और आप बुक कर सकते हैं।",
+    ),
+  },
+  {
+    id: "reminders",
+    group: "app",
+    keywords: ["reminder", "notification", "whatsapp", "sms", "email reminder", "yaad", "रिमाइंडर", "नोटिफ़िकेशन", "व्हाट्सऐप", "याद"],
+    q: find("Will I get a reminder?", "क्या मुझे रिमाइंडर मिलेगा?"),
+    a: find(
+      "Yes. We send a reminder before your appointment. You can also turn on WhatsApp updates in your profile.",
+      "हाँ। अपॉइंटमेंट से पहले हम रिमाइंडर भेजते हैं। आप प्रोफ़ाइल में WhatsApp अपडेट भी चालू कर सकते हैं।",
+    ),
+    cta: { href: "/account/profile", label: find("Open profile", "प्रोफ़ाइल खोलें") },
+  },
+  {
+    id: "rewards",
+    group: "app",
+    keywords: ["reward", "rewards", "referral", "refer", "credit", "wallet", "invite friend", "रिवॉर्ड", "रेफ़रल", "रेफरल", "वॉलेट", "क्रेडिट"],
+    q: find("How do rewards and referrals work?", "रिवॉर्ड और रेफ़रल कैसे काम करते हैं?"),
+    a: find(
+      "Share your referral code with friends. When they join with it, you can both earn credit. See your balance under Rewards and Wallet in your account.",
+      "अपना रेफ़रल कोड दोस्तों को भेजें। वे उससे जुड़ते हैं तो आप दोनों क्रेडिट कमा सकते हैं। बैलेंस अपने अकाउंट में रिवॉर्ड और वॉलेट में देखें।",
+    ),
+    cta: { href: "/account/rewards", label: find("My rewards", "मेरे रिवॉर्ड") },
+  },
+  {
+    id: "reviews",
+    group: "app",
+    keywords: ["review", "reviews", "rating", "fake review", "verified", "रिव्यू", "रेटिंग", "समीक्षा"],
+    q: find("Are the reviews real?", "क्या रिव्यू असली हैं?"),
+    a: find(
+      "Reviews come from customers who completed a booking at that salon, and are marked Verified. A salon can reply publicly but cannot edit your rating or comment.",
+      "रिव्यू उन ग्राहकों के होते हैं जिन्होंने उस सैलून में बुकिंग पूरी की है, और उन पर Verified का निशान होता है। सैलून सार्वजनिक जवाब दे सकता है, पर आपकी रेटिंग या कमेंट बदल नहीं सकता।",
+    ),
+  },
+  {
     id: "list-salon",
     group: "business",
     keywords: ["list my salon", "add my salon", "register salon", "salon owner", "business", "join", "partner", "sign up salon", "salon kholna", "सैलून जोड़", "बिज़नेस", "मालिक", "रजिस्टर"],
@@ -271,6 +326,9 @@ export const GUIDE_TOPICS: GuideTopic[] = [
     cta: { href: "/for-business", label: find("See plan", "प्लान देखें") },
   },
 ];
+
+/** Rewards are not offered until launch, so the guide does not mention them. */
+export const GUIDE_TOPICS: GuideTopic[] = ALL_TOPICS.filter((t) => REWARDS_ENABLED || t.id !== "rewards");
 
 const STOP = new Set([
   "i", "a", "an", "the", "is", "are", "my", "me", "how", "do", "to", "for", "of", "and", "in", "on", "can", "what", "kya", "hai", "ka", "ki", "ke", "se", "ko", "mujhe", "kaise", "karu", "kare", "kar",

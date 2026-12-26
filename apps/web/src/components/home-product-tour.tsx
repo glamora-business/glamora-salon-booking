@@ -8,7 +8,7 @@ import { useI18n } from "@/i18n/provider";
 import { PhoneFrame } from "./phone-mockup";
 import { cn } from "./ui";
 
-const SCENE_MS = 3800;
+const SCENE_MS = 2600;
 const img = (name: string) => `/images/services/${name}.webp`;
 const d = (s: number) => ({ ["--d" as string]: `${s}s` }) as React.CSSProperties;
 
@@ -291,12 +291,12 @@ export function HomeProductTour() {
   const go = (n: number) => setI((n + total) % total);
 
   return (
-    <div ref={rootRef} className="grid items-center gap-10 lg:grid-cols-[1fr_auto] lg:gap-16">
-      <div className="min-w-0 max-w-xl">
-        <p className="text-xs font-semibold uppercase tracking-wider text-brand-700">{t(SALON_SCENES.has(scene) ? "tour.group.salons" : "tour.group.customers")}</p>
-        <div aria-live="polite" className="mt-2 min-h-[8.5rem]">
-          <h3 className="text-2xl font-bold tracking-tight sm:text-3xl">{t(`tour.${scene}.title`)}</h3>
-          <p className="mt-3 text-neutral-600">{t(`tour.${scene}.text`)}</p>
+    <div ref={rootRef} className="grid items-start gap-8 lg:grid-cols-[1fr_auto] lg:gap-16">
+      <div className="min-w-0 max-w-xl rounded-3xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-6">
+        <p className="inline-flex rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-brand-700">{t(SALON_SCENES.has(scene) ? "tour.group.salons" : "tour.group.customers")}</p>
+        <div aria-live="polite" className="mt-3 min-h-[7rem]">
+          <h3 className="text-xl font-bold tracking-tight sm:text-2xl">{t(`tour.${scene}.title`)}</h3>
+          <p className="mt-2 text-neutral-600">{t(`tour.${scene}.text`)}</p>
         </div>
         <div className="mt-4 flex items-center gap-2">
           <button type="button" onClick={() => go(i - 1)} aria-label={t("tour.prev")} className="grid h-10 w-10 cursor-pointer place-items-center rounded-full ring-1 ring-neutral-300 hover:bg-neutral-100">

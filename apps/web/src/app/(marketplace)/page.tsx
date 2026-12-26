@@ -4,11 +4,14 @@ import { CalendarCheck, Check, ChevronDown, Eye, ShieldCheck, Sparkles, Star, Za
 import Image from "next/image";
 import Link from "next/link";
 import { Carousel } from "@/components/carousel";
-import { CityCard } from "@/components/city-card";
+import { HomeJumpBar } from "@/components/home-jump-bar";
 import { HomeFeatureCards } from "@/components/home-feature-cards";
 import { HomeHowItWorks } from "@/components/home-how-it-works";
+import { NextBookingCard } from "@/components/next-booking-card";
+import { Reveal } from "@/components/reveal";
 import { HomeProductTour } from "@/components/home-product-tour";
 import { SalonCard } from "@/components/salon-card";
+import { StateDirectory } from "@/components/state-directory";
 import { SearchBar } from "@/components/search-bar";
 import { ServiceTile } from "@/components/service-tile";
 import { ButtonLink, Container, SectionHeading } from "@/components/ui";
@@ -16,6 +19,7 @@ import { site } from "@/config/site";
 import { JsonLd } from "@/components/json-ld";
 import { getLocale, getT } from "@/i18n/server";
 import { getFavouriteState } from "@/lib/favourites";
+import { citySlug, loadStateCounts } from "@/lib/seo";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 
 // `label` is the search term (kept in English so it matches service names); `image` lives in public/images/services.
@@ -31,7 +35,7 @@ const services = [
 ];
 
 const TIP_IDS = ["oily-skin", "dry-skin", "hair-fall", "frizzy-hair", "bridal", "sun-tan"];
-const FAQ_IDS = ["how-to-book", "cancel", "payment", "reschedule", "receipt", "password"];
+const FAQ_IDS = ["how-to-book", "multi-service", "cancel", "reschedule", "payment", "receipt", "waitlist", "reminders", "rewards", "reviews", "password", "list-salon"];
 const byId = (ids: string[]) => ids.map((id) => GUIDE_TOPICS.find((x) => x.id === id)).filter((x): x is GuideTopic => !!x);
 
 export default async function HomePage() {
@@ -51,6 +55,7 @@ export default async function HomePage() {
       acceptedAnswer: { "@type": "Answer", text: fill(f.a[locale]).replace(/\n/g, " ") },
     })),
   };
+  const stateCounts = await loadStateCounts();
   const salons = isSupabaseConfigured() ? await searchSalons(await createClient(), { limit: 8 }).catch(() => []) : [];
 
   const features = [
@@ -62,6 +67,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <NextBookingCard />
       {/* Hero */}
       <section className="relative overflow-hidden hero-bg">
         <div className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-brand-200/50 blur-3xl" aria-hidden />
@@ -142,8 +148,10 @@ export default async function HomePage() {
         </Container>
       </section>
 
+      <HomeJumpBar />
+
       {/* Popular services */}
-      <Container size="wide" className="py-12 sm:py-16">
+      <Container size="wide" id="services" className="scroll-mt-32 py-10 sm:py-12">
         <SectionHeading eyebrow={t("home.services.eyebrow")} title={t("home.services.title")} description={t("home.services.text")} />
         <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-4 sm:gap-x-4 xl:grid-cols-8">
           {services.map((s) => (
@@ -158,9 +166,41 @@ export default async function HomePage() {
         </div>
       </Container>
 
-      {/* Recommended salons (real data from Supabase) */}
-      <section className="bg-ivory/60 py-12 sm:py-16">
+      {/* How it works: tabs next to a phone that plays the flow */}
+      <Reveal>
+      <section id="how" className="scroll-mt-32 py-10 sm:py-12">
         <Container size="wide">
+          <SectionHeading eyebrow={t("home.how.eyebrow")} title={t("home.how.title")} />
+          <HomeHowItWorks />
+        </Container>
+      </section>
+      </Reveal>
+
+      {/* Browse by state: a tile map of India and a searchable, paginated list */}
+      <Reveal>
+        <Container size="wide" id="states" className="scroll-mt-32 py-10 sm:py-12">
+          <SectionHeading title={t("states.title")} description={t("states.text")} />
+          <div id="cities" className="no-scrollbar scroll-snap-x -mx-4 mb-8 flex scroll-px-4 gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+            <span className="flex shrink-0 items-center pr-1 text-sm font-semibold text-neutral-500">{t("states.popular")}</span>
+            {site.cities.map((c) => (
+              <Link
+                key={c}
+                href={`/salons/${citySlug(c)}`}
+                className="shrink-0 rounded-full border border-neutral-200 bg-white px-4 py-2 text-sm font-medium text-neutral-800 transition-colors hover:border-brand-300 hover:text-brand-700"
+              >
+                {c}
+              </Link>
+            ))}
+          </div>
+          <StateDirectory counts={stateCounts} />
+        </Container>
+      </Reveal>
+
+      {/* Recommended salons (real data from Supabase) */}
+      <Reveal>
+      <section id="recommended" className="scroll-mt-32 bg-ivory/60 py-10 sm:py-12">
+        <Container size="wide" className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_24rem] xl:grid-cols-[minmax(0,1fr)_26rem]">
+          <div className="min-w-0">
           {salons.length ? (
             <Carousel
               title={t("home.recommended")}
@@ -183,29 +223,29 @@ export default async function HomePage() {
               <p className="rounded-2xl border border-dashed border-neutral-300 bg-white/60 px-6 py-10 text-center text-neutral-500">{t("home.empty")}</p>
             </>
           )}
+          </div>
+            <aside id="faq" className="scroll-mt-32 min-w-0">
+              <JsonLd data={faqJsonLd} />
+              <SectionHeading eyebrow={t("home.faq.eyebrow")} title={t("home.faq.title")} />
+              <div className="space-y-1.5">
+                {faqs.map((f) => (
+                  <details key={f.id} className="group rounded-xl bg-white ring-1 ring-neutral-200/70 transition-shadow open:shadow-sm hover:ring-brand-200">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-2.5 text-left text-sm font-semibold text-neutral-950 [&::-webkit-details-marker]:hidden">
+                      {f.q[locale]}
+                      <ChevronDown className="h-4 w-4 shrink-0 text-neutral-500 transition-transform group-open:rotate-180" aria-hidden />
+                    </summary>
+                    <p className="whitespace-pre-line px-4 pb-4 text-sm leading-relaxed text-neutral-600">{fill(f.a[locale])}</p>
+                  </details>
+                ))}
+              </div>
+            </aside>
         </Container>
       </section>
-
-      {/* Browse by city */}
-      <Container size="wide" id="cities" className="scroll-mt-28 py-12 sm:py-16">
-        <SectionHeading title={t("home.browseByCity")} description={t("home.cities.text")} />
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-          {site.cities.map((c, i) => (
-            <CityCard key={c} city={c} index={i} label={t("home.salonsIn", { city: c })} cta={t("home.cities.cta")} />
-          ))}
-        </div>
-      </Container>
-
-      {/* How it works: tabs next to a phone that plays the flow */}
-      <section className="py-12 sm:py-16">
-        <Container size="wide">
-          <SectionHeading eyebrow={t("home.how.eyebrow")} title={t("home.how.title")} />
-          <HomeHowItWorks />
-        </Container>
-      </section>
+      </Reveal>
 
       {/* Product tour: auto-playing phone walkthrough of every feature */}
-      <section className="py-12 sm:py-16">
+      <Reveal>
+      <section id="tour" className="scroll-mt-32 py-10 sm:py-12">
         <Container size="wide">
           <SectionHeading eyebrow={t("tour.eyebrow")} title={t("tour.title")} description={t("tour.subtitle")} />
           <div className="mt-8">
@@ -213,17 +253,21 @@ export default async function HomePage() {
           </div>
         </Container>
       </section>
+      </Reveal>
 
       {/* Feature cards */}
-      <section className="bg-ivory/60 py-12 sm:py-16">
+      <Reveal>
+      <section className="bg-ivory/60 py-10 sm:py-12">
         <Container size="wide">
           <SectionHeading eyebrow={t("home.fc.eyebrow")} title={t("home.fc.title")} />
           <HomeFeatureCards />
         </Container>
       </section>
+      </Reveal>
 
       {/* Beauty tips */}
-      <section className="py-12 sm:py-16">
+      <Reveal>
+      <section className="py-10 sm:py-12">
         <Container size="wide">
           <SectionHeading eyebrow={t("home.tips.eyebrow")} title={t("home.tips.title")} description={t("home.tips.text")} />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -244,9 +288,11 @@ export default async function HomePage() {
           <p className="mt-6 text-center text-sm text-neutral-500">{t("home.tips.more")}</p>
         </Container>
       </section>
+      </Reveal>
 
       {/* Why Glamora */}
-      <section className="border-y border-neutral-200 bg-white py-12 sm:py-16">
+      <Reveal>
+      <section className="border-y border-neutral-200 bg-white py-10 sm:py-12">
         <Container size="wide">
           <SectionHeading eyebrow={t("home.why.eyebrow")} title={t("home.why.title")} />
           <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
@@ -267,28 +313,10 @@ export default async function HomePage() {
           </div>
         </Container>
       </section>
-
-      {/* FAQ */}
-      <section className="py-12 sm:py-16">
-        <JsonLd data={faqJsonLd} />
-        <Container size="narrow">
-          <SectionHeading eyebrow={t("home.faq.eyebrow")} title={t("home.faq.title")} />
-          <div className="space-y-3">
-            {faqs.map((f) => (
-              <details key={f.id} className="group rounded-2xl bg-white ring-1 ring-neutral-200/70 open:shadow-sm">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl px-5 py-4 text-left font-semibold text-neutral-950 [&::-webkit-details-marker]:hidden">
-                  {f.q[locale]}
-                  <ChevronDown className="h-5 w-5 shrink-0 text-neutral-500 transition-transform group-open:rotate-180" aria-hidden />
-                </summary>
-                <p className="whitespace-pre-line px-5 pb-5 text-sm leading-relaxed text-neutral-600">{fill(f.a[locale])}</p>
-              </details>
-            ))}
-          </div>
-        </Container>
-      </section>
+      </Reveal>
 
       {/* For businesses */}
-      <Container size="wide" className="py-12 sm:py-16">
+      <Container size="wide" className="py-10 sm:py-12">
         <div className="grid overflow-hidden rounded-3xl bg-brand-900 text-white shadow-xl shadow-brand-900/20 lg:grid-cols-2">
           <div className="p-7 sm:p-10 lg:p-12">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-200">{t("home.biz.label", { name: site.name })}</p>

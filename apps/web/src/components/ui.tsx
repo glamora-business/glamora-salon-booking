@@ -25,7 +25,7 @@ const sizes: Record<Size, string> = {
 
 export function buttonClass(variant: Variant = "primary", size: Size = "md", className?: string) {
   return cn(
-    "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50 cursor-pointer",
+    "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-[color,background-color,border-color,transform] motion-safe:active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 cursor-pointer",
     variants[variant],
     sizes[size],
     className,
@@ -105,11 +105,16 @@ const containers = {
 /** Section heading used on marketing pages: small eyebrow, title and optional description. */
 export function SectionHeading({ eyebrow, title, description, action }: { eyebrow?: string; title: string; description?: string; action?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-3 sm:mb-8">
+    <div className="mb-5 flex flex-wrap items-end justify-between gap-3 sm:mb-6">
       <div className="min-w-0">
-        {eyebrow && <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-700">{eyebrow}</p>}
-        <h2 className="mt-1 text-2xl font-bold tracking-tight text-neutral-950 sm:text-3xl">{title}</h2>
-        {description && <p className="mt-2 max-w-2xl text-neutral-600">{description}</p>}
+        {eyebrow && (
+          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-brand-700">
+            <span className="h-0.5 w-6 rounded-full bg-brand-500" aria-hidden />
+            {eyebrow}
+          </p>
+        )}
+        <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-neutral-950 sm:text-[1.75rem]">{title}</h2>
+        {description && <p className="mt-1.5 max-w-2xl text-neutral-600">{description}</p>}
       </div>
       {action}
     </div>
@@ -148,9 +153,14 @@ export function PageHeader({ title, description, actions }: { title: string; des
   );
 }
 
-export function EmptyState({ title, description, action }: { title: string; description?: string; action?: ReactNode }) {
+export function EmptyState({ title, description, action, icon }: { title: string; description?: string; action?: ReactNode; icon?: ReactNode }) {
   return (
     <div className="rounded-2xl border border-dashed border-neutral-300 px-6 py-12 text-center">
+      {icon && (
+        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-brand-700 [&>svg]:h-6 [&>svg]:w-6" aria-hidden>
+          {icon}
+        </div>
+      )}
       <p className="font-semibold">{title}</p>
       {description && <p className="mx-auto mt-1 max-w-sm text-sm text-neutral-500">{description}</p>}
       {action && <div className="mt-4">{action}</div>}
