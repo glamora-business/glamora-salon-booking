@@ -34,3 +34,4 @@ export * from "./top-clients";
 export * from "./palette";
 export * from "./birthdays";
 export * from "./day-schedule";
+export * from "./states";
