@@ -3,7 +3,7 @@
 import { OFFER_MAX_LENGTH, WIN_BACK_DAY_OPTIONS } from "@app/core";
 import { useActionState } from "react";
 import { Alert, Button, Field, Input, Select } from "@/components/ui";
-import { saveAudience, saveClientMessages, saveReviewRequests, saveWeeklySummary } from "./summary-actions";
+import { saveAudience, saveClientMessages, saveGoogleReview, saveReviewRequests, saveWeeklySummary } from "./summary-actions";
 
 export function SummaryForm({ enabled }: { enabled: boolean }) {
   const [state, action, pending] = useActionState(saveWeeklySummary, undefined);
@@ -102,6 +102,22 @@ export function AudienceForm({ audience }: { audience: string }) {
           <option value="women">Women only</option>
           <option value="men">Men only</option>
         </Select>
+      </Field>
+      {state?.error && <Alert>{state.error}</Alert>}
+      {state?.ok && <Alert tone="green">Saved.</Alert>}
+      <Button size="sm" disabled={pending}>
+        {pending ? "Saving…" : "Save"}
+      </Button>
+    </form>
+  );
+}
+
+export function GoogleReviewForm({ url }: { url: string }) {
+  const [state, action, pending] = useActionState(saveGoogleReview, undefined);
+  return (
+    <form action={action} className="space-y-3">
+      <Field label="Google review link" hint="In Google Business Profile, open Get more reviews and copy the link. Customers will see a Review us on Google link on your page. Leave empty to hide it.">
+        <Input name="google_review_url" type="url" inputMode="url" placeholder="https://g.page/r/…/review" defaultValue={url} maxLength={500} />
       </Field>
       {state?.error && <Alert>{state.error}</Alert>}
       {state?.ok && <Alert tone="green">Saved.</Alert>}
