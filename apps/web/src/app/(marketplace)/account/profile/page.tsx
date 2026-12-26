@@ -54,6 +54,15 @@ export default async function ProfilePage() {
               </Link>
             </dd>
           </div>
+          <div>
+            <dt className="text-neutral-500">{t("profile.myData")}</dt>
+            <dd>
+              <a href="/account/export" download className="font-medium text-brand-700 hover:underline">
+                {t("profile.downloadData")}
+              </a>
+              <p className="mt-0.5 text-xs text-neutral-500">{t("profile.downloadDataHint")}</p>
+            </dd>
+          </div>
         </dl>
       </Card>
     </div>
