@@ -521,6 +521,14 @@ export const hi: Record<MessageKey, string> = {
   "auth.newHere": "नए हैं?",
   "auth.haveAccount": "पहले से अकाउंट है?",
   "auth.checkEmail": "अपना अकाउंट कन्फ़र्म करने के लिए ईमेल देखें, फिर आगे बढ़ें।",
+  "auth.showPassword": "पासवर्ड दिखाएँ",
+  "auth.hidePassword": "पासवर्ड छिपाएँ",
+  "auth.passwordHint": "कम से कम 6 अक्षर रखें (और {n} बाकी)।",
+  "auth.passwordOk": "बढ़िया, पासवर्ड की लंबाई ठीक है।",
+  "auth.agree": "खाता बनाकर आप हमारी इन शर्तों से सहमत होते हैं:",
+  "auth.benefit1": "एक मिनट से कम में बुकिंग, कोई कॉल नहीं",
+  "auth.benefit2": "मुफ़्त रिमाइंडर, ताकि स्लॉट कभी न छूटे",
+  "auth.benefit3": "हर विज़िट पर रिवॉर्ड",
 
   // Booking flow
   "book.short.service": "सर्विस",
