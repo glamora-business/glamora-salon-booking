@@ -1,3 +1,4 @@
+import { salonCountsByState, stateByCode } from "@app/core";
 import { searchSalons } from "@app/db";
 import { cache } from "react";
 import { site } from "@/config/site";
@@ -27,4 +28,26 @@ export const absoluteUrl = (path: string) => new URL(path, site.url).toString();
 export const loadLandingSalons = cache(async (city: string, query?: string) => {
   if (!isSupabaseConfigured()) return [];
   return searchSalons(await createClient(), { city, query, limit: 60 }).catch(() => []);
+});
+
+/** Salon counts per state code for the home page map. Uses the cities of the salons that are live. Empty when the database is unreachable. */
+export const loadStateCounts = cache(async (): Promise<Record<string, number>> => {
+  if (!isSupabaseConfigured()) return {};
+  try {
+    const { data } = await (await createClient()).from("businesses").select("city").eq("is_published", true).limit(5000);
+    return salonCountsByState((data ?? []).map((r) => (r as { city: string | null }).city));
+  } catch {
+    return {};
+  }
+});
+
+/** Live salons in a state: one search per known city of the state, merged without duplicates, best rated first. */
+export const loadStateSalons = cache(async (code: string) => {
+  const st = stateByCode(code);
+  if (!st || !isSupabaseConfigured()) return [];
+  const db = await createClient();
+  const lists = await Promise.all(st.cities.map((city) => searchSalons(db, { city, limit: 30 }).catch(() => [])));
+  const seen = new Set<string>();
+  const merged = lists.flat().filter((s) => (seen.has(s.slug) ? false : (seen.add(s.slug), true)));
+  return merged.sort((a, b) => Number(b.rating ?? 0) - Number(a.rating ?? 0));
 });
