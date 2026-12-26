@@ -30,6 +30,7 @@ export default async function RewardsPage() {
       .from("coupons")
       .select("id, reward_kind, expires_at, min_spend, value, coupon_redemptions(appointment:appointments(status))")
       .eq("owner_user_id", user.id)
+      .not("reward_kind", "is", null)
       .eq("is_active", true)
       .order("created_at", { ascending: false }),
     db.from("appointments").select("id", { count: "exact", head: true }).eq("customer_id", user.id).eq("status", "completed"),
