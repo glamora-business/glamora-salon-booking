@@ -28,6 +28,7 @@ export interface Business {
   weekly_summary?: boolean;
   review_requests?: boolean;
   google_review_url?: string | null;
+  monthly_revenue_goal?: number | null;
   /** Optional until the win-back migration is applied. */
   win_back_enabled?: boolean;
   win_back_days?: number;

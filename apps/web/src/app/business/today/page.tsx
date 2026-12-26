@@ -1,4 +1,4 @@
-import { addDays, attentionItems, scheduleText, type BirthdayClient, formatDay, formatINR, formatTime, hasAccess, istDateString, istToDate, stockLevel, summarizeDay, summarizeToday } from "@app/core";
+import { addDays, attentionItems, goalProgress, scheduleText, type BirthdayClient, formatDay, formatINR, formatTime, hasAccess, istDateString, istToDate, stockLevel, summarizeDay, summarizeToday } from "@app/core";
 import { getAppointmentsBetween } from "@app/db";
 import { ArrowRight, CalendarCheck, CircleCheck, Wallet } from "lucide-react";
 import Link from "next/link";
@@ -7,6 +7,7 @@ import { requireBusiness } from "@/lib/auth";
 import { BirthdaysCard } from "./birthdays-card";
 import { DaySheet } from "./day-sheet";
 import { DemoCard } from "./demo-card";
+import { GoalCard } from "./goal-card";
 
 export const metadata = { title: "Today" };
 
@@ -50,6 +51,26 @@ export default async function TodayPage() {
     unrepliedReviews: replies.count ?? 0,
   });
   const showMoney = hasAccess(role, "operate");
+
+  // Month-to-date collected (completed and paid visits), in IST. Rows are summed here; capped to keep the page fast.
+  const monthStart = `${today.slice(0, 8)}01`;
+  const [y, m] = today.split("-").map(Number);
+  const daysInMonth = new Date(y, m, 0).getDate();
+  const nextMonth = m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, "0")}-01`;
+  const goal = Number(business.monthly_revenue_goal ?? 0);
+  let progress = null;
+  if (goal > 0 && hasAccess(role, "manage")) {
+    const { data: paidRows } = await supabase
+      .from("appointments")
+      .select("price")
+      .eq("business_id", business.id)
+      .eq("status", "completed")
+      .eq("paid", true)
+      .gte("starts_at", istToDate(monthStart, "00:00").toISOString())
+      .lt("starts_at", istToDate(nextMonth, "00:00").toISOString())
+      .limit(5000);
+    progress = goalProgress((paidRows ?? []).reduce((sum, r) => sum + Number(r.price ?? 0), 0), goal, Number(today.slice(8, 10)), daysInMonth);
+  }
 
   // Birthdays need the win-back migration (clients.birthday); without it the query errors and the card is simply not shown.
   let birthdayClients: BirthdayClient[] = [];
@@ -145,6 +166,7 @@ export default async function TodayPage() {
         </Card>
       </div>
 
+      {hasAccess(role, "manage") && <GoalCard progress={progress} goal={goal} monthLabel={formatDay(today, { month: "long" })} canEdit={role === "owner"} />}
       <BirthdaysCard clients={birthdayClients} today={today} salonName={business.name} />
       <DaySheet text={sheet} />
     </div>
