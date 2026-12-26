@@ -4,6 +4,7 @@ import { CalendarOff, MapPin, MessageCircle, Phone, ShieldCheck } from "lucide-r
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import { Gallery } from "@/components/gallery";
 import { JsonLd } from "@/components/json-ld";
 import { SalonCover } from "@/components/salon-card";
@@ -11,7 +12,6 @@ import { RatingBreakdown } from "@/components/rating-breakdown";
 import { ButtonLink, Card, Stars } from "@/components/ui";
 import { FavouriteButton } from "@/components/favourite-button";
 import { getT } from "@/i18n/server";
-import { getUser } from "@/lib/auth";
 import { getFavouriteState } from "@/lib/favourites";
 import { absoluteUrl, citySlug } from "@/lib/seo";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
@@ -21,10 +21,11 @@ import { SectionTabs } from "./section-tabs";
 
 type Props = { params: Promise<{ slug: string }> };
 
-async function load(slug: string) {
+// Cached per request so generateMetadata and the page share one database round trip.
+const load = cache(async (slug: string) => {
   if (!isSupabaseConfigured()) return null;
   return getSalonBySlug(await createClient(), slug);
-}
+});
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const salon = await load((await params).slug);
@@ -44,27 +45,25 @@ export default async function SalonPage({ params }: Props) {
   const salon = await load(slug);
   if (!salon) notFound();
   const { business: b, services, categories, staff, hours, reviews, rating, photos, reviewStats } = salon;
-  const t = await getT();
   const hasCoords = b.latitude != null && b.longitude != null;
   const lat = Number(b.latitude);
   const lng = Number(b.longitude);
-  const favourites = await getFavouriteState();
+  const supabase = await createClient();
+  // Independent lookups run together instead of one after another.
+  const [t, favourites, { data: closureRows }, { data: packageRows }] = await Promise.all([
+    getT(),
+    getFavouriteState(),
+    // Upcoming closed days. Ignored when the table does not exist yet (migration not applied).
+    supabase.from("business_closures").select("starts_on, ends_on, reason").eq("business_id", b.id).gte("ends_on", istDateString()).order("starts_on").limit(3),
+    // Active packages and memberships. Empty when the table does not exist yet (migration not applied).
+    supabase
+      .from("packages")
+      .select("id, kind, name, description, price, service_id, sessions, discount_percent, validity_days")
+      .eq("business_id", b.id)
+      .eq("is_active", true)
+      .order("price"),
+  ]);
   const whatsapp = whatsappChatUrl(b.phone, t("salon.whatsappMessage", { name: b.name }));
-  // Upcoming closed days. Ignored when the table does not exist yet (migration not applied).
-  const { data: closureRows } = await (await createClient())
-    .from("business_closures")
-    .select("starts_on, ends_on, reason")
-    .eq("business_id", b.id)
-    .gte("ends_on", istDateString())
-    .order("starts_on")
-    .limit(3);
-  // Active packages and memberships. Empty when the table does not exist yet (migration not applied).
-  const { data: packageRows } = await (await createClient())
-    .from("packages")
-    .select("id, kind, name, description, price, service_id, sessions, discount_percent, validity_days")
-    .eq("business_id", b.id)
-    .eq("is_active", true)
-    .order("price");
   const packages = (packageRows ?? []) as {
     id: string;
     kind: "sessions" | "membership";
@@ -76,7 +75,6 @@ export default async function SalonPage({ params }: Props) {
     discount_percent: number | null;
     validity_days: number;
   }[];
-  const viewer = packages.length ? await getUser() : null;
   const closures = (closureRows ?? []) as { starts_on: string; ends_on: string; reason: string | null }[];
   const closedLabel = (c: { starts_on: string; ends_on: string }) => {
     const d = (x: string) => formatDate(`${x}T00:00:00+05:30`, { day: "numeric", month: "short" });
@@ -236,7 +234,7 @@ export default async function SalonPage({ params }: Props) {
                       <p className="text-xs text-neutral-500">{t("pkg.valid", { days: p.validity_days })}</p>
                       {p.description && <p className="mt-1 text-sm text-neutral-500">{p.description}</p>}
                     </div>
-                    <PackageBuyButton packageId={p.id} price={Number(p.price)} loggedIn={Boolean(viewer)} loginHref={`/login?next=/s/${b.slug}`} />
+                    <PackageBuyButton packageId={p.id} price={Number(p.price)} loggedIn={favourites.signedIn} loginHref={`/login?next=/s/${b.slug}`} />
                   </div>
                 ))}
               </div>
