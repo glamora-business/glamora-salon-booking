@@ -7,7 +7,7 @@ export type BillingPeriod = "monthly" | "yearly";
 /** Dashboard features that only Pro includes. */
 export type ProFeature = "cash" | "inventory" | "staff-pay" | "reports" | "offers" | "payments" | "whatsapp" | "weekly-summary";
 
-/** Prices are in INR, before GST. Yearly is ten months' price (two months free). */
+/** Prices are in INR and are what the salon pays. Yearly is ten months' price (two months free). */
 export const PLANS = {
   starter: {
     name: "Glamora Starter",

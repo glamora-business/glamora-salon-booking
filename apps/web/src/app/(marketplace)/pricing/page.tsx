@@ -22,7 +22,7 @@ const FEATURES = {
   starter: ["s1", "s2", "s3", "s4", "s5", "s6"],
   pro: ["p1", "p2", "p3", "p4", "p5", "p6"],
 } as const;
-const FAQS = ["trial", "cancel", "commission", "payments", "gst", "team", "data", "help"] as const;
+const FAQS = ["trial", "cancel", "commission", "payments", "team", "data", "help"] as const;
 
 export default async function PricingPage() {
   const t = await getT();

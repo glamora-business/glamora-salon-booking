@@ -53,7 +53,7 @@ export default async function AdminOverview() {
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label="Salons" value={salons} hint={`${new7} new this week · ${new30} in 30 days`} />
         <Stat label="Paying" value={active} hint={`${trialing} on trial · ${pastDue} past due`} />
-        <Stat label="Monthly recurring" value={mrr} hint="From each paying salon’s plan, before GST" />
+        <Stat label="Monthly recurring" value={mrr} hint="From each paying salon’s plan" />
         <Stat label="Users" value={users} />
         <Stat label="Bookings (30 days)" value={bookings30} />
         <Stat label="Salon takings (30 days)" value={formatINR(gmv)} hint="Paid, completed visits" />

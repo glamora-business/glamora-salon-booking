@@ -98,7 +98,7 @@ Test: on your deployed site, click **Continue with Google**. A longer step-by-st
 ## 5. Razorpay (get paid)
 
 1. Sign up at https://dashboard.razorpay.com. You can test immediately in **Test Mode**.
-2. **Subscriptions → Plans → Create plan**, one for each row below (add 18% GST to the amount if you're GST-registered, e.g. ₹999 becomes ₹1,179). Copy each `plan_...` id into its variable:
+2. **Subscriptions → Plans → Create plan**, one for each row below, with exactly these amounts: the site shows them as the full price. Copy each `plan_...` id into its variable:
 
    | Plan | Billing period | Amount | Variable |
    |---|---|---|---|
