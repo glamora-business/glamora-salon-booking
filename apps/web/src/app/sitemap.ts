@@ -1,3 +1,4 @@
+import { INDIA_STATES } from "@app/core";
 import { searchSalons } from "@app/db";
 import type { MetadataRoute } from "next";
 import { site } from "@/config/site";
@@ -27,6 +28,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...serviceLandings.map((s) => entry(`/salons/${citySlug(city)}/${s.slug}`, 0.6, "weekly")),
   ]);
 
+  const statePages = INDIA_STATES.map((st) => entry(`/states/${st.slug}`, 0.5, "weekly"));
+
   let salonPages: MetadataRoute.Sitemap = [];
   if (isSupabaseConfigured()) {
     try {
@@ -36,5 +39,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       // Keep the static part of the sitemap if the database is unreachable.
     }
   }
-  return [...pages, ...cityPages, ...salonPages];
+  return [...pages, ...cityPages, ...statePages, ...salonPages];
 }
