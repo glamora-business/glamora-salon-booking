@@ -4,6 +4,7 @@ import { CalendarCheck, Check, ChevronDown, Eye, ShieldCheck, Sparkles, Star, Za
 import Image from "next/image";
 import Link from "next/link";
 import { Carousel } from "@/components/carousel";
+import { HomeJumpBar } from "@/components/home-jump-bar";
 import { HomeFeatureCards } from "@/components/home-feature-cards";
 import { HomeHowItWorks } from "@/components/home-how-it-works";
 import { NextBookingCard } from "@/components/next-booking-card";
@@ -147,8 +148,10 @@ export default async function HomePage() {
         </Container>
       </section>
 
+      <HomeJumpBar />
+
       {/* Popular services */}
-      <Container size="wide" className="py-12 sm:py-16">
+      <Container size="wide" id="services" className="scroll-mt-32 py-10 sm:py-12">
         <SectionHeading eyebrow={t("home.services.eyebrow")} title={t("home.services.title")} description={t("home.services.text")} />
         <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-4 sm:gap-x-4 xl:grid-cols-8">
           {services.map((s) => (
@@ -165,7 +168,7 @@ export default async function HomePage() {
 
       {/* How it works: tabs next to a phone that plays the flow */}
       <Reveal>
-      <section className="py-12 sm:py-16">
+      <section id="how" className="scroll-mt-32 py-10 sm:py-12">
         <Container size="wide">
           <SectionHeading eyebrow={t("home.how.eyebrow")} title={t("home.how.title")} />
           <HomeHowItWorks />
@@ -173,9 +176,29 @@ export default async function HomePage() {
       </section>
       </Reveal>
 
+      {/* Browse by state: a tile map of India and a searchable, paginated list */}
+      <Reveal>
+        <Container size="wide" id="states" className="scroll-mt-32 py-10 sm:py-12">
+          <SectionHeading title={t("states.title")} description={t("states.text")} />
+          <div id="cities" className="no-scrollbar scroll-snap-x -mx-4 mb-8 flex scroll-px-4 gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+            <span className="flex shrink-0 items-center pr-1 text-sm font-semibold text-neutral-500">{t("states.popular")}</span>
+            {site.cities.map((c) => (
+              <Link
+                key={c}
+                href={`/salons/${citySlug(c)}`}
+                className="shrink-0 rounded-full border border-neutral-200 bg-white px-4 py-2 text-sm font-medium text-neutral-800 transition-colors hover:border-brand-300 hover:text-brand-700"
+              >
+                {c}
+              </Link>
+            ))}
+          </div>
+          <StateDirectory counts={stateCounts} />
+        </Container>
+      </Reveal>
+
       {/* Recommended salons (real data from Supabase) */}
       <Reveal>
-      <section className="bg-ivory/60 py-12 sm:py-16">
+      <section id="recommended" className="scroll-mt-32 bg-ivory/60 py-10 sm:py-12">
         <Container size="wide">
           {salons.length ? (
             <Carousel
@@ -203,29 +226,9 @@ export default async function HomePage() {
       </section>
       </Reveal>
 
-      {/* Browse by state: a tile map of India and a searchable, paginated list */}
-      <Reveal>
-        <Container size="wide" id="states" className="scroll-mt-28 py-12 sm:py-16">
-          <SectionHeading title={t("states.title")} description={t("states.text")} />
-          <div id="cities" className="no-scrollbar scroll-snap-x -mx-4 mb-8 flex scroll-px-4 gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
-            <span className="flex shrink-0 items-center pr-1 text-sm font-semibold text-neutral-500">{t("states.popular")}</span>
-            {site.cities.map((c) => (
-              <Link
-                key={c}
-                href={`/salons/${citySlug(c)}`}
-                className="shrink-0 rounded-full border border-neutral-200 bg-white px-4 py-2 text-sm font-medium text-neutral-800 transition-colors hover:border-brand-300 hover:text-brand-700"
-              >
-                {c}
-              </Link>
-            ))}
-          </div>
-          <StateDirectory counts={stateCounts} />
-        </Container>
-      </Reveal>
-
       {/* Product tour: auto-playing phone walkthrough of every feature */}
       <Reveal>
-      <section className="py-12 sm:py-16">
+      <section id="tour" className="scroll-mt-32 py-10 sm:py-12">
         <Container size="wide">
           <SectionHeading eyebrow={t("tour.eyebrow")} title={t("tour.title")} description={t("tour.subtitle")} />
           <div className="mt-8">
@@ -237,7 +240,7 @@ export default async function HomePage() {
 
       {/* Feature cards */}
       <Reveal>
-      <section className="bg-ivory/60 py-12 sm:py-16">
+      <section className="bg-ivory/60 py-10 sm:py-12">
         <Container size="wide">
           <SectionHeading eyebrow={t("home.fc.eyebrow")} title={t("home.fc.title")} />
           <HomeFeatureCards />
@@ -247,7 +250,7 @@ export default async function HomePage() {
 
       {/* Beauty tips */}
       <Reveal>
-      <section className="py-12 sm:py-16">
+      <section className="py-10 sm:py-12">
         <Container size="wide">
           <SectionHeading eyebrow={t("home.tips.eyebrow")} title={t("home.tips.title")} description={t("home.tips.text")} />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -272,7 +275,7 @@ export default async function HomePage() {
 
       {/* Why Glamora */}
       <Reveal>
-      <section className="border-y border-neutral-200 bg-white py-12 sm:py-16">
+      <section className="border-y border-neutral-200 bg-white py-10 sm:py-12">
         <Container size="wide">
           <SectionHeading eyebrow={t("home.why.eyebrow")} title={t("home.why.title")} />
           <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
@@ -297,7 +300,7 @@ export default async function HomePage() {
 
       {/* FAQ */}
       <Reveal>
-      <section className="py-12 sm:py-16">
+      <section id="faq" className="scroll-mt-32 py-10 sm:py-12">
         <JsonLd data={faqJsonLd} />
         <Container size="narrow">
           <SectionHeading eyebrow={t("home.faq.eyebrow")} title={t("home.faq.title")} />
@@ -317,7 +320,7 @@ export default async function HomePage() {
       </Reveal>
 
       {/* For businesses */}
-      <Container size="wide" className="py-12 sm:py-16">
+      <Container size="wide" className="py-10 sm:py-12">
         <div className="grid overflow-hidden rounded-3xl bg-brand-900 text-white shadow-xl shadow-brand-900/20 lg:grid-cols-2">
           <div className="p-7 sm:p-10 lg:p-12">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-200">{t("home.biz.label", { name: site.name })}</p>
