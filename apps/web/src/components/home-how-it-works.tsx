@@ -10,7 +10,7 @@ import { cn } from "./ui";
 type Tab = "customers" | "salons";
 const TABS: Tab[] = ["customers", "salons"];
 const STEPS = 4;
-const STEP_MS = 3400;
+const STEP_MS = 2200;
 
 const img = (name: string) => `/images/services/${name}.webp`;
 

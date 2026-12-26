@@ -264,7 +264,7 @@ html {
   }
 }
 .marquee-track {
-  animation: marquee-slide 45s linear infinite;
+  animation: marquee-slide 120s linear infinite;
 }
 @media (prefers-reduced-motion: reduce) {
   .marquee {
@@ -371,22 +371,22 @@ html {
   }
 }
 .anim-in {
-  animation: pop-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0s) backwards;
+  animation: pop-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--d, 0s) * 0.45) backwards;
 }
 .anim-select {
-  animation: select-in 0.5s ease var(--d, 1s) backwards;
+  animation: select-in 0.35s ease calc(var(--d, 1s) * 0.45) backwards;
 }
 .anim-check {
   stroke-dasharray: 30;
-  animation: draw-check 0.55s ease-out var(--d, 0.3s) backwards;
+  animation: draw-check 0.4s ease-out calc(var(--d, 0.3s) * 0.45) backwards;
 }
 .anim-ring {
   opacity: 0;
-  animation: ring-out 1.4s ease-out var(--d, 0.5s) 2;
+  animation: ring-out 1s ease-out calc(var(--d, 0.5s) * 0.45) 2;
 }
 .anim-grow {
   transform-origin: bottom;
-  animation: grow-up 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0s) backwards;
+  animation: grow-up 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--d, 0s) * 0.45) backwards;
 }
 .anim-progress {
   transform-origin: left;
