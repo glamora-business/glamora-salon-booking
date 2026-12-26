@@ -163,6 +163,16 @@ export default async function HomePage() {
         </div>
       </Container>
 
+      {/* How it works: tabs next to a phone that plays the flow */}
+      <Reveal>
+      <section className="py-12 sm:py-16">
+        <Container size="wide">
+          <SectionHeading eyebrow={t("home.how.eyebrow")} title={t("home.how.title")} />
+          <HomeHowItWorks />
+        </Container>
+      </section>
+      </Reveal>
+
       {/* Recommended salons (real data from Supabase) */}
       <Reveal>
       <section className="bg-ivory/60 py-12 sm:py-16">
@@ -211,16 +221,6 @@ export default async function HomePage() {
           </div>
           <StateDirectory counts={stateCounts} />
         </Container>
-      </Reveal>
-
-      {/* How it works: tabs next to a phone that plays the flow */}
-      <Reveal>
-      <section className="py-12 sm:py-16">
-        <Container size="wide">
-          <SectionHeading eyebrow={t("home.how.eyebrow")} title={t("home.how.title")} />
-          <HomeHowItWorks />
-        </Container>
-      </section>
       </Reveal>
 
       {/* Product tour: auto-playing phone walkthrough of every feature */}
