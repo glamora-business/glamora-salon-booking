@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { normalizeReferralCode } from "@app/core";
+import { normalizeReferralCode, REWARDS_ENABLED } from "@app/core";
 import { Alert, Button, Field, Input } from "@/components/ui";
 import { useI18n } from "@/i18n/provider";
 import { createClient } from "@/lib/supabase/client";
@@ -116,7 +116,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
             <Field label={t("auth.mobile")}>
               <Input name="phone" type="tel" placeholder="+91" autoComplete="tel" />
             </Field>
-            {!isBusiness && (
+            {!isBusiness && REWARDS_ENABLED && (
               <Field label={t("auth.referral")}>
                 <Input name="referral_code" defaultValue={ref ?? ""} maxLength={20} autoCapitalize="characters" />
               </Field>

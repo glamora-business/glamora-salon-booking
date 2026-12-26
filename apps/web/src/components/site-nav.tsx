@@ -2,6 +2,7 @@
 
 // Fresha-style header actions: hamburger only on phones/tablets, inline links from `lg`,
 // and one menu that is a full-screen panel on small screens and a dropdown on desktop.
+import { REWARDS_ENABLED } from "@app/core";
 import { ArrowRight, ChevronDown, ChevronRight, Menu } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -22,7 +23,7 @@ function menuFor(business: boolean, { signedIn, hasBusiness }: Props, t: Transla
     ? [
         { label: t("nav.myBookings"), href: "/account", accent: true },
         { label: t("nav.favourites"), href: "/account/favourites" },
-        { label: t("nav.rewards"), href: "/account/rewards" },
+        ...(REWARDS_ENABLED ? [{ label: t("nav.rewards"), href: "/account/rewards" }] : []),
         { label: t("nav.profile"), href: "/account/profile" },
       ]
     : [{ label: t("nav.logInOrSignUp"), href: business ? "/login?next=/business/calendar" : "/user-flow", accent: true }];

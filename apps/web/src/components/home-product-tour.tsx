@@ -1,5 +1,6 @@
 "use client";
 
+import { REWARDS_ENABLED } from "@app/core";
 import { Bell, CalendarPlus, Check, Gift, MapPin, Megaphone, Pause, Play, Search, SkipBack, SkipForward, Sparkles, Star } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
@@ -46,6 +47,7 @@ function Btn({ children, delay = 0.6, tone = "brand" }: { children: React.ReactN
 }
 
 const SCENES = ["search", "near", "salon", "book", "done", "change", "rewards", "guide", "calendar", "team", "offers", "reports"] as const;
+const VISIBLE_SCENES = SCENES.filter((s) => REWARDS_ENABLED || s !== "rewards");
 type Scene = (typeof SCENES)[number];
 const SALON_SCENES = new Set<Scene>(["calendar", "team", "offers", "reports"]);
 
@@ -265,8 +267,8 @@ export function HomeProductTour() {
   const [visible, setVisible] = useState(false);
   const [reduced, setReduced] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
-  const total = SCENES.length;
-  const scene = SCENES[i];
+  const total = VISIBLE_SCENES.length;
+  const scene = VISIBLE_SCENES[i];
   const running = playing && visible && !reduced;
 
   useEffect(() => {
@@ -309,7 +311,7 @@ export function HomeProductTour() {
           <span className="ml-2 text-sm text-neutral-500">{t("tour.scene", { n: i + 1, total })}</span>
         </div>
         <ul className="mt-6 flex flex-wrap gap-2">
-          {SCENES.map((s, n) => (
+          {VISIBLE_SCENES.map((s, n) => (
             <li key={s}>
               <button
                 type="button"
@@ -326,7 +328,7 @@ export function HomeProductTour() {
 
       <div className="mx-auto">
         <div className="mx-auto mb-3 flex w-[260px] gap-1 sm:w-[290px]" aria-hidden>
-          {SCENES.map((s, n) => (
+          {VISIBLE_SCENES.map((s, n) => (
             <span key={s} className="h-1 flex-1 overflow-hidden rounded-full bg-neutral-200">
               {n < i || (n === i && !running && (reduced || !playing)) ? (
                 <span className="block h-full w-full bg-brand-600" />

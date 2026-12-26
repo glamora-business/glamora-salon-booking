@@ -13,19 +13,8 @@ export const site = {
   social: [] as { label: "Instagram" | "X" | "YouTube" | "LinkedIn" | "Facebook"; href: string }[],
   popularServices: ["Haircut", "Facial", "Bridal makeup", "Manicure", "Massage", "Beard trim"],
   cities: ["Delhi", "Mumbai", "Bengaluru", "Hyderabad", "Pune", "Chennai", "Kolkata", "Jaipur"],
-  plan: {
-    name: "Glamora Pro",
-    priceInr: 999,
-    trialDays: 14,
-    features: [
-      "Unlimited appointments & clients",
-      "Online booking page + marketplace listing",
-      "Team calendar, working hours & time off",
-      "Email confirmations & reminders",
-      "Sales and appointment reports",
-      "No commission on your bookings",
-    ],
-  },
+  // Plan names, prices and limits live in @app/core (plans.ts).
+  trialDays: 14,
 } as const;
 
 /** wa.me link that opens a WhatsApp chat with an optional prefilled message. */

@@ -1,5 +1,6 @@
-import { formatINR } from "@app/core";
-import { BarChart3, Bell, CalendarDays, Check, Download, Globe, HandCoins, MessageCircle, ShieldCheck, Smartphone, Trash2, Users } from "lucide-react";
+import { PLANS } from "@app/core";
+import { BarChart3, Bell, CalendarDays, Download, Globe, HandCoins, MessageCircle, ShieldCheck, Smartphone, Trash2, Users } from "lucide-react";
+import { PlanCards } from "@/components/plan-cards";
 import { ButtonLink, Card } from "@/components/ui";
 import { site, whatsappLink } from "@/config/site";
 import { CallbackForm } from "./callback-form";
@@ -16,9 +17,9 @@ const features = [
 ];
 
 const faqs = [
-  { q: "Is there a free trial?", a: `Yes — ${site.plan.trialDays} days, with every feature. No card needed to start.` },
+  { q: "Is there a free trial?", a: `Yes — ${site.trialDays} days, with every Pro feature. No card needed to start.` },
   { q: "Do you take commission on bookings?", a: "No. You pay one flat monthly price and keep 100% of your revenue." },
-  { q: "Can my clients pay online?", a: "Clients pay at your venue today. Online deposits and prepayment are coming soon." },
+  { q: "Can my clients pay online?", a: "Yes, on Pro: take a deposit or the full amount when clients book. Otherwise they pay at your venue." },
   { q: "Can I cancel any time?", a: "Yes. Cancel from the Billing page whenever you want — no lock-in." },
 ];
 
@@ -91,25 +92,14 @@ export default function ForBusinessPage() {
       <section id="pricing" className="scroll-mt-16 bg-brand-50">
         <div className="mx-auto max-w-6xl px-4 py-14 text-center sm:px-6 sm:py-20 lg:px-8">
           <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Simple, honest pricing</h2>
-          <p className="mt-2 text-neutral-600">One plan. Every feature. No commission.</p>
-          <Card className="mx-auto mt-10 max-w-md p-6 text-left shadow-xl sm:p-8 shadow-brand-600/10">
-            <p className="font-semibold text-brand-700">{site.plan.name}</p>
-            <p className="mt-2">
-              <span className="text-4xl font-extrabold sm:text-5xl">{formatINR(site.plan.priceInr)}</span>
-              <span className="text-neutral-500"> / month per salon</span>
-            </p>
-            <p className="mt-1 text-sm text-neutral-500">+ GST · {site.plan.trialDays}-day free trial</p>
-            <ul className="mt-6 space-y-3">
-              {site.plan.features.map((f) => (
-                <li key={f} className="flex gap-2 text-sm">
-                  <Check className="h-5 w-5 shrink-0 text-emerald-600" /> {f}
-                </li>
-              ))}
-            </ul>
-            <ButtonLink href="/signup?next=/business/onboarding" size="lg" className="mt-8 w-full">
-              Start free trial
-            </ButtonLink>
-          </Card>
+          <p className="mt-2 text-neutral-600">Two plans. No commission on your bookings.</p>
+          <PlanCards
+            perMonth="/ month per salon"
+            note={`+ GST · ${site.trialDays}-day free trial`}
+            cta="Start free trial"
+            yearly={(p) => `or ${p} / year (2 months free)`}
+            features={{ starter: PLANS.starter.features, pro: PLANS.pro.features }}
+          />
         </div>
       </section>
 

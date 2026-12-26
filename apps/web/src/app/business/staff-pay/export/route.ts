@@ -5,7 +5,7 @@ import { loadStaffPay, parseMonth } from "../data";
 
 /** Owner and manager download of one month's staff pay. Row level security limits every query to their salon. */
 export async function GET(req: Request) {
-  const { business, supabase } = await requireBusiness("manage");
+  const { business, supabase } = await requireBusiness("manage", "staff-pay");
   const month = parseMonth(new URL(req.url).searchParams.get("month"));
   const rows = await loadStaffPay(supabase, business.id, month);
   const csv = toCsv(

@@ -1,4 +1,4 @@
-import { formatDateTime, formatDuration, formatINR } from "@app/core";
+import { formatDateTime, formatDuration, formatINR, REWARDS_ENABLED } from "@app/core";
 import { getMyAppointments, type CustomerAppointment } from "@app/db";
 import Link from "next/link";
 import { Avatar } from "@/components/avatar";
@@ -81,9 +81,11 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           <ButtonLink href="/account/profile" variant="outline" size="sm" className="mt-4">
             {t("profile.edit")}
           </ButtonLink>
-          <ButtonLink href="/account/rewards" variant="ghost" size="sm" className="mt-2">
-            {t("nav.rewards")}
-          </ButtonLink>
+          {REWARDS_ENABLED && (
+            <ButtonLink href="/account/rewards" variant="ghost" size="sm" className="mt-2">
+              {t("nav.rewards")}
+            </ButtonLink>
+          )}
         </Card>
       </aside>
     </div>

@@ -1,4 +1,4 @@
-import { formatINR } from "@app/core";
+import { formatINR, monthlyRevenue, type Business } from "@app/core";
 import { Card, PageHeader } from "@/components/ui";
 import { requirePlatformAdmin } from "@/lib/auth";
 import { createServiceClient } from "@/lib/supabase/server";
@@ -25,9 +25,9 @@ export default async function AdminOverview() {
   const d30 = new Date(now - 30 * DAY).toISOString();
   const count = (q: PromiseLike<{ count: number | null }>) => q.then((r) => r.count ?? 0);
 
-  const [salons, active, trialing, pastDue, new7, new30, users, contactNew, callbackNew, hiddenReviews, bookings30, appts, featured] = await Promise.all([
+  const [salons, paying, trialing, pastDue, new7, new30, users, contactNew, callbackNew, hiddenReviews, bookings30, appts, featured] = await Promise.all([
     count(db.from("businesses").select("id", { count: "exact", head: true })),
-    count(db.from("businesses").select("id", { count: "exact", head: true }).eq("subscription_status", "active")),
+    db.from("businesses").select("plan, billing_period, is_founding").eq("subscription_status", "active").limit(20000),
     count(db.from("businesses").select("id", { count: "exact", head: true }).eq("subscription_status", "trialing")),
     count(db.from("businesses").select("id", { count: "exact", head: true }).eq("subscription_status", "past_due")),
     count(db.from("businesses").select("id", { count: "exact", head: true }).gte("created_at", d7)),
@@ -43,8 +43,9 @@ export default async function AdminOverview() {
 
   const gmv = ((appts.data ?? []) as { price: number; paid: boolean }[]).filter((a) => a.paid).reduce((s, a) => s + Number(a.price), 0);
   const featuredRevenue = ((featured.data ?? []) as { amount: number }[]).reduce((s, f) => s + Number(f.amount), 0);
-  const price = Number(process.env.SUBSCRIPTION_PRICE_INR);
-  const mrr = Number.isFinite(price) && price > 0 ? formatINR(active * price) : `${active} paying`;
+  const subs = (paying.data ?? []) as Pick<Business, "plan" | "billing_period" | "is_founding">[];
+  const active = subs.length;
+  const mrr = formatINR(subs.reduce((s, b) => s + monthlyRevenue(b.plan, b.billing_period, b.is_founding), 0));
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -52,7 +53,7 @@ export default async function AdminOverview() {
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label="Salons" value={salons} hint={`${new7} new this week · ${new30} in 30 days`} />
         <Stat label="Paying" value={active} hint={`${trialing} on trial · ${pastDue} past due`} />
-        <Stat label="Monthly recurring" value={mrr} hint={Number.isFinite(price) && price > 0 ? "Active salons × plan price" : "Set SUBSCRIPTION_PRICE_INR to show ₹"} />
+        <Stat label="Monthly recurring" value={mrr} hint="From each paying salon’s plan, before GST" />
         <Stat label="Users" value={users} />
         <Stat label="Bookings (30 days)" value={bookings30} />
         <Stat label="Salon takings (30 days)" value={formatINR(gmv)} hint="Paid, completed visits" />

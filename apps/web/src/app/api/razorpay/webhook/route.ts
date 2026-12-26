@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { sendBookingEmails } from "@/lib/booking-emails";
 import { processPendingRefunds } from "@/lib/refunds";
-import { toOurStatus, verifyWebhookSignature, type RazorpaySubscription } from "@/lib/razorpay";
+import { planColumns, toOurStatus, verifyWebhookSignature, type RazorpaySubscription } from "@/lib/razorpay";
 import { createServiceClient } from "@/lib/supabase/server";
 
 // Razorpay → Settings → Webhooks: https://YOUR-DOMAIN/api/razorpay/webhook
@@ -58,6 +58,8 @@ export async function POST(request: NextRequest) {
         .update({
           subscription_status: status,
           razorpay_subscription_id: sub.id,
+          // The plan changes only once money has moved, never on a cancellation or failure.
+          ...(status === "active" ? planColumns(sub.plan_id) : {}),
           current_period_end: sub.current_end ? new Date(sub.current_end * 1000).toISOString() : null,
         })
         .eq("id", business.id);

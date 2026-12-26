@@ -265,8 +265,8 @@ export const GUIDE_TOPICS: GuideTopic[] = [
     keywords: ["pricing", "plan", "subscription", "monthly", "fees", "commission", "free trial", "trial", "cost for salon", "प्लान", "सब्सक्रिप्शन", "कमीशन", "ट्रायल", "फ्री"],
     q: find("Pricing for salons", "सैलून के लिए प्लान और कीमत"),
     a: find(
-      "₹{price}/month + GST, with a {trial}-day free trial. One flat price, no commission on bookings.",
-      "₹{price}/माह + GST, {trial} दिन के फ़्री ट्रायल के साथ। एक तय कीमत, बुकिंग पर कोई कमीशन नहीं।",
+      "Plans start at ₹{price}/month + GST, with a {trial}-day free trial. No commission on bookings.",
+      "प्लान ₹{price}/माह + GST से शुरू, {trial} दिन के फ़्री ट्रायल के साथ। बुकिंग पर कोई कमीशन नहीं।",
     ),
     cta: { href: "/for-business", label: find("See plan", "प्लान देखें") },
   },

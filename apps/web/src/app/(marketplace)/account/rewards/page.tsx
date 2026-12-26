@@ -1,4 +1,5 @@
-import { formatDate, formatINR, loyaltyProgress, LOYALTY_EVERY, referralLink, REWARD_AMOUNT_INR, REWARD_MIN_SPEND_INR, type RewardKind } from "@app/core";
+import { formatDate, formatINR, loyaltyProgress, LOYALTY_EVERY, REWARDS_ENABLED, referralLink, REWARD_AMOUNT_INR, REWARD_MIN_SPEND_INR, type RewardKind } from "@app/core";
+import { redirect } from "next/navigation";
 import { Gift, Sparkles } from "lucide-react";
 import { site } from "@/config/site";
 import { Card, EmptyState } from "@/components/ui";
@@ -20,6 +21,7 @@ type RewardRow = {
 };
 
 export default async function RewardsPage() {
+  if (!REWARDS_ENABLED) redirect("/account");
   const user = await requireUser("/account/rewards");
   const t = await getT();
   const db = await createClient();

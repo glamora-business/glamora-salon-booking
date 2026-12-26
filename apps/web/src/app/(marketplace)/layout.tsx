@@ -1,3 +1,4 @@
+import { PLANS } from "@app/core";
 import { BeautyGuide } from "@/components/beauty-guide";
 import { InstallPrompt } from "@/components/install-prompt";
 import { AnnouncementMarquee } from "@/components/announcement-marquee";
@@ -33,8 +34,8 @@ export default async function MarketplaceLayout({
       <InstallPrompt />
       <BeautyGuide
         vars={{
-          priceInr: site.plan.priceInr,
-          trialDays: site.plan.trialDays,
+          priceInr: PLANS.starter.monthly,
+          trialDays: site.trialDays,
           supportEmail: site.supportEmail,
         }}
       />

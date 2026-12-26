@@ -21,7 +21,7 @@ function loadCheckout(): Promise<void> {
   });
 }
 
-export function SubscribeButton() {
+export function SubscribeButton({ option, label, outline }: { option: string; label: string; outline?: boolean }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -31,7 +31,7 @@ export function SubscribeButton() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/razorpay/subscribe", { method: "POST" });
+      const res = await fetch("/api/razorpay/subscribe", { method: "POST", body: JSON.stringify({ option }) });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
       await loadCheckout();
@@ -39,7 +39,7 @@ export function SubscribeButton() {
         key: data.keyId,
         subscription_id: data.subscriptionId,
         name: data.businessName,
-        description: "Monthly subscription",
+        description: label,
         prefill: data.prefill,
         theme: { color: "#7c3aed" },
         handler: async (payment: Record<string, string>) => {
@@ -61,8 +61,8 @@ export function SubscribeButton() {
   if (done) return <Alert tone="green">You’re subscribed — thank you! 🎉</Alert>;
   return (
     <div className="space-y-3">
-      <Button size="lg" variant="primary" onClick={subscribe} disabled={loading}>
-        {loading ? "Opening checkout…" : "Subscribe with Razorpay"}
+      <Button variant={outline ? "outline" : "primary"} className="w-full" onClick={subscribe} disabled={loading}>
+        {loading ? "Opening checkout…" : label}
       </Button>
       {error && <Alert>{error}</Alert>}
     </div>

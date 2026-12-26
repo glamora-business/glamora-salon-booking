@@ -9,6 +9,7 @@ export * from "./calendar";
 export * from "./ratings";
 export * from "./pwa";
 export * from "./rewards";
+export * from "./plans";
 export * from "./setup-checklist";
 export * from "./insights";
 export * from "./roles";

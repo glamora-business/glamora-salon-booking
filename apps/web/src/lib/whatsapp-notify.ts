@@ -1,4 +1,4 @@
-import { formatDateTime } from "@app/core";
+import { formatDateTime, hasFeature, type Business } from "@app/core";
 import { createServiceClient } from "@/lib/supabase/server";
 import { isWhatsAppConfigured, sendWhatsAppTemplate, toWhatsAppNumber } from "@/lib/whatsapp";
 
@@ -16,7 +16,7 @@ export async function sendWhatsAppForAppointment(appointmentId: string, kind: Ki
   try {
     const { data } = await db
       .from("appointments")
-      .select("id, starts_at, customer_id, client:clients(full_name, phone), service:services(name), business:businesses(name)")
+      .select("id, starts_at, customer_id, client:clients(full_name, phone), service:services(name), business:businesses(name, subscription_status, plan)")
       .eq("id", appointmentId)
       .single();
     const a = data as unknown as {
@@ -24,9 +24,10 @@ export async function sendWhatsAppForAppointment(appointmentId: string, kind: Ki
       customer_id: string | null;
       client: { full_name: string; phone: string | null } | null;
       service: { name: string } | null;
-      business: { name: string } | null;
+      business: Pick<Business, "name" | "subscription_status" | "plan"> | null;
     } | null;
     if (!a?.customer_id || !a.client || !a.business) return "skipped";
+    if (!hasFeature(a.business, "whatsapp")) return "skipped";
 
     const { data: profile } = await db.from("profiles").select("whatsapp_opt_in").eq("id", a.customer_id).single();
     to = toWhatsAppNumber(a.client.phone);

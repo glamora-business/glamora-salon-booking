@@ -98,7 +98,15 @@ Test: on your deployed site, click **Continue with Google**.
 ## 5. Razorpay (get paid)
 
 1. Sign up at https://dashboard.razorpay.com. You can test immediately in **Test Mode**.
-2. **Subscriptions → Plans → Create plan**: Monthly, every 1 month, amount ₹999 (add GST if you're GST-registered, e.g. ₹1,179). Copy the `plan_...` id → `RAZORPAY_PLAN_ID`.
+2. **Subscriptions → Plans → Create plan**, one for each row below (add 18% GST to the amount if you're GST-registered, e.g. ₹999 becomes ₹1,179). Copy each `plan_...` id into its variable:
+
+   | Plan | Billing period | Amount | Variable |
+   |---|---|---|---|
+   | Pro | every 1 month | ₹999 | `RAZORPAY_PLAN_ID` |
+   | Pro | every 1 year | ₹9,999 | `RAZORPAY_PLAN_ID_PRO_YEARLY` |
+   | Starter | every 1 month | ₹499 | `RAZORPAY_PLAN_ID_STARTER_MONTHLY` |
+   | Starter | every 1 year | ₹4,999 | `RAZORPAY_PLAN_ID_STARTER_YEARLY` |
+   | Launch offer (Pro) | every 1 month | ₹699 | `RAZORPAY_PLAN_ID_FOUNDING` (optional; first 50 salons, 12 months) |
 3. **Account & Settings → API Keys → Generate**: `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`.
 4. **Account & Settings → Webhooks → Add**:
    - URL: `https://YOUR-DOMAIN/api/razorpay/webhook`

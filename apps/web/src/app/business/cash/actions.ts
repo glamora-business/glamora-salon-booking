@@ -9,7 +9,7 @@ const isDate = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Dat
 const money = (v: FormDataEntryValue | null) => Number(String(v ?? "").replace(/,/g, "").trim());
 
 export async function addExpense(_: FormState, form: FormData): Promise<FormState> {
-  const { business, supabase, role } = await requireBusiness("operate");
+  const { business, supabase, role } = await requireBusiness("operate", "cash");
   const date = String(form.get("date") ?? "");
   const category = String(form.get("category") ?? "");
   const amount = money(form.get("amount"));
@@ -38,14 +38,14 @@ export async function addExpense(_: FormState, form: FormData): Promise<FormStat
 }
 
 export async function deleteExpense(id: string) {
-  const { business, supabase } = await requireBusiness("operate");
+  const { business, supabase } = await requireBusiness("operate", "cash");
   await supabase.from("expenses").delete().eq("id", id).eq("business_id", business.id);
   revalidatePath("/business/cash");
 }
 
 /** Closes a day. Expected cash is worked out here from the database, never taken from the browser. */
 export async function closeDay(_: FormState, form: FormData): Promise<FormState> {
-  const { business, supabase } = await requireBusiness("operate");
+  const { business, supabase } = await requireBusiness("operate", "cash");
   const date = String(form.get("date") ?? "");
   const counted = money(form.get("counted_cash"));
   const note = String(form.get("note") ?? "").trim().slice(0, 300) || null;
@@ -80,7 +80,7 @@ export async function closeDay(_: FormState, form: FormData): Promise<FormState>
 }
 
 export async function reopenDay(id: string) {
-  const { business, supabase } = await requireBusiness("manage");
+  const { business, supabase } = await requireBusiness("manage", "cash");
   await supabase.from("cash_closes").delete().eq("id", id).eq("business_id", business.id);
   revalidatePath("/business/cash");
 }

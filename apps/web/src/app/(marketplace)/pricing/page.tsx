@@ -1,29 +1,33 @@
-import { formatINR } from "@app/core";
-import { Check } from "lucide-react";
+import { formatINR, FOUNDING_OFFER, PLAN_IDS, PLANS } from "@app/core";
 import type { Metadata } from "next";
 import { FaqList } from "@/components/landing-extras";
 import { JsonLd } from "@/components/json-ld";
-import { ButtonLink, Card } from "@/components/ui";
+import { PlanCards } from "@/components/plan-cards";
 import { site } from "@/config/site";
 import { getT } from "@/i18n/server";
+import { isFoundingOfferOpen } from "@/lib/founding";
 import { absoluteUrl } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
   return {
     title: t("pricing.metaTitle"),
-    description: t("pricing.metaText", { price: formatINR(site.plan.priceInr), days: site.plan.trialDays }),
+    description: t("pricing.metaText", { price: formatINR(PLANS.starter.monthly), days: site.trialDays }),
     alternates: { canonical: "/pricing" },
   };
 }
 
-const FEATURES = ["f1", "f2", "f3", "f4", "f5", "f6"] as const;
+const FEATURES = {
+  starter: ["s1", "s2", "s3", "s4", "s5", "s6"],
+  pro: ["p1", "p2", "p3", "p4", "p5", "p6"],
+} as const;
 const FAQS = ["trial", "cancel", "commission", "payments", "gst", "team", "data", "help"] as const;
 
 export default async function PricingPage() {
   const t = await getT();
-  const price = formatINR(site.plan.priceInr);
-  const vars = { price, days: site.plan.trialDays, email: site.supportEmail };
+  const price = formatINR(PLANS.starter.monthly);
+  const vars = { price, pro: formatINR(PLANS.pro.monthly), days: site.trialDays, email: site.supportEmail };
+  const founding = await isFoundingOfferOpen();
   const faqs = FAQS.map((k) => ({ q: t(`pricing.faq.${k}.q`, vars), a: t(`pricing.faq.${k}.a`, vars) }));
 
   return (
@@ -32,10 +36,10 @@ export default async function PricingPage() {
         data={{
           "@context": "https://schema.org",
           "@type": "Product",
-          name: site.plan.name,
-          description: t("pricing.metaText", { price, days: site.plan.trialDays }),
+          name: site.name,
+          description: t("pricing.metaText", { price, days: site.trialDays }),
           url: absoluteUrl("/pricing"),
-          offers: { "@type": "Offer", price: site.plan.priceInr, priceCurrency: "INR", availability: "https://schema.org/InStock", url: absoluteUrl("/pricing") },
+          offers: PLAN_IDS.map((id) => ({ "@type": "Offer", name: PLANS[id].name, price: PLANS[id].monthly, priceCurrency: "INR", availability: "https://schema.org/InStock", url: absoluteUrl("/pricing") })),
         }}
       />
       <header className="mx-auto max-w-2xl text-center">
@@ -43,25 +47,19 @@ export default async function PricingPage() {
         <p className="mt-3 text-lg text-neutral-600">{t("pricing.subtitle")}</p>
       </header>
 
-      <Card className="mx-auto mt-10 max-w-md p-6 shadow-xl shadow-brand-600/10 sm:p-8">
-        <p className="font-semibold text-brand-700">{site.plan.name}</p>
-        <p className="mt-2">
-          <span className="text-4xl font-extrabold sm:text-5xl">{price}</span>
-          <span className="text-neutral-500"> {t("pricing.perMonth")}</span>
+      <PlanCards
+        perMonth={t("pricing.perMonth")}
+        note={t("pricing.gstTrial", { days: site.trialDays })}
+        cta={t("pricing.cta", { days: site.trialDays })}
+        yearly={(p) => t("pricing.yearly", { price: p })}
+        features={{ starter: FEATURES.starter.map((k) => t(`pricing.${k}`)), pro: FEATURES.pro.map((k) => t(`pricing.${k}`)) }}
+      />
+      {founding && (
+        <p className="mx-auto mt-6 max-w-3xl rounded-2xl bg-brand-50 p-4 text-center text-sm font-medium">
+          {t("pricing.founding", { salons: FOUNDING_OFFER.salons, price: formatINR(FOUNDING_OFFER.monthly), months: FOUNDING_OFFER.months })}
         </p>
-        <p className="mt-1 text-sm text-neutral-500">{t("pricing.gstTrial", { days: site.plan.trialDays })}</p>
-        <ul className="mt-6 space-y-3">
-          {FEATURES.map((k) => (
-            <li key={k} className="flex gap-2 text-sm">
-              <Check className="h-5 w-5 shrink-0 text-emerald-600" aria-hidden /> {t(`pricing.${k}`)}
-            </li>
-          ))}
-        </ul>
-        <ButtonLink href="/signup?next=/business/onboarding" size="lg" className="mt-8 w-full">
-          {t("pricing.cta", { days: site.plan.trialDays })}
-        </ButtonLink>
-        <p className="mt-3 text-center text-xs text-neutral-500">{t("pricing.noCard")}</p>
-      </Card>
+      )}
+      <p className="mt-4 text-center text-xs text-neutral-500">{t("pricing.noCard")}</p>
 
       <section className="mx-auto mt-14 grid max-w-3xl gap-4 sm:grid-cols-3">
         {(["nocommission", "nolock", "support"] as const).map((k) => (

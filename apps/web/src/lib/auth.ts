@@ -1,4 +1,4 @@
-import { canSeeAdminSection, hasAccess, isPlatformRole, type AccessLevel, type Business, type BusinessRole, type PlatformRole } from "@app/core";
+import { canSeeAdminSection, hasAccess, hasFeature, isPlatformRole, type AccessLevel, type Business, type BusinessRole, type PlatformRole, type ProFeature } from "@app/core";
 import { getMyBusiness } from "@app/db";
 import { redirect } from "next/navigation";
 import { cache } from "react";
@@ -72,12 +72,16 @@ export const getBusinessAccessClaiming = cache(async () => {
   return claimed ? lookupAccess(user.id) : null;
 });
 
-/** For /business pages: a signed-in owner or team member with enough access, else redirect. Owner only by default. */
-export async function requireBusiness(level: AccessLevel = "owner") {
+/**
+ * For /business pages: a signed-in owner or team member with enough access, else redirect. Owner only by default.
+ * Pass `feature` for a Pro-only section: a Starter salon is sent to Billing (team members to the calendar).
+ */
+export async function requireBusiness(level: AccessLevel = "owner", feature?: ProFeature) {
   const user = await requireUser("/business");
   const access = await getBusinessAccessClaiming();
   if (!access) redirect("/business/onboarding");
   if (!hasAccess(access.role, level)) redirect("/business/calendar");
+  if (feature && !hasFeature(access.business, feature)) redirect(access.role === "owner" ? "/business/billing?upgrade=1" : "/business/calendar");
   const supabase = await createClient();
   return { user, business: access.business, role: access.role, staffId: access.staffId, supabase };
 }

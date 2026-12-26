@@ -60,7 +60,12 @@ export function TeamManager({
               <Button variant="ghost" size="sm" className="px-2" onClick={() => setEditing(s)}>
                 <Pencil className="h-4 w-4" /> Edit
               </Button>
-              <Button variant="ghost" size="sm" className="px-2" onClick={() => start(() => setStaffActive(s.id, !s.is_active))}>
+              <Button variant="ghost" size="sm" className="px-2" onClick={() =>
+                start(async () => {
+                  const { error } = await setStaffActive(s.id, !s.is_active);
+                  if (error) alert(error);
+                })
+              }>
                 {s.is_active ? "Deactivate" : "Activate"}
               </Button>
             </div>

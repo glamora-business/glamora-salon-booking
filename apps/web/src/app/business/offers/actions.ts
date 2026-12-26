@@ -27,7 +27,7 @@ const couponSchema = z
 const blank = (v: FormDataEntryValue | null) => (typeof v === "string" && v.trim() !== "" ? v : undefined);
 
 export async function createCoupon(_: FormState, form: FormData): Promise<FormState> {
-  const { business, supabase } = await requireBusiness();
+  const { business, supabase } = await requireBusiness("owner", "offers");
   const parsed = couponSchema.safeParse({
     code: form.get("code") ?? "",
     type: form.get("type"),
@@ -63,13 +63,13 @@ export async function createCoupon(_: FormState, form: FormData): Promise<FormSt
 }
 
 export async function setCouponActive(id: string, active: boolean) {
-  const { supabase } = await requireBusiness();
+  const { supabase } = await requireBusiness("owner", "offers");
   await supabase.from("coupons").update({ is_active: active }).eq("id", id);
   revalidatePath("/business/offers");
 }
 
 export async function deleteCoupon(id: string) {
-  const { supabase } = await requireBusiness();
+  const { supabase } = await requireBusiness("owner", "offers");
   await supabase.from("coupons").delete().eq("id", id);
   revalidatePath("/business/offers");
 }

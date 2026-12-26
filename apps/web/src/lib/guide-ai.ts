@@ -1,5 +1,5 @@
 import "server-only";
-import { buildGuidePrompt, cleanGuideReply } from "@app/core";
+import { buildGuidePrompt, cleanGuideReply, PLANS } from "@app/core";
 import { site } from "@/config/site";
 
 const MODEL = process.env.GEMINI_MODEL || "gemini-flash-latest";
@@ -36,7 +36,7 @@ export async function askGemini(question: string): Promise<string | null> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return null;
   const body = JSON.stringify({
-    systemInstruction: { parts: [{ text: buildGuidePrompt({ priceInr: site.plan.priceInr, trialDays: site.plan.trialDays, supportEmail: site.supportEmail }) }] },
+    systemInstruction: { parts: [{ text: buildGuidePrompt({ priceInr: PLANS.starter.monthly, trialDays: site.trialDays, supportEmail: site.supportEmail }) }] },
     contents: [{ role: "user", parts: [{ text: question }] }],
     // Generous output budget: some Gemini models spend part of it on internal reasoning.
     generationConfig: { temperature: 0.3, maxOutputTokens: 2048 },

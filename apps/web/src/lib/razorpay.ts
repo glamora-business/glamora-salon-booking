@@ -1,9 +1,53 @@
+import { FOUNDING_OFFER, type BillingPeriod, type PlanId } from "@app/core";
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 const API = "https://api.razorpay.com/v1";
 
+/** What an owner can buy. "founding" is the launch offer: Pro, monthly, at a lower price for a year. */
+export type PlanOption = { plan: PlanId; period: BillingPeriod; founding: boolean };
+
+// RAZORPAY_PLAN_ID is the original ₹999 monthly plan, so existing subscriptions keep mapping to Pro.
+const PLAN_OPTIONS = {
+  starter_monthly: { env: "RAZORPAY_PLAN_ID_STARTER_MONTHLY", plan: "starter", period: "monthly", founding: false },
+  starter_yearly: { env: "RAZORPAY_PLAN_ID_STARTER_YEARLY", plan: "starter", period: "yearly", founding: false },
+  pro_monthly: { env: "RAZORPAY_PLAN_ID", plan: "pro", period: "monthly", founding: false },
+  pro_yearly: { env: "RAZORPAY_PLAN_ID_PRO_YEARLY", plan: "pro", period: "yearly", founding: false },
+  founding: { env: "RAZORPAY_PLAN_ID_FOUNDING", plan: "pro", period: "monthly", founding: true },
+} as const satisfies Record<string, PlanOption & { env: string }>;
+
+export type PlanKey = keyof typeof PLAN_OPTIONS;
+
+export function isPlanKey(value: unknown): value is PlanKey {
+  return typeof value === "string" && Object.hasOwn(PLAN_OPTIONS, value);
+}
+
+export function planOption(key: PlanKey) {
+  return PLAN_OPTIONS[key];
+}
+
+export function razorpayPlanId(key: PlanKey): string | undefined {
+  return process.env[PLAN_OPTIONS[key].env] || undefined;
+}
+
+/** Which of our plans a Razorpay plan id stands for, or null for one we do not know. */
+export function optionForPlanId(planId: string | undefined): PlanOption | null {
+  const key = (Object.keys(PLAN_OPTIONS) as PlanKey[]).find((k) => planId && razorpayPlanId(k) === planId);
+  if (!key) return null;
+  const { plan, period, founding } = PLAN_OPTIONS[key];
+  return { plan, period, founding };
+}
+
+/** The business columns to set for a paid subscription. A founding salon stays marked as one. */
+export function planColumns(planId: string | undefined) {
+  const o = optionForPlanId(planId);
+  if (!o) return {};
+  return { plan: o.plan, billing_period: o.period, ...(o.founding ? { is_founding: true } : {}) };
+}
+
 export function isRazorpayConfigured() {
-  return Boolean(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET && process.env.RAZORPAY_PLAN_ID);
+  return Boolean(
+    process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET && (Object.keys(PLAN_OPTIONS) as PlanKey[]).some((k) => razorpayPlanId(k)),
+  );
 }
 
 async function rzp<T>(path: string, body?: unknown): Promise<T> {
@@ -20,16 +64,20 @@ async function rzp<T>(path: string, body?: unknown): Promise<T> {
 
 export interface RazorpaySubscription {
   id: string;
+  plan_id?: string;
   status: "created" | "authenticated" | "active" | "pending" | "halted" | "cancelled" | "completed" | "expired";
   current_end: number | null;
   short_url?: string;
   notes?: Record<string, string>;
 }
 
-export function createSubscription(businessId: string) {
+export function createSubscription(businessId: string, key: PlanKey) {
+  const { period, founding } = PLAN_OPTIONS[key];
+  // Up to 10 years of charges; the customer can cancel any time. The founding price ends after its offer months.
+  const totalCount = founding ? FOUNDING_OFFER.months : period === "yearly" ? 10 : 120;
   return rzp<RazorpaySubscription>("/subscriptions", {
-    plan_id: process.env.RAZORPAY_PLAN_ID,
-    total_count: 120, // up to 10 years of monthly charges; customer can cancel any time
+    plan_id: razorpayPlanId(key),
+    total_count: totalCount,
     customer_notify: 1,
     notes: { business_id: businessId },
   });

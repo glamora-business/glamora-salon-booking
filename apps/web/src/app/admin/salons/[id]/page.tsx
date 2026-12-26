@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Badge, Button, Card, Input, PageHeader, Select } from "@/components/ui";
 import { requirePlatformAdmin } from "@/lib/auth";
 import { createServiceClient } from "@/lib/supabase/server";
-import { extendTrial, setSalonSuspended, setSubscriptionStatus } from "../../actions";
+import { extendTrial, setSalonPlan, setSalonSuspended, setSubscriptionStatus } from "../../actions";
 
 export const metadata = { title: "Salon" };
 
@@ -49,6 +49,7 @@ export default async function SalonDetail({ params }: { params: Promise<{ id: st
       <Card className="mt-4 space-y-1 p-4 text-sm">
         <p><span className="text-neutral-500">Owner:</span> {owner.data?.full_name ?? "—"} · {owner.data?.email ?? "—"} · {owner.data?.phone ?? "—"}</p>
         <p><span className="text-neutral-500">Joined:</span> {fmt(b.created_at)}</p>
+        <p><span className="text-neutral-500">Plan:</span> {b.plan} · {b.billing_period}{b.is_founding ? " · launch offer" : ""}</p>
         <p><span className="text-neutral-500">Trial ends:</span> {fmt(b.trial_ends_at)}</p>
         <p><span className="text-neutral-500">Plan renews:</span> {b.current_period_end ? fmt(b.current_period_end) : "—"}</p>
       </Card>
@@ -82,6 +83,20 @@ export default async function SalonDetail({ params }: { params: Promise<{ id: st
             <Button variant="outline" size="sm">Save</Button>
           </form>
           <p className="mt-2 text-xs text-neutral-500">Overrides what Razorpay reported. A later payment webhook can change it again.</p>
+        </Card>
+        <Card className="p-4">
+          <form action={setSalonPlan} className="flex flex-wrap items-center gap-2">
+            <input type="hidden" name="business_id" value={b.id} />
+            <span className="text-sm">Set plan</span>
+            <Select name="plan" defaultValue={`${b.plan}_${b.billing_period}`} className="w-auto">
+              <option value="starter_monthly">Starter, monthly</option>
+              <option value="starter_yearly">Starter, yearly</option>
+              <option value="pro_monthly">Pro, monthly</option>
+              <option value="pro_yearly">Pro, yearly</option>
+            </Select>
+            <Button variant="outline" size="sm">Save</Button>
+          </form>
+          <p className="mt-2 text-xs text-neutral-500">Changes what the salon can use, not what Razorpay charges. Change the subscription there too.</p>
         </Card>
       </div>
     </div>
