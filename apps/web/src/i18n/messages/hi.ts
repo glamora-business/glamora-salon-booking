@@ -78,6 +78,7 @@ export const hi: Record<MessageKey, string> = {
   "reschedule.error": "समय लोड नहीं हो सके। कृपया दोबारा कोशिश करें।",
   "salon.photos": "फ़ोटो",
   "salon.whatsapp": "WhatsApp पर चैट करें",
+  "salon.googleReview": "Google पर हमें रिव्यू दें",
   "salon.whatsappMessage": "नमस्ते {name}, मैंने आपको Glamora पर देखा। मुझे अपॉइंटमेंट के बारे में पूछना है।",
   "salon.closedNotice": "इन दिनों बंद:",
   "gallery.title": "{name} की फ़ोटो",
