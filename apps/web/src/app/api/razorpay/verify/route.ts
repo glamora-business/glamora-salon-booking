@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getCurrentBusiness } from "@/lib/auth";
-import { getSubscription, verifyCheckoutSignature } from "@/lib/razorpay";
+import { getSubscription, planColumns, verifyCheckoutSignature } from "@/lib/razorpay";
 import { createServiceClient } from "@/lib/supabase/server";
 
 // Called by the browser right after Checkout succeeds, so the account unlocks without waiting for the webhook.
@@ -25,6 +25,7 @@ export async function POST(request: NextRequest) {
     .from("businesses")
     .update({
       subscription_status: "active",
+      ...planColumns(sub.plan_id),
       current_period_end: sub.current_end ? new Date(sub.current_end * 1000).toISOString() : null,
     })
     .eq("id", business.id);

@@ -35,10 +35,12 @@ export const navItems = [
   { href: "/business/billing", label: "Billing", icon: CreditCard },
 ];
 
-export const sectionAllowed = (role: BusinessRole, href: string) => canSeeSection(role, href.split("/").pop() ?? "");
+const section = (href: string) => href.split("/").pop() ?? "";
+export const sectionAllowed = (role: BusinessRole, href: string) => canSeeSection(role, section(href));
 const allowed = sectionAllowed;
+const PRO_SECTIONS = ["cash", "inventory", "staff-pay", "reports", "offers", "payments", "insights"];
 
-export function BusinessNav({ slug, role }: { slug: string; role: BusinessRole }) {
+export function BusinessNav({ slug, role, pro }: { slug: string; role: BusinessRole; pro: boolean }) {
   const path = usePathname();
   return (
     <nav className="flex flex-col gap-1 px-3 pb-3">
@@ -50,7 +52,7 @@ export function BusinessNav({ slug, role }: { slug: string; role: BusinessRole }
         <Search className="h-4 w-4" aria-hidden /> Search
         <kbd className="ml-auto hidden rounded border border-neutral-200 px-1.5 text-[11px] lg:block">Ctrl K</kbd>
       </button>
-      {navItems.filter((i) => allowed(role, i.href)).map(({ href, label, icon: Icon }) => (
+      {navItems.filter((i) => allowed(role, i.href) && (pro || role === "owner" || !PRO_SECTIONS.includes(section(i.href)))).map(({ href, label, icon: Icon }) => (
         <Link
           key={href}
           href={href}
@@ -60,6 +62,7 @@ export function BusinessNav({ slug, role }: { slug: string; role: BusinessRole }
           )}
         >
           <Icon className="h-5 w-5 lg:h-4 lg:w-4" /> {label}
+          {!pro && PRO_SECTIONS.includes(section(href)) && <span className="ml-auto text-xs font-semibold text-brand-700">Pro</span>}
         </Link>
       ))}
       <Link
@@ -77,7 +80,7 @@ export function BusinessNav({ slug, role }: { slug: string; role: BusinessRole }
 }
 
 /** Below `lg`: sticky top bar with the current section and a slide-in drawer for the full nav. */
-export function BusinessMobileBar({ slug, name, userId, role }: { slug: string; name: string; userId: string; role: BusinessRole }) {
+export function BusinessMobileBar({ slug, name, userId, role, pro }: { slug: string; name: string; userId: string; role: BusinessRole; pro: boolean }) {
   const [open, setOpen] = useState(false);
   const path = usePathname();
   useEffect(() => setOpen(false), [path]);
@@ -109,7 +112,7 @@ export function BusinessMobileBar({ slug, name, userId, role }: { slug: string; 
             <p className="mt-3 truncate text-sm font-medium text-neutral-600">{name}</p>
           </div>
           <div className="-mx-3">
-            <BusinessNav slug={slug} role={role} />
+            <BusinessNav slug={slug} role={role} pro={pro} />
           </div>
         </Sheet>
       )}

@@ -6,7 +6,7 @@ import { CashManager, type CloseRow, type ExpenseRow } from "./cash-manager";
 export const metadata = { title: "Cash" };
 
 export default async function CashPage({ searchParams }: { searchParams: Promise<{ date?: string }> }) {
-  const { business, supabase, role } = await requireBusiness("operate");
+  const { business, supabase, role } = await requireBusiness("operate", "cash");
   const today = istDateString();
   const sp = await searchParams;
   const date = /^\d{4}-\d{2}-\d{2}$/.test(sp.date ?? "") && sp.date! <= today ? sp.date! : today;

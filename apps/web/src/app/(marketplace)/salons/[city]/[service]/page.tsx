@@ -1,4 +1,4 @@
-import { fillGuideText, formatINR, GUIDE_TOPICS } from "@app/core";
+import { fillGuideText, formatINR, GUIDE_TOPICS, PLANS } from "@app/core";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -41,7 +41,7 @@ export default async function CityServicePage({ params }: Props) {
   const [t, locale, favourites, salons] = await Promise.all([getT(), getLocale(), getFavouriteState(), loadLandingSalons(city, service.query)]);
   const label = locale === "hi" ? service.labelHi : service.label;
   const blurb = locale === "hi" ? service.blurbHi : service.blurb;
-  const vars = { priceInr: site.plan.priceInr, trialDays: site.plan.trialDays, supportEmail: site.supportEmail };
+  const vars = { priceInr: PLANS.starter.monthly, trialDays: site.trialDays, supportEmail: site.supportEmail };
 
   const prices = salons.map((s) => s.min_price).filter((p): p is number => p != null);
   const fromPrice = prices.length ? Math.min(...prices) : null;

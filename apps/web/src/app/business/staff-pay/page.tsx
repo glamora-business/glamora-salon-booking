@@ -10,7 +10,7 @@ export const metadata = { title: "Staff pay" };
 const monthLabel = (m: string) => new Date(`${m}-15T12:00:00+05:30`).toLocaleDateString("en-IN", { month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
 
 export default async function StaffPayPage({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
-  const { business, supabase } = await requireBusiness("manage");
+  const { business, supabase } = await requireBusiness("manage", "staff-pay");
   const month = parseMonth((await searchParams).month);
   const rows = await loadStaffPay(supabase, business.id, month);
   const isCurrent = shiftMonth(month, 1) > parseMonth(undefined);

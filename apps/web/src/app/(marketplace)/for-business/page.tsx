@@ -1,5 +1,6 @@
-import { formatINR } from "@app/core";
-import { BarChart3, Bell, CalendarDays, Check, Download, Globe, HandCoins, MessageCircle, ShieldCheck, Smartphone, Trash2, Users } from "lucide-react";
+import { formatINR, PLANS } from "@app/core";
+import { BarChart3, Bell, CalendarDays, Download, Globe, HandCoins, MessageCircle, ShieldCheck, Smartphone, Trash2, Users } from "lucide-react";
+import { PlanCards } from "@/components/plan-cards";
 import { Reveal } from "@/components/reveal";
 import { ButtonLink, Card } from "@/components/ui";
 import type { Metadata } from "next";
@@ -29,11 +30,12 @@ const promises = [
 ] as const;
 
 const faqKeys = ["trial", "commission", "payments", "cancel"] as const;
-const planFeatures = ["f1", "f2", "f3", "f4", "f5", "f6"] as const;
+const STARTER = ["s1", "s2", "s3", "s4", "s5", "s6"] as const;
+const PRO = ["p1", "p2", "p3", "p4", "p5", "p6"] as const;
 
 export default async function ForBusinessPage() {
   const t = await getT();
-  const vars = { name: site.name, number: site.whatsapp.display, email: site.supportEmail, price: formatINR(site.plan.priceInr), days: site.plan.trialDays };
+  const vars = { name: site.name, number: site.whatsapp.display, email: site.supportEmail, price: formatINR(PLANS.starter.monthly), days: site.trialDays };
   const faqs = faqKeys.map((k) => ({ q: t(`pricing.faq.${k}.q`, vars), a: t(`pricing.faq.${k}.a`, vars) }));
   const wa = whatsappLink(t("fb.waMessage", vars));
   return (
@@ -108,24 +110,13 @@ export default async function ForBusinessPage() {
         <div className="mx-auto max-w-6xl px-4 py-14 text-center sm:px-6 sm:py-20 lg:px-8">
           <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{t("pricing.title")}</h2>
           <p className="mt-2 text-neutral-600">{t("pricing.subtitle")}</p>
-          <Card className="mx-auto mt-10 max-w-md p-6 text-left shadow-xl sm:p-8 shadow-brand-600/10">
-            <p className="font-semibold text-brand-700">{site.plan.name}</p>
-            <p className="mt-2">
-              <span className="text-4xl font-extrabold sm:text-5xl">{formatINR(site.plan.priceInr)}</span>
-              <span className="text-neutral-500"> {t("pricing.perMonth")}</span>
-            </p>
-            <p className="mt-1 text-sm text-neutral-500">{t("pricing.gstTrial", vars)}</p>
-            <ul className="mt-6 space-y-3">
-              {planFeatures.map((f) => (
-                <li key={f} className="flex gap-2 text-sm">
-                  <Check className="h-5 w-5 shrink-0 text-emerald-600" aria-hidden /> {t(`pricing.${f}`)}
-                </li>
-              ))}
-            </ul>
-            <ButtonLink href="/signup?next=/business/onboarding" size="lg" className="mt-8 w-full">
-              {t("fb.start")}
-            </ButtonLink>
-          </Card>
+          <PlanCards
+            perMonth={t("pricing.perMonth")}
+            note={t("pricing.gstTrial", vars)}
+            cta={t("fb.start")}
+            yearly={(p) => t("pricing.yearly", { price: p })}
+            features={{ starter: STARTER.map((k) => t(`pricing.${k}`)), pro: PRO.map((k) => t(`pricing.${k}`)) }}
+          />
         </div>
       </section>
       </Reveal>

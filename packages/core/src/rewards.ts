@@ -1,4 +1,6 @@
 /** Keep in step with supabase/migrations/20261215000000_rewards.sql. */
+/** Off until launch; the database side is switched off in 20261232000000_plans_rewards_off.sql. */
+export const REWARDS_ENABLED: boolean = false;
 export const REWARD_AMOUNT_INR = 100;
 export const REWARD_MIN_SPEND_INR = 300;
 export const LOYALTY_EVERY = 5;

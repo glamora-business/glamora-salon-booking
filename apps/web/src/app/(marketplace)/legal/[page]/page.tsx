@@ -33,7 +33,7 @@ const pages: Record<string, { title: string; body: string[] }> = {
     title: "Cancellation & Refund Policy",
     body: [
       `Customers: ${site.name} does not charge customers for bookings. Services are paid at the Venue, so refunds for services are handled by the Venue directly.`,
-      `Businesses: the ${site.plan.name} subscription can be cancelled at any time from Dashboard → Billing. Cancellation takes effect at the end of the current billing period; you keep access until then.`,
+      `Businesses: the ${site.name} subscription can be cancelled at any time from Dashboard → Billing. Cancellation takes effect at the end of the current billing period; you keep access until then.`,
       "Subscription fees already charged are non-refundable, except where you were charged in error (e.g. duplicate charge), in which case we refund the amount to the original payment method within 7–10 working days.",
       `To request a refund, email ${site.supportEmail} with your registered email and the Razorpay payment ID.`,
     ],

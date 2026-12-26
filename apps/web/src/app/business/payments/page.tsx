@@ -7,7 +7,7 @@ import { PaymentSettings } from "./payment-settings";
 export const metadata = { title: "Online payments" };
 
 export default async function PaymentsPage() {
-  const { business, supabase } = await requireBusiness();
+  const { business, supabase } = await requireBusiness("owner", "payments");
   const { data } = await supabase
     .from("appointments")
     .select("amount_paid_online, payment_status")

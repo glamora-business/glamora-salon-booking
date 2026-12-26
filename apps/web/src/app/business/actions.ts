@@ -158,7 +158,7 @@ export async function saveStaff(_: FormState, form: FormData): Promise<FormState
   const res = raw.id
     ? await supabase.from("staff").update(row).eq("id", raw.id).eq("business_id", business.id).select("id").single()
     : await supabase.from("staff").insert(row).select("id").single();
-  if (res.error) return { error: res.error.message };
+  if (res.error) return { error: staffError(res.error.message) };
   const staffId = res.data.id as string;
 
   // Commission is a separate write so a salon that has not applied the latest migration can still save its team.
@@ -181,10 +181,17 @@ export async function saveStaff(_: FormState, form: FormData): Promise<FormState
   return { ok: true, id: staffId };
 }
 
-export async function setStaffActive(id: string, active: boolean) {
+/** Turns the database's plan-limit error into advice; other errors pass through. */
+function staffError(message: string) {
+  return message.includes("STAFF_LIMIT") ? "Your plan’s staff limit is reached. Deactivate someone, or upgrade from Billing." : message;
+}
+
+export async function setStaffActive(id: string, active: boolean): Promise<{ error?: string }> {
   const { business, supabase } = await requireBusiness("manage");
-  await supabase.from("staff").update({ is_active: active }).eq("id", id).eq("business_id", business.id);
+  const { error } = await supabase.from("staff").update({ is_active: active }).eq("id", id).eq("business_id", business.id);
+  if (error) return { error: staffError(error.message) };
   revalidatePath("/business/team");
+  return {};
 }
 
 export async function addTimeOff(_: FormState, form: FormData): Promise<FormState> {

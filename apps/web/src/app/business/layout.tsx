@@ -1,5 +1,5 @@
 import { ToastProvider } from "@/components/toast";
-import { formatDate, isSubscriptionUsable } from "@app/core";
+import { effectivePlan, formatDate, isSubscriptionUsable } from "@app/core";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -50,6 +50,7 @@ export default async function BusinessLayout({ children }: { children: React.Rea
     );
   }
   if (!usable && path !== "/business/billing") redirect("/business/billing");
+  const pro = effectivePlan(business) === "pro";
   const trialDaysLeft = Math.ceil((new Date(business.trial_ends_at).getTime() - Date.now()) / 86_400_000);
 
   return (
@@ -71,10 +72,10 @@ export default async function BusinessLayout({ children }: { children: React.Rea
             </span>
           </div>
         </div>
-        <BusinessNav slug={business.slug} role={role} />
+        <BusinessNav slug={business.slug} role={role} pro={pro} />
       </aside>
       <div className="min-w-0 flex-1">
-        <BusinessMobileBar slug={business.slug} name={business.name} userId={user.id} role={role} />
+        <BusinessMobileBar slug={business.slug} name={business.name} userId={user.id} role={role} pro={pro} />
         <CommandPalette role={role} />
         <SetupNotice />
         {role === "owner" && business.subscription_status === "trialing" && usable && (

@@ -1,6 +1,7 @@
 import { ButtonLink, Card, PageHeader } from "@/components/ui";
 import { site } from "@/config/site";
 import { requireBusiness } from "@/lib/auth";
+import { hasFeature } from "@app/core";
 import { BusinessForm } from "./business-form";
 import { CoverUpload } from "./cover-upload";
 import { GalleryManager } from "./gallery-manager";
@@ -51,10 +52,12 @@ export default async function SettingsPage() {
         <h2 className="mb-4 font-semibold">Google reviews</h2>
         <GoogleReviewForm url={business.google_review_url ?? ""} />
       </Card>
-      <Card className="p-6">
-        <h2 className="mb-4 font-semibold">Weekly summary email</h2>
-        <SummaryForm enabled={business.weekly_summary !== false} />
-      </Card>
+      {hasFeature(business, "weekly-summary") && (
+        <Card className="p-6">
+          <h2 className="mb-4 font-semibold">Weekly summary email</h2>
+          <SummaryForm enabled={business.weekly_summary !== false} />
+        </Card>
+      )}
       <Card className="p-6">
         <h2 className="mb-4 font-semibold">Review requests</h2>
         <ReviewRequestsForm enabled={business.review_requests !== false} />

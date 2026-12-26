@@ -163,7 +163,7 @@ Copy [`apps/web/.env.example`](apps/web/.env.example) to `apps/web/.env.local` f
 | `CRON_SECRET` | Yes | Authorises the scheduled jobs |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Recommended | Transactional email. Without them, emails are only logged |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_PLAN_ID`, `RAZORPAY_WEBHOOK_SECRET` | For payments | Subscriptions, booking payments and refunds |
-| `SUBSCRIPTION_PRICE_INR` | Optional | Monthly plan price (e.g. `999`); lets the admin Overview show recurring revenue in rupees |
+| `RAZORPAY_PLAN_ID_PRO_YEARLY`, `RAZORPAY_PLAN_ID_STARTER_MONTHLY`, `RAZORPAY_PLAN_ID_STARTER_YEARLY`, `RAZORPAY_PLAN_ID_FOUNDING` | Optional | The other subscription plans (see SETUP.md) |
 | `WHATSAPP_*` | Optional | WhatsApp confirmations and reminders |
 
 > **Never put a secret in a `NEXT_PUBLIC_` variable.** Anything with that prefix is shipped to every visitor's browser. The service role key and any `sb_secret_...` key belong only in server-side variables. Supabase rejects secret keys used in a browser, so this mistake shows up as login failures.

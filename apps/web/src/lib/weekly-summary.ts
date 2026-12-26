@@ -1,4 +1,4 @@
-import { addDays, formatDay, formatINR, isSubscriptionUsable, istDateString, istToDate, previousWeek, summarizeWeek, type Business } from "@app/core";
+import { addDays, formatDay, formatINR, hasFeature, isSubscriptionUsable, istDateString, istToDate, previousWeek, summarizeWeek, type Business } from "@app/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { site } from "@/config/site";
 import { esc, sendEmail } from "@/lib/email";
@@ -14,7 +14,7 @@ export async function sendWeeklySummaries(db: SupabaseClient, now: Date = new Da
   const week = previousWeek(today);
   const { data: businesses, error } = await db
     .from("businesses")
-    .select("id, name, slug, email, owner_id, subscription_status, trial_ends_at, weekly_summary_sent_for")
+    .select("id, name, slug, email, owner_id, subscription_status, plan, trial_ends_at, weekly_summary_sent_for")
     .eq("weekly_summary", true)
     .eq("is_published", true)
     .or(`weekly_summary_sent_for.is.null,weekly_summary_sent_for.lt.${week.from}`)
@@ -22,8 +22,8 @@ export async function sendWeeklySummaries(db: SupabaseClient, now: Date = new Da
   if (error) throw new Error(error.message);
 
   let sent = 0;
-  for (const b of (businesses ?? []) as Pick<Business, "id" | "name" | "slug" | "email" | "owner_id" | "subscription_status" | "trial_ends_at">[]) {
-    if (!isSubscriptionUsable(b, now)) continue;
+  for (const b of (businesses ?? []) as Pick<Business, "id" | "name" | "slug" | "email" | "owner_id" | "subscription_status" | "plan" | "trial_ends_at">[]) {
+    if (!isSubscriptionUsable(b, now) || !hasFeature(b, "weekly-summary")) continue;
     try {
       const fromIso = istToDate(week.from, "00:00").toISOString();
       const toIso = istToDate(week.to, "00:00").toISOString();

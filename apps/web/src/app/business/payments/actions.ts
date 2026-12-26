@@ -11,7 +11,7 @@ const schema = z.object({
 });
 
 export async function savePaymentSettings(_: FormState, form: FormData): Promise<FormState> {
-  const { business, supabase } = await requireBusiness();
+  const { business, supabase } = await requireBusiness("owner", "payments");
   const parsed = schema.safeParse({ payment_mode: form.get("payment_mode"), deposit_percent: form.get("deposit_percent") || 30 });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid input" };
   const { error } = await supabase.from("businesses").update(parsed.data).eq("id", business.id);

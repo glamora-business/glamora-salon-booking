@@ -5,7 +5,7 @@ import { OffersManager, type Coupon } from "./offers-manager";
 export const metadata = { title: "Offers" };
 
 export default async function OffersPage() {
-  const { business, supabase } = await requireBusiness();
+  const { business, supabase } = await requireBusiness("owner", "offers");
   const [{ data: coupons }, { data: redemptions }] = await Promise.all([
     supabase.from("coupons").select("*").eq("business_id", business.id).is("owner_user_id", null).order("created_at", { ascending: false }),
     supabase.from("coupon_redemptions").select("coupon_id, discount"),

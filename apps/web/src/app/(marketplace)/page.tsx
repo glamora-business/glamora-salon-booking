@@ -1,4 +1,4 @@
-import { fillGuideText, GUIDE_TOPICS, type GuideTopic } from "@app/core";
+import { fillGuideText, GUIDE_TOPICS, type GuideTopic, PLANS } from "@app/core";
 import { searchSalons } from "@app/db";
 import { CalendarCheck, Check, ChevronDown, Eye, ShieldCheck, Sparkles, Star, Zap } from "lucide-react";
 import Image from "next/image";
@@ -42,7 +42,7 @@ export default async function HomePage() {
   const t = await getT();
   const favourites = await getFavouriteState();
   const locale = await getLocale();
-  const vars = { priceInr: site.plan.priceInr, trialDays: site.plan.trialDays, supportEmail: site.supportEmail };
+  const vars = { priceInr: PLANS.starter.monthly, trialDays: site.trialDays, supportEmail: site.supportEmail };
   const fill = (x: string) => fillGuideText(x, vars);
   const tips = byId(TIP_IDS);
   const faqs = byId(FAQ_IDS);
@@ -321,7 +321,7 @@ export default async function HomePage() {
           <div className="p-7 sm:p-10 lg:p-12">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-200">{t("home.biz.label", { name: site.name })}</p>
             <h2 className="mt-3 max-w-md text-3xl font-bold leading-tight sm:text-4xl">{t("home.biz.title")}</h2>
-            <p className="mt-3 max-w-md text-white/80">{t("home.biz.text", { days: site.plan.trialDays })}</p>
+            <p className="mt-3 max-w-md text-white/80">{t("home.biz.text", { days: site.trialDays })}</p>
             <ul className="mt-6 space-y-2.5 text-sm text-white/90">
               {(["b1", "b2", "b3", "b4"] as const).map((k) => (
                 <li key={k} className="flex items-start gap-2.5">

@@ -23,6 +23,17 @@ export async function setSalonSuspended(form: FormData) {
   revalidatePath("/admin/salons", "layout");
 }
 
+export async function setSalonPlan(form: FormData) {
+  const { user } = await requirePlatformAdmin("salons");
+  const id = str(form, "business_id");
+  const [plan, billingPeriod] = str(form, "plan").split("_");
+  if (!isUuid(id) || !["starter", "pro"].includes(plan) || !["monthly", "yearly"].includes(billingPeriod)) return;
+  const { error } = await createServiceClient().from("businesses").update({ plan, billing_period: billingPeriod }).eq("id", id);
+  if (error) return;
+  await logAdminAction(user.id, "set_plan", "businesses", id, { plan, billing_period: billingPeriod });
+  revalidatePath("/admin/salons", "layout");
+}
+
 export async function extendTrial(form: FormData) {
   const { user } = await requirePlatformAdmin("salons");
   const id = str(form, "business_id");

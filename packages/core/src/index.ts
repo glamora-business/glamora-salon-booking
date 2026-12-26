@@ -11,6 +11,7 @@ export * from "./pwa";
 export * from "./credits";
 export * from "./rewards";
 export * from "./search-facts";
+export * from "./plans";
 export * from "./setup-checklist";
 export * from "./insights";
 export * from "./roles";

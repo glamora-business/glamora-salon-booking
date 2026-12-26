@@ -8,7 +8,7 @@ import type { FormState } from "../actions";
 const num = (v: FormDataEntryValue | null) => Number(String(v ?? "").replace(/,/g, "").trim());
 
 export async function addItem(_: FormState, form: FormData): Promise<FormState> {
-  const { business, supabase } = await requireBusiness("manage");
+  const { business, supabase } = await requireBusiness("manage", "inventory");
   const name = String(form.get("name") ?? "").trim();
   const unit = String(form.get("unit") ?? "pcs").trim() || "pcs";
   const lowAt = form.get("low_stock_at") === "" ? 0 : num(form.get("low_stock_at"));
@@ -28,7 +28,7 @@ export async function addItem(_: FormState, form: FormData): Promise<FormState> 
 }
 
 export async function changeStock(_: FormState, form: FormData): Promise<FormState> {
-  const { business, supabase, role } = await requireBusiness("operate");
+  const { business, supabase, role } = await requireBusiness("operate", "inventory");
   const id = String(form.get("item_id") ?? "");
   const reason = String(form.get("reason") ?? "");
   const amount = num(form.get("amount"));
@@ -49,7 +49,7 @@ export async function changeStock(_: FormState, form: FormData): Promise<FormSta
 }
 
 export async function setItemActive(id: string, active: boolean) {
-  const { business, supabase } = await requireBusiness("manage");
+  const { business, supabase } = await requireBusiness("manage", "inventory");
   await supabase.from("inventory_items").update({ is_active: active }).eq("id", id).eq("business_id", business.id);
   revalidatePath("/business/inventory");
 }

@@ -1,4 +1,4 @@
-import { fillGuideText, GUIDE_TOPICS } from "@app/core";
+import { fillGuideText, GUIDE_TOPICS, PLANS } from "@app/core";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -35,7 +35,7 @@ export default async function CityPage({ params }: Props) {
   const city = cityFromSlug((await params).city);
   if (!city) notFound();
   const [t, locale, favourites, salons] = await Promise.all([getT(), getLocale(), getFavouriteState(), loadLandingSalons(city)]);
-  const vars = { priceInr: site.plan.priceInr, trialDays: site.plan.trialDays, supportEmail: site.supportEmail };
+  const vars = { priceInr: PLANS.starter.monthly, trialDays: site.trialDays, supportEmail: site.supportEmail };
   const faqs = ["how-to-book", "cancel", "payment"]
     .map((id) => GUIDE_TOPICS.find((x) => x.id === id))
     .filter((x): x is NonNullable<typeof x> => !!x)

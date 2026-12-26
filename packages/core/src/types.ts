@@ -57,6 +57,9 @@ export interface Business {
   trial_ends_at: string;
   current_period_end: string | null;
   razorpay_subscription_id: string | null;
+  plan: "starter" | "pro";
+  billing_period: "monthly" | "yearly";
+  is_founding: boolean;
   /** Whether customers pay online when booking: nothing, a deposit, or the full amount. */
   payment_mode: PaymentMode;
   deposit_percent: number;
