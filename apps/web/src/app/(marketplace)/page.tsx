@@ -4,13 +4,13 @@ import { CalendarCheck, Check, ChevronDown, Eye, ShieldCheck, Sparkles, Star, Za
 import Image from "next/image";
 import Link from "next/link";
 import { Carousel } from "@/components/carousel";
-import { CityCard } from "@/components/city-card";
 import { HomeFeatureCards } from "@/components/home-feature-cards";
 import { HomeHowItWorks } from "@/components/home-how-it-works";
 import { NextBookingCard } from "@/components/next-booking-card";
 import { Reveal } from "@/components/reveal";
 import { HomeProductTour } from "@/components/home-product-tour";
 import { SalonCard } from "@/components/salon-card";
+import { StateDirectory } from "@/components/state-directory";
 import { SearchBar } from "@/components/search-bar";
 import { ServiceTile } from "@/components/service-tile";
 import { ButtonLink, Container, SectionHeading } from "@/components/ui";
@@ -18,6 +18,7 @@ import { site } from "@/config/site";
 import { JsonLd } from "@/components/json-ld";
 import { getLocale, getT } from "@/i18n/server";
 import { getFavouriteState } from "@/lib/favourites";
+import { citySlug, loadStateCounts } from "@/lib/seo";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 
 // `label` is the search term (kept in English so it matches service names); `image` lives in public/images/services.
@@ -53,6 +54,7 @@ export default async function HomePage() {
       acceptedAnswer: { "@type": "Answer", text: fill(f.a[locale]).replace(/\n/g, " ") },
     })),
   };
+  const stateCounts = await loadStateCounts();
   const salons = isSupabaseConfigured() ? await searchSalons(await createClient(), { limit: 8 }).catch(() => []) : [];
 
   const features = [
@@ -191,15 +193,25 @@ export default async function HomePage() {
       </section>
       </Reveal>
 
-      {/* Browse by city */}
-      <Container size="wide" id="cities" className="scroll-mt-28 py-12 sm:py-16">
-        <SectionHeading title={t("home.browseByCity")} description={t("home.cities.text")} />
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-          {site.cities.map((c, i) => (
-            <CityCard key={c} city={c} index={i} label={t("home.salonsIn", { city: c })} cta={t("home.cities.cta")} />
-          ))}
-        </div>
-      </Container>
+      {/* Browse by state: a tile map of India and a searchable, paginated list */}
+      <Reveal>
+        <Container size="wide" id="states" className="scroll-mt-28 py-12 sm:py-16">
+          <SectionHeading title={t("states.title")} description={t("states.text")} />
+          <div id="cities" className="no-scrollbar scroll-snap-x -mx-4 mb-8 flex scroll-px-4 gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+            <span className="flex shrink-0 items-center pr-1 text-sm font-semibold text-neutral-500">{t("states.popular")}</span>
+            {site.cities.map((c) => (
+              <Link
+                key={c}
+                href={`/salons/${citySlug(c)}`}
+                className="shrink-0 rounded-full border border-neutral-200 bg-white px-4 py-2 text-sm font-medium text-neutral-800 transition-colors hover:border-brand-300 hover:text-brand-700"
+              >
+                {c}
+              </Link>
+            ))}
+          </div>
+          <StateDirectory counts={stateCounts} />
+        </Container>
+      </Reveal>
 
       {/* How it works: tabs next to a phone that plays the flow */}
       <Reveal>
