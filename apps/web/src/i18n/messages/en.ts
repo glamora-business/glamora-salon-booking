@@ -653,6 +653,7 @@ export const en = {
   "states.some": "Some salons",
   "states.most": "Most salons",
   "states.ut": "Union territory",
+  "states.badge": "Salons in the state",
   "states.search": "Search a state",
   "states.searchLabel": "Search states and union territories",
   "states.noMatch": "No state matches your search.",

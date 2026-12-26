@@ -650,6 +650,7 @@ export const hi: Record<MessageKey, string> = {
   "states.some": "कुछ सैलून",
   "states.most": "सबसे ज़्यादा सैलून",
   "states.ut": "केंद्र शासित प्रदेश",
+  "states.badge": "राज्य में सैलून",
   "states.search": "राज्य खोजें",
   "states.searchLabel": "राज्य और केंद्र शासित प्रदेश खोजें",
   "states.noMatch": "आपकी खोज से कोई राज्य नहीं मिला।",
