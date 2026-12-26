@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 import { normalizeReferralCode } from "@app/core";
 import { Alert, Button, Field, Input } from "@/components/ui";
@@ -29,6 +30,8 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const [error, setError] = useState<string | null>(params.get("error"));
   const [message, setMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [password, setPassword] = useState("");
 
   const callbackUrl = () => `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
 
@@ -111,7 +114,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         {mode === "signup" && (
           <>
             <Field label={t("auth.fullName")}>
-              <Input name="full_name" required autoComplete="name" />
+              <Input name="full_name" required autoComplete="name" autoFocus />
             </Field>
             <Field label={t("auth.mobile")}>
               <Input name="phone" type="tel" placeholder="+91" autoComplete="tel" />
@@ -124,10 +127,31 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
           </>
         )}
         <Field label={t("auth.email")}>
-          <Input name="email" type="email" required autoComplete="email" />
+          <Input name="email" type="email" required autoComplete="email" autoFocus={mode === "login"} aria-invalid={!!error} />
         </Field>
-        <Field label={t("auth.password")}>
-          <Input name="password" type="password" required minLength={6} autoComplete={mode === "login" ? "current-password" : "new-password"} />
+        <Field label={t("auth.password")} hint={mode === "signup" ? (password.length >= 6 ? t("auth.passwordOk") : t("auth.passwordHint", { n: String(Math.max(0, 6 - password.length)) })) : undefined}>
+          <div className="relative">
+            <Input
+              name="password"
+              type={showPassword ? "text" : "password"}
+              required
+              minLength={6}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete={mode === "login" ? "current-password" : "new-password"}
+              aria-invalid={!!error}
+              className="pr-11"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-label={showPassword ? t("auth.hidePassword") : t("auth.showPassword")}
+              aria-pressed={showPassword}
+              className="absolute right-1 top-1 grid h-8 w-8 cursor-pointer place-items-center rounded-full text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900"
+            >
+              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
+          </div>
         </Field>
         {mode === "login" && (
           <div className="-mt-2 text-right">
@@ -150,6 +174,14 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
           {loading ? t("auth.wait") : mode === "login" ? t("nav.logIn") : t("auth.createAccount")}
         </Button>
       </form>
+
+      {mode === "signup" && (
+        <p className="mt-4 text-center text-xs text-neutral-500">
+          {t("auth.agree")}{" "}
+          <Link href="/legal/terms" className="underline hover:text-neutral-800">{t("footer.terms")}</Link> &amp;{" "}
+          <Link href="/legal/privacy" className="underline hover:text-neutral-800">{t("footer.privacy")}</Link>.
+        </p>
+      )}
 
       <p className="mt-6 text-center text-sm text-neutral-600">
         {mode === "login" ? t("auth.newHere") : t("auth.haveAccount")}{" "}

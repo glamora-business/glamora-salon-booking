@@ -523,6 +523,14 @@ export const en = {
   "auth.newHere": "New here?",
   "auth.haveAccount": "Already have an account?",
   "auth.checkEmail": "Check your email to confirm your account, then continue.",
+  "auth.showPassword": "Show password",
+  "auth.hidePassword": "Hide password",
+  "auth.passwordHint": "Use at least 6 characters ({n} more to go).",
+  "auth.passwordOk": "Good, that password length works.",
+  "auth.agree": "By creating an account you agree to our",
+  "auth.benefit1": "Book in under a minute, no calls",
+  "auth.benefit2": "Free reminders so you never miss a slot",
+  "auth.benefit3": "Rewards on every visit",
 
   // Booking flow
   "book.short.service": "Service",
