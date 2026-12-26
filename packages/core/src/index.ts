@@ -36,3 +36,4 @@ export * from "./birthdays";
 export * from "./day-schedule";
 export * from "./states";
 export * from "./google-review";
+export * from "./revenue-goal";
