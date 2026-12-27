@@ -291,8 +291,8 @@ export function HomeProductTour() {
   const go = (n: number) => setI((n + total) % total);
 
   return (
-    <div ref={rootRef} className="grid items-start gap-8 lg:grid-cols-[1fr_auto] lg:gap-16">
-      <div className="min-w-0 max-w-xl rounded-3xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-6">
+    <div ref={rootRef} className="grid items-start gap-8 lg:grid-cols-[minmax(0,34rem)_auto] lg:justify-center lg:gap-12">
+      <div className="min-w-0 rounded-3xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-6">
         <p className="inline-flex rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-brand-700">{t(SALON_SCENES.has(scene) ? "tour.group.salons" : "tour.group.customers")}</p>
         <div aria-live="polite" className="mt-3 min-h-[7rem]">
           <h3 className="text-xl font-bold tracking-tight sm:text-2xl">{t(`tour.${scene}.title`)}</h3>
