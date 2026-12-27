@@ -39,9 +39,16 @@ const FAQ_IDS = ["how-to-book", "multi-service", "cancel", "reschedule", "paymen
 const byId = (ids: string[]) => ids.map((id) => GUIDE_TOPICS.find((x) => x.id === id)).filter((x): x is GuideTopic => !!x);
 
 export default async function HomePage() {
-  const t = await getT();
-  const favourites = await getFavouriteState();
-  const locale = await getLocale();
+  // Independent lookups run together instead of one after another.
+  const [t, locale, favourites, stateCounts, salons] = await Promise.all([
+    getT(),
+    getLocale(),
+    getFavouriteState(),
+    loadStateCounts(),
+    isSupabaseConfigured()
+      ? createClient().then((db) => searchSalons(db, { limit: 8 })).then(salonsWithServices).catch(() => [])
+      : Promise.resolve([] as Awaited<ReturnType<typeof searchSalons>>),
+  ]);
   const vars = { priceInr: PLANS.starter.monthly, trialDays: site.trialDays, supportEmail: site.supportEmail };
   const fill = (x: string) => fillGuideText(x, vars);
   const tips = byId(TIP_IDS);
@@ -55,8 +62,6 @@ export default async function HomePage() {
       acceptedAnswer: { "@type": "Answer", text: fill(f.a[locale]).replace(/\n/g, " ") },
     })),
   };
-  const stateCounts = await loadStateCounts();
-  const salons = isSupabaseConfigured() ? salonsWithServices(await searchSalons(await createClient(), { limit: 8 }).catch(() => [])) : [];
 
   const features = [
     { icon: ShieldCheck, img: "/images/why/trusted.webp", title: t("home.feature1.title"), text: t("home.feature1.text") },
