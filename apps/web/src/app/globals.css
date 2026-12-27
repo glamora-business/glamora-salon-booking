@@ -285,6 +285,10 @@ html {
     flex-shrink: 1;
     padding-inline: 0.75rem;
   }
+  /* A single static message instead of the whole list. */
+  .marquee-track > li:not(:first-child) {
+    display: none;
+  }
   .marquee-copy {
     display: none;
   }
