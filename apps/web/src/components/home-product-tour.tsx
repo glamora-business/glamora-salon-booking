@@ -291,33 +291,38 @@ export function HomeProductTour() {
   const go = (n: number) => setI((n + total) % total);
 
   return (
-    <div ref={rootRef} className="grid items-start gap-8 lg:grid-cols-[minmax(0,34rem)_auto] lg:justify-center lg:gap-12">
-      <div className="min-w-0 rounded-3xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-6">
-        <p className="inline-flex rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-brand-700">{t(SALON_SCENES.has(scene) ? "tour.group.salons" : "tour.group.customers")}</p>
-        <div aria-live="polite" className="mt-3 min-h-[7rem]">
-          <h3 className="text-xl font-bold tracking-tight sm:text-2xl">{t(`tour.${scene}.title`)}</h3>
-          <p className="mt-2 text-neutral-600">{t(`tour.${scene}.text`)}</p>
+    <div ref={rootRef} className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-stretch lg:gap-12">
+      <div className="relative flex min-w-0 flex-col overflow-hidden rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm sm:p-8 lg:p-10">
+        <div className="tour-glow pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-brand-300/30 blur-3xl" aria-hidden />
+        <div className="tour-glow pointer-events-none absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-amber-200/30 blur-3xl [animation-delay:-4s]" aria-hidden />
+        <span key={`n${i}`} className="tour-swap pointer-events-none absolute right-6 top-3 select-none text-7xl font-black tabular-nums text-brand-600/10 sm:text-8xl" aria-hidden>
+          {String(i + 1).padStart(2, "0")}
+        </span>
+        <p className="relative inline-flex rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-brand-700 ring-1 ring-brand-100">{t(SALON_SCENES.has(scene) ? "tour.group.salons" : "tour.group.customers")}</p>
+        <div key={scene} aria-live="polite" className="tour-swap relative mt-4 min-h-[9rem] sm:min-h-[10rem]">
+          <h3 className="text-3xl font-bold tracking-tight sm:text-4xl">{t(`tour.${scene}.title`)}</h3>
+          <p className="mt-3 max-w-xl text-lg text-neutral-600">{t(`tour.${scene}.text`)}</p>
         </div>
-        <div className="mt-4 flex items-center gap-2">
-          <button type="button" onClick={() => go(i - 1)} aria-label={t("tour.prev")} className="grid h-10 w-10 cursor-pointer place-items-center rounded-full ring-1 ring-neutral-300 hover:bg-neutral-100">
+        <div className="relative mt-5 flex items-center gap-2">
+          <button type="button" onClick={() => go(i - 1)} aria-label={t("tour.prev")} className="grid h-11 w-11 cursor-pointer place-items-center rounded-full bg-white ring-1 ring-neutral-300 transition hover:bg-neutral-100 motion-safe:active:scale-95">
             <SkipBack className="h-4 w-4" aria-hidden />
           </button>
-          <button type="button" onClick={() => setPlaying((p) => !p)} aria-label={t(playing ? "tour.pause" : "tour.play")} className="grid h-11 w-11 cursor-pointer place-items-center rounded-full bg-brand-600 text-white hover:bg-brand-700">
+          <button type="button" onClick={() => setPlaying((p) => !p)} aria-label={t(playing ? "tour.pause" : "tour.play")} className="grid h-12 w-12 cursor-pointer place-items-center rounded-full bg-brand-600 text-white shadow-md shadow-brand-600/30 transition hover:bg-brand-700 motion-safe:active:scale-95">
             {playing ? <Pause className="h-4 w-4" aria-hidden /> : <Play className="h-4 w-4" aria-hidden />}
           </button>
-          <button type="button" onClick={() => go(i + 1)} aria-label={t("tour.next")} className="grid h-10 w-10 cursor-pointer place-items-center rounded-full ring-1 ring-neutral-300 hover:bg-neutral-100">
+          <button type="button" onClick={() => go(i + 1)} aria-label={t("tour.next")} className="grid h-11 w-11 cursor-pointer place-items-center rounded-full bg-white ring-1 ring-neutral-300 transition hover:bg-neutral-100 motion-safe:active:scale-95">
             <SkipForward className="h-4 w-4" aria-hidden />
           </button>
           <span className="ml-2 text-sm text-neutral-500">{t("tour.scene", { n: i + 1, total })}</span>
         </div>
-        <ul className="mt-6 flex flex-wrap gap-2">
+        <ul className="relative mt-6 flex flex-wrap gap-2 lg:mt-auto lg:pt-6">
           {VISIBLE_SCENES.map((s, n) => (
             <li key={s}>
               <button
                 type="button"
                 onClick={() => setI(n)}
                 aria-current={n === i ? "step" : undefined}
-                className={cn("cursor-pointer rounded-full px-3 py-1.5 text-xs font-semibold transition-colors", n === i ? "bg-brand-600 text-white" : "bg-white text-neutral-700 ring-1 ring-neutral-200 hover:bg-neutral-100")}
+                className={cn("cursor-pointer rounded-full px-3 py-1.5 text-xs font-semibold transition-all duration-200", n === i ? "bg-brand-600 text-white shadow-sm shadow-brand-600/30 motion-safe:scale-105" : "bg-white text-neutral-700 ring-1 ring-neutral-200 hover:bg-neutral-100 motion-safe:hover:-translate-y-0.5")}
               >
                 {t(`tour.${s}.title`)}
               </button>
