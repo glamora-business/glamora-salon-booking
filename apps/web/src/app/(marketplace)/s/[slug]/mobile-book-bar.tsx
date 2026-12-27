@@ -7,7 +7,7 @@ import { useI18n } from "@/i18n/provider";
 
 type Props = {
   name: string;
-  bookHref: string;
+  bookHref: string | null;
   shareUrl: string;
   directionsUrl: string;
   summary: string;
@@ -49,9 +49,11 @@ export function MobileBookBar({ name, bookHref, shareUrl, directionsUrl, summary
         <a href={directionsUrl} target="_blank" rel="noreferrer" aria-label={t("salon.directionsShort")} className={iconButton}>
           <MapPin className="h-5 w-5" aria-hidden />
         </a>
-        <Link href={bookHref} className="inline-flex h-11 shrink-0 items-center rounded-full bg-brand-600 px-5 text-base font-semibold text-white hover:bg-brand-700">
-          {t("salon.bookNow")}
-        </Link>
+        {bookHref ? (
+          <Link href={bookHref} className="inline-flex h-11 shrink-0 items-center rounded-full bg-brand-600 px-5 text-base font-semibold text-white hover:bg-brand-700">
+            {t("salon.bookNow")}
+          </Link>
+        ) : null}
       </div>
     </div>
   );

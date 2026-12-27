@@ -79,6 +79,8 @@ export const en = {
   "reschedule.error": "Could not load times. Please try again.",
   "salon.photos": "Photos",
   "salon.whatsapp": "Chat on WhatsApp",
+  "salon.noServicesLong": "This salon has not added bookable services yet, so online booking is not open. Please check back soon or choose another salon.",
+  "salon.backToSalon": "Back to salon",
   "salon.googleReview": "Review us on Google",
   "salon.whatsappMessage": "Hi {name}, I found you on Glamora. I would like to ask about an appointment.",
   "salon.closedNotice": "Closed on:",

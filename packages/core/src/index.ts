@@ -38,3 +38,4 @@ export * from "./day-schedule";
 export * from "./states";
 export * from "./google-review";
 export * from "./revenue-goal";
+export * from "./bookable-salons";
