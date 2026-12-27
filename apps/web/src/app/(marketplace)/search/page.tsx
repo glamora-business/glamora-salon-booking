@@ -1,4 +1,4 @@
-import { applyFactFilters, distanceKm, parseAudienceFilter, parseCoordinates, type SalonFacts } from "@app/core";
+import { applyFactFilters, distanceKm, parseAudienceFilter, parseCoordinates, type SalonFacts, salonsWithServices } from "@app/core";
 import { searchSalons } from "@app/db";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -26,7 +26,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
   const { q = "", city = "", sort, rating, price, near = "", open, for: audienceParam } = await searchParams;
   const t = await getT();
   const favourites = await getFavouriteState();
-  const all = isSupabaseConfigured() ? await searchSalons(await createClient(), { query: q, city, limit: 60 }) : [];
+  const all = isSupabaseConfigured() ? salonsWithServices(await searchSalons(await createClient(), { query: q, city, limit: 60 })) : [];
   const here = parseCoordinates(near);
   // Distances come from salon coordinates and the visitor's position in the URL; nothing is stored.
   const coords = new Map<string, { lat: number; lng: number }>();

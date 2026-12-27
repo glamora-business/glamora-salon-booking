@@ -1,4 +1,4 @@
-import { fillGuideText, GUIDE_TOPICS, type GuideTopic, PLANS } from "@app/core";
+import { fillGuideText, GUIDE_TOPICS, type GuideTopic, PLANS, salonsWithServices } from "@app/core";
 import { searchSalons } from "@app/db";
 import { CalendarCheck, Check, ChevronDown, Eye, ShieldCheck, Sparkles, Star, Zap } from "lucide-react";
 import Image from "next/image";
@@ -56,7 +56,7 @@ export default async function HomePage() {
     })),
   };
   const stateCounts = await loadStateCounts();
-  const salons = isSupabaseConfigured() ? await searchSalons(await createClient(), { limit: 8 }).catch(() => []) : [];
+  const salons = isSupabaseConfigured() ? salonsWithServices(await searchSalons(await createClient(), { limit: 8 }).catch(() => [])) : [];
 
   const features = [
     { icon: ShieldCheck, img: "/images/why/trusted.webp", title: t("home.feature1.title"), text: t("home.feature1.text") },
