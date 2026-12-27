@@ -199,8 +199,7 @@ export default async function HomePage() {
       {/* Recommended salons (real data from Supabase) */}
       <Reveal>
       <section id="recommended" className="scroll-mt-32 bg-ivory/60 py-10 sm:py-12">
-        <Container size="wide" className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_24rem] xl:grid-cols-[minmax(0,1fr)_26rem]">
-          <div className="min-w-0">
+        <Container size="wide">
           {salons.length ? (
             <Carousel
               title={t("home.recommended")}
@@ -223,22 +222,6 @@ export default async function HomePage() {
               <p className="rounded-2xl border border-dashed border-neutral-300 bg-white/60 px-6 py-10 text-center text-neutral-500">{t("home.empty")}</p>
             </>
           )}
-          </div>
-            <aside id="faq" className="scroll-mt-32 min-w-0">
-              <JsonLd data={faqJsonLd} />
-              <SectionHeading eyebrow={t("home.faq.eyebrow")} title={t("home.faq.title")} />
-              <div className="space-y-1.5">
-                {faqs.map((f) => (
-                  <details key={f.id} className="group rounded-xl bg-white ring-1 ring-neutral-200/70 transition-shadow open:shadow-sm hover:ring-brand-200">
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-2.5 text-left text-sm font-semibold text-neutral-950 [&::-webkit-details-marker]:hidden">
-                      {f.q[locale]}
-                      <ChevronDown className="h-4 w-4 shrink-0 text-neutral-500 transition-transform group-open:rotate-180" aria-hidden />
-                    </summary>
-                    <p className="whitespace-pre-line px-4 pb-4 text-sm leading-relaxed text-neutral-600">{fill(f.a[locale])}</p>
-                  </details>
-                ))}
-              </div>
-            </aside>
         </Container>
       </section>
       </Reveal>
@@ -311,6 +294,29 @@ export default async function HomePage() {
               </div>
             ))}
           </div>
+        </Container>
+      </section>
+      </Reveal>
+
+      {/* FAQ */}
+      <Reveal>
+      <section id="faq" className="scroll-mt-32 py-10 sm:py-12">
+        <Container size="narrow">
+        <div>
+          <JsonLd data={faqJsonLd} />
+          <SectionHeading eyebrow={t("home.faq.eyebrow")} title={t("home.faq.title")} />
+          <div className="space-y-1.5">
+            {faqs.map((f) => (
+              <details key={f.id} className="group rounded-xl bg-white ring-1 ring-neutral-200/70 transition-shadow open:shadow-sm hover:ring-brand-200">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-2.5 text-left text-sm font-semibold text-neutral-950 [&::-webkit-details-marker]:hidden">
+                  {f.q[locale]}
+                  <ChevronDown className="h-4 w-4 shrink-0 text-neutral-500 transition-transform group-open:rotate-180" aria-hidden />
+                </summary>
+                <p className="whitespace-pre-line px-4 pb-4 text-sm leading-relaxed text-neutral-600">{fill(f.a[locale])}</p>
+              </details>
+            ))}
+          </div>
+        </div>
         </Container>
       </section>
       </Reveal>
