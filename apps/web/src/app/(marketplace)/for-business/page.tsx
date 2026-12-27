@@ -5,7 +5,7 @@ import { Reveal } from "@/components/reveal";
 import { ButtonLink, Card } from "@/components/ui";
 import type { Metadata } from "next";
 import { site, whatsappLink } from "@/config/site";
-import { getT } from "@/i18n/server";
+import { getLocale, getT } from "@/i18n/server";
 import { CallbackForm } from "./callback-form";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -35,6 +35,7 @@ const PRO = ["p1", "p2", "p3", "p4", "p5", "p6"] as const;
 
 export default async function ForBusinessPage() {
   const t = await getT();
+  const locale = await getLocale();
   const vars = { name: site.name, number: site.whatsapp.display, email: site.supportEmail, price: formatINR(PLANS.starter.monthly), days: site.trialDays };
   const faqs = faqKeys.map((k) => ({ q: t(`pricing.faq.${k}.q`, vars), a: t(`pricing.faq.${k}.a`, vars) }));
   const wa = whatsappLink(t("fb.waMessage", vars));
@@ -71,6 +72,30 @@ export default async function ForBusinessPage() {
           </a>
         </div>
       </section>
+
+      <Reveal>
+      <section id="demo" className="scroll-mt-20 mx-auto max-w-4xl px-4 pb-6 sm:px-6 lg:px-8">
+        <div className="text-center">
+          <p className="text-sm font-semibold uppercase tracking-wider text-brand-700">{t("fb.demo.eyebrow")}</p>
+          <h2 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">{t("fb.demo.title")}</h2>
+          <p className="mx-auto mt-2 max-w-xl text-neutral-600">{t("fb.demo.text")}</p>
+        </div>
+        <div className="mt-6 overflow-hidden rounded-3xl border border-neutral-200 bg-neutral-950 shadow-xl shadow-brand-900/10">
+          <video
+            key={locale}
+            controls
+            playsInline
+            preload="none"
+            poster={`/videos/glamora-demo-${locale}.jpg`}
+            aria-label={t("fb.demo.title")}
+            className="aspect-video w-full"
+          >
+            <source src={`/videos/glamora-demo-${locale}.mp4`} type="video/mp4" />
+          </video>
+        </div>
+        <p className="mt-2 text-center text-xs text-neutral-500">{t("fb.demo.note")}</p>
+      </section>
+      </Reveal>
 
       <Reveal>
       <section id="features" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
