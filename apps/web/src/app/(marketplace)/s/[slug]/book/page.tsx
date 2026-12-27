@@ -1,6 +1,8 @@
 import { packageState, sessionsLeft } from "@app/core";
 import { getSalonBySlug } from "@app/db";
 import { notFound } from "next/navigation";
+import { ButtonLink } from "@/components/ui";
+import { getT } from "@/i18n/server";
 import { getUser } from "@/lib/auth";
 import { isPaymentsConfigured } from "@/lib/razorpay";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
@@ -21,6 +23,21 @@ export default async function BookPage({
   const db = await createClient();
   const salon = await getSalonBySlug(db, slug);
   if (!salon) notFound();
+  if (!salon.services.some((s) => s.online_booking)) {
+    const t = await getT();
+    return (
+      <div className="mx-auto max-w-lg px-4 py-20 text-center">
+        <h1 className="text-2xl font-bold tracking-tight">{salon.business.name}</h1>
+        <p className="mt-3 text-neutral-600">{t("salon.noServicesLong")}</p>
+        <div className="mt-6 flex justify-center gap-3">
+          <ButtonLink href={`/s/${salon.business.slug}`} variant="outline">
+            {t("salon.backToSalon")}
+          </ButtonLink>
+          <ButtonLink href="/search">{t("nav.findSalon")}</ButtonLink>
+        </div>
+      </div>
+    );
+  }
   const user = await getUser();
   // Wallet credit and package sessions that can pay for a booking at this salon (empty when logged out).
   const credit = user ? await getBalance(db, user.id) : 0;

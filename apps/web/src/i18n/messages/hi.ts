@@ -78,6 +78,8 @@ export const hi: Record<MessageKey, string> = {
   "reschedule.error": "समय लोड नहीं हो सके। कृपया दोबारा कोशिश करें।",
   "salon.photos": "फ़ोटो",
   "salon.whatsapp": "WhatsApp पर चैट करें",
+  "salon.noServicesLong": "इस सैलून ने अभी बुक करने लायक सेवाएँ नहीं जोड़ी हैं, इसलिए ऑनलाइन बुकिंग अभी खुली नहीं है। कृपया जल्द दोबारा देखें या कोई और सैलून चुनें।",
+  "salon.backToSalon": "सैलून पर वापस",
   "salon.googleReview": "Google पर हमें रिव्यू दें",
   "salon.whatsappMessage": "नमस्ते {name}, मैंने आपको Glamora पर देखा। मुझे अपॉइंटमेंट के बारे में पूछना है।",
   "salon.closedNotice": "इन दिनों बंद:",

@@ -317,9 +317,13 @@ export default async function SalonPage({ params }: Props) {
             )}
             {/* Wrapper carries `hidden`: the button's own inline-flex would override it. */}
             <div className="mt-5 hidden lg:block">
-              <ButtonLink href={`/s/${b.slug}/book`} size="lg" className="w-full">
-                {t("salon.bookNow")}
-              </ButtonLink>
+              {bookable.length ? (
+                <ButtonLink href={`/s/${b.slug}/book`} size="lg" className="w-full">
+                  {t("salon.bookNow")}
+                </ButtonLink>
+              ) : (
+                <p className="rounded-xl bg-neutral-100 px-4 py-3 text-center text-sm font-medium text-neutral-600">{t("salon.noServices")}</p>
+              )}
             </div>
             {hasCoords && (
               <div className="mt-6 overflow-hidden rounded-xl border border-neutral-200">
@@ -382,10 +386,10 @@ export default async function SalonPage({ params }: Props) {
       {/* Phones and tablets: keep "Book now" in reach, with Share and Directions beside it. */}
       <MobileBookBar
         name={b.name}
-        bookHref={`/s/${b.slug}/book`}
+        bookHref={bookable.length ? `/s/${b.slug}/book` : null}
         shareUrl={absoluteUrl(`/s/${b.slug}`)}
         directionsUrl={directionsUrl}
-        summary={t("salon.servicesAvailable", { n: bookable.length })}
+        summary={bookable.length ? t("salon.servicesAvailable", { n: bookable.length }) : t("salon.noServices")}
         priceFrom={fromPrice != null ? t("salon.from", { price: formatINR(fromPrice) }) : null}
       />
     </div>
