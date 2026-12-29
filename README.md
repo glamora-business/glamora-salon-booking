@@ -12,6 +12,8 @@
 ![Languages](https://img.shields.io/badge/languages-English%20%7C%20%E0%A4%B9%E0%A4%BF%E0%A4%A8%E0%A5%8D%E0%A4%A6%E0%A5%80-a93fb5)
 
 **[Live site](https://glamora-salon-booking-web.vercel.app)** ·
+**[Demo video (English)](https://glamora-salon-booking-web.vercel.app/videos/glamora-demo-en.mp4)** ·
+**[डेमो वीडियो (हिन्दी)](https://glamora-salon-booking-web.vercel.app/videos/glamora-demo-hi.mp4)** ·
 **[Setup guide](SETUP.md)** ·
 **[Contributing](CONTRIBUTING.md)** ·
 **[Security](SECURITY.md)**
@@ -33,6 +35,13 @@ Glamora has two sides that feed each other:
     <td width="32%"><img src="docs/assets/phone-home.webp" alt="Glamora home page on a phone"></td>
   </tr>
 </table>
+
+## Watch the demo
+
+Two-minute walkthroughs of the whole product, from a customer booking to the salon dashboard (voice-over is AI generated, screens use sample data):
+
+- [English demo video](https://glamora-salon-booking-web.vercel.app/videos/glamora-demo-en.mp4)
+- [हिन्दी डेमो वीडियो](https://glamora-salon-booking-web.vercel.app/videos/glamora-demo-hi.mp4)
 
 ## What you get
 
